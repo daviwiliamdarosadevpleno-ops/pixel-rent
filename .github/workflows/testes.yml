@@ -84,6 +84,27 @@ jobs:
       - name: Gerar o JavaDoc
         run: mvn -B -q javadoc:javadoc
 
+      # A proposta sql/migracao/03 não foi aplicada aos bancos da equipe. Aqui ela é testada
+      # só no banco descartável desta máquina temporária.
+      - name: Validar a proposta de permissões (sql/migracao/03)
+        env:
+          CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          psqlx() { docker exec -i "$CONTAINER" psql -v ON_ERROR_STOP=1 -q "$@"; }
+          psqlx -U postgres -d pixelrent_web_test < sql/migracao/03_proposta_permissoes_admin.sql
+
+          # O administrador não pode mais usar TRUNCATE (que não seria auditado)
+          if psqlx -U usr_admin_teste -d pixelrent_web_test -c "TRUNCATE public.locacao CASCADE"; then
+            echo "ERRO: o TRUNCATE deveria ter sido recusado"; exit 1
+          fi
+          echo "OK: TRUNCATE recusado para o administrador"
+
+          # Os testes de escrita continuam passando com as permissões novas
+          mvn -B -q failsafe:integration-test failsafe:verify \
+            -Dit.test='*EscritaIT' \
+            -Dpixelrent.testes.escrita=true \
+            -Dpixelrent.testes.escrita.banco=pixelrent_web_test
+
       - name: Guardar os relatórios dos testes
         if: always()
         uses: actions/upload-artifact@v5
