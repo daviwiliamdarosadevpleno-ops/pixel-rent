@@ -1,0 +1,3 @@
+# Scripts do Windows precisam de quebra de linha CRLF para o cmd ler corretamente.
+*.cmd text eol=crlf
+*.bat text eol=crlf
