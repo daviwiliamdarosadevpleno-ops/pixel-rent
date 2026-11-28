@@ -494,7 +494,7 @@ por área, e não como autoria exclusiva de cada tarefa.
 2. **Aplicação Java:** começou em 20/11, com a estrutura do projeto e a conexão JDBC.
 3. **Mudança para web:** em 21/11, a autenticação foi feita numa interface Swing e, no mesmo dia, a aplicação passou a usar Spring Boot.
 4. **Módulos web:** entre 22 e 23/11 foram concluídos os módulos web, os relatórios, a auditoria e os scripts de instalação.
-5. **Validação e documentação:** de 24 a 27/11 foram feitos a instalação em outro computador, a revisão do código, o build com 121 testes,
+5. **Validação e documentação:** de 24 a 27/11 foram feitos a instalação em outro computador, a revisão do código, o build com 121 testes (135 após a revisão final),
    o backup e a restauração do banco, as telas e o JavaDoc.
 
 Os diagramas UML de outubro foram refeitos a partir do código final; as versões anteriores estão em `docs/historico/diagramas_anteriores/`.
@@ -516,7 +516,7 @@ disso, parte do código foi registrada em lote (5 commits em 16 minutos em 23/11
   análise de materiais técnicos do projeto (diagramas UML, estrutura do banco de dados, consultas SQL, testes e organização das
   evidências). Esse uso está declarado no Anexo A do artigo.
 - **Desenvolvimento:** apoio do Claude na revisão e correção do código de Programação II, na reconstrução dos diagramas UML e na redação
-  dos documentos técnicos do banco de dados, com as correções validadas pela equipe com build e 121 testes automatizados. Além disso,
+  dos documentos técnicos do banco de dados, com as correções validadas pela equipe com build e 121 testes automatizados (135 após a revisão final). Além disso,
   os pacotes de atualização de 21 e 22/11 (`INSTRUCOES_APLICAR_ETAPA2.txt` e `LEIA-ME*.txt`, hoje em `docs/historico/`), que trouxeram parte das
   funcionalidades, foram preparados por Luís Felipe com auxílio de IA, e revisados e aplicados por ele no projeto. Em todos os casos, a
   IA foi ferramenta de apoio; a autoria e a responsabilidade pelo que entrou no projeto são da equipe.
