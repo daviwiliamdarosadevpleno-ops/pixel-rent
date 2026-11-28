@@ -62,7 +62,7 @@
           <td>
             <div class="btn-list flex-nowrap">
               <a class="btn btn-sm btn-outline-primary" th:if="${midia.status() == 'DISPONIVEL'}" th:href="@{|/midias/${midia.idMidia()}/editar|}">Editar</a>
-              <form th:if="${midia.status() == 'DISPONIVEL'}" th:action="@{|/midias/${midia.idMidia()}/excluir|}" method="post" class="m-0" onsubmit="return confirm('Excluir esta mídia? O histórico de locações é preservado.');">
+              <form th:if="${midia.status() == 'DISPONIVEL'}" th:action="@{|/midias/${midia.idMidia()}/excluir|}" method="post" class="m-0" onsubmit="return confirm('Excluir esta mídia? Só é possível excluir mídia que nunca foi locada; com histórico, o sistema recusa.');">
                 <button class="btn btn-sm btn-outline-danger" type="submit">Excluir</button>
               </form>
               <span th:if="${midia.status() != 'DISPONIVEL'}" class="text-secondary small">Indisponível</span>
