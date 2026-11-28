@@ -29,6 +29,16 @@ public final class AuditoriaDao {
              LIMIT 250
             """;
 
+    /**
+     * Lista os 250 registros de auditoria de locações mais recentes, com filtros opcionais.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @param idLocacao filtra por locação; {@code null} para todas
+     * @param operacao filtra pela operação registrada pela trigger (INSERT, UPDATE ou DELETE);
+     *     {@code null} para todas
+     * @return registros, do mais recente para o mais antigo, com os dados antigos e novos em JSON
+     * @throws SQLException se a consulta falhar
+     */
     public List<RegistroAuditoria> listar(Connection conexao, Integer idLocacao, String operacao)
             throws SQLException {
         Objects.requireNonNull(conexao, "conexao");

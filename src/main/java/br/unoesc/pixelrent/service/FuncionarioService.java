@@ -2,6 +2,7 @@ package br.unoesc.pixelrent.service;
 
 import br.unoesc.pixelrent.dao.FuncionarioDao;
 import br.unoesc.pixelrent.db.ConnectionProvider;
+import br.unoesc.pixelrent.db.Transacao;
 import br.unoesc.pixelrent.exception.ConfiguracaoException;
 import br.unoesc.pixelrent.exception.DadosInvalidosException;
 import br.unoesc.pixelrent.exception.FalhaTecnicaException;
@@ -10,6 +11,7 @@ import br.unoesc.pixelrent.security.Permissao;
 import br.unoesc.pixelrent.security.PerfilFuncionario;
 import br.unoesc.pixelrent.security.PoliticaAcesso;
 import br.unoesc.pixelrent.security.Sessao;
+import br.unoesc.pixelrent.util.Cpf;
 
 import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
@@ -25,12 +27,29 @@ public final class FuncionarioService {
     private final FuncionarioDao dao;
     private final PoliticaAcesso politica;
 
+    /**
+     * Cria o service.
+     *
+     * @param provider fornece conexões com o papel do perfil
+     * @param dao acesso aos funcionários
+     * @param politica política de acesso por perfil
+     */
     public FuncionarioService(ConnectionProvider provider, FuncionarioDao dao, PoliticaAcesso politica) {
         this.provider = Objects.requireNonNull(provider, "provider");
         this.dao = Objects.requireNonNull(dao, "dao");
         this.politica = Objects.requireNonNull(politica, "politica");
     }
 
+    /**
+     * Lista os funcionários, ativos primeiro.
+     *
+     * @param sessao administrador autenticado
+     * @param incluirInativos {@code true} para trazer também os inativos
+     * @param pesquisa trecho do nome, do login ou do CPF; vazio ou {@code null} não filtra
+     * @return funcionários encontrados, sem o hash da senha
+     * @throws br.unoesc.pixelrent.exception.AcessoNegadoException se o perfil não tiver a permissão FUNCIONARIOS (só administrador)
+     * @throws FalhaTecnicaException se o banco ou a configuração de acesso falharem
+     */
     public List<Funcionario> listar(Sessao sessao, boolean incluirInativos, String pesquisa) {
         exigirPermissao(sessao);
         try (Connection conexao = provider.abrirSomenteLeitura(sessao.perfilConexao())) {
@@ -40,6 +59,16 @@ public final class FuncionarioService {
         }
     }
 
+    /**
+     * Busca um funcionário.
+     *
+     * @param sessao administrador autenticado
+     * @param idFuncionario identificador, maior que zero
+     * @return o funcionário, ou vazio se não existir
+     * @throws br.unoesc.pixelrent.exception.AcessoNegadoException se o perfil não tiver a permissão FUNCIONARIOS (só administrador)
+     * @throws DadosInvalidosException se o identificador for inválido
+     * @throws FalhaTecnicaException se o banco ou a configuração de acesso falharem
+     */
     public Optional<Funcionario> buscarPorId(Sessao sessao, int idFuncionario) {
         exigirPermissao(sessao);
         validarId(idFuncionario);
@@ -50,6 +79,23 @@ public final class FuncionarioService {
         }
     }
 
+    /**
+     * Cadastra um funcionário ativo. A senha vira hash bcrypt no banco.
+     *
+     * @param sessao administrador autenticado
+     * @param nome nome, obrigatório, até 100 caracteres
+     * @param cpf CPF com ou sem máscara; precisa ter dígitos verificadores válidos
+     * @param telefone telefone opcional
+     * @param email e-mail opcional; se informado, precisa ter formato válido
+     * @param login de 3 a 50 caracteres: letras, números, ponto, hífen ou sublinhado
+     * @param senha senha obrigatória, de 8 caracteres a 72 bytes em UTF-8
+     * @param confirmarSenha precisa ser igual à senha
+     * @param perfil perfil de acesso
+     * @return o funcionário cadastrado
+     * @throws br.unoesc.pixelrent.exception.AcessoNegadoException se o perfil não tiver a permissão FUNCIONARIOS (só administrador)
+     * @throws DadosInvalidosException se algum campo for inválido ou CPF, e-mail ou login já existirem
+     * @throws FalhaTecnicaException se o banco ou a configuração de acesso falharem
+     */
     public Funcionario cadastrar(Sessao sessao, String nome, String cpf, String telefone,
             String email, String login, String senha, String confirmarSenha, PerfilFuncionario perfil) {
         exigirPermissao(sessao);
@@ -72,6 +118,28 @@ public final class FuncionarioService {
         }
     }
 
+    /**
+     * Atualiza um funcionário. A senha só muda se for informada.
+     *
+     * <p>Na mesma transação, protege o último administrador: o administrador não pode tirar o próprio
+     * perfil de administrador, e a alteração é recusada se deixasse o sistema sem administrador ativo.</p>
+     *
+     * @param sessao administrador autenticado
+     * @param idFuncionario funcionário a alterar
+     * @param nome nome, obrigatório, até 100 caracteres
+     * @param cpf CPF com ou sem máscara; precisa ter dígitos verificadores válidos
+     * @param telefone telefone opcional
+     * @param email e-mail opcional; se informado, precisa ter formato válido
+     * @param login de 3 a 50 caracteres: letras, números, ponto, hífen ou sublinhado
+     * @param senha nova senha; vazia mantém a atual
+     * @param confirmarSenha confirmação da nova senha
+     * @param perfil perfil de acesso
+     * @return o funcionário atualizado, ou vazio se não existir
+     * @throws br.unoesc.pixelrent.exception.AcessoNegadoException se o perfil não tiver a permissão FUNCIONARIOS (só administrador)
+     * @throws DadosInvalidosException se algum campo for inválido, se houver dado repetido ou se a
+     *     alteração removesse o último administrador
+     * @throws FalhaTecnicaException se o banco ou a configuração de acesso falharem
+     */
     public Optional<Funcionario> atualizar(Sessao sessao, int idFuncionario, String nome,
             String cpf, String telefone, String email, String login,
             String senha, String confirmarSenha, PerfilFuncionario perfil) {
@@ -90,7 +158,7 @@ public final class FuncionarioService {
         PerfilFuncionario perfilOk = validarPerfil(perfil);
 
         try (Connection conexao = provider.abrir(sessao.perfilConexao())) {
-            return emTransacao(conexao, () -> {
+            return Transacao.executar(conexao, () -> {
                 long administradoresAtivos = dao.bloquearEContarAdministradoresAtivos(conexao);
                 Optional<Funcionario> atual = dao.buscarPorId(conexao, idFuncionario);
                 if (atual.isEmpty()) return Optional.empty();
@@ -114,6 +182,18 @@ public final class FuncionarioService {
         }
     }
 
+    /**
+     * Ativa ou inativa um funcionário. Funcionário inativo não consegue entrar no sistema.
+     *
+     * @param sessao administrador autenticado
+     * @param idFuncionario funcionário a alterar
+     * @param ativo novo valor
+     * @return {@code true} se o funcionário existe
+     * @throws br.unoesc.pixelrent.exception.AcessoNegadoException se o perfil não tiver a permissão FUNCIONARIOS (só administrador)
+     * @throws DadosInvalidosException se o administrador tentar desativar a própria conta ou se a
+     *     alteração deixasse o sistema sem administrador ativo
+     * @throws FalhaTecnicaException se o banco ou a configuração de acesso falharem
+     */
     public boolean alterarAtivo(Sessao sessao, int idFuncionario, boolean ativo) {
         exigirPermissao(sessao);
         validarId(idFuncionario);
@@ -121,7 +201,7 @@ public final class FuncionarioService {
             throw new DadosInvalidosException("Você não pode desativar sua própria conta.");
         }
         try (Connection conexao = provider.abrir(sessao.perfilConexao())) {
-            return emTransacao(conexao, () -> {
+            return Transacao.executar(conexao, () -> {
                 long administradoresAtivos = dao.bloquearEContarAdministradoresAtivos(conexao);
                 Optional<Funcionario> atual = dao.buscarPorId(conexao, idFuncionario);
                 if (atual.isEmpty()) return false;
@@ -136,32 +216,6 @@ public final class FuncionarioService {
             throw traduzirErro("alterar a situação do funcionário", e);
         } catch (ConfiguracaoException e) {
             throw new FalhaTecnicaException("Não foi possível configurar o acesso aos funcionários.", e);
-        }
-    }
-
-    @FunctionalInterface
-    private interface OperacaoTransacional<T> {
-        T executar() throws SQLException;
-    }
-
-    private static <T> T emTransacao(Connection conexao, OperacaoTransacional<T> operacao) throws SQLException {
-        boolean controlaTransacao = conexao.getAutoCommit();
-        if (controlaTransacao) conexao.setAutoCommit(false);
-        try {
-            T resultado = operacao.executar();
-            if (controlaTransacao) conexao.commit();
-            return resultado;
-        } catch (SQLException | RuntimeException erro) {
-            if (controlaTransacao) {
-                try {
-                    conexao.rollback();
-                } catch (SQLException rollbackErro) {
-                    erro.addSuppressed(rollbackErro);
-                }
-            }
-            throw erro;
-        } finally {
-            if (controlaTransacao) conexao.setAutoCommit(true);
         }
     }
 
@@ -182,23 +236,9 @@ public final class FuncionarioService {
 
     private static String validarCpf(String valor) {
         if (valor == null || valor.isBlank()) throw new DadosInvalidosException("Informe o CPF do funcionário.");
-        String cpf = valor.replaceAll("\\D", "");
-        if (cpf.length() != 11 || cpf.chars().distinct().count() == 1) {
-            throw new DadosInvalidosException("Informe um CPF válido.");
-        }
-        int primeiro = calcularDigito(cpf.substring(0, 9), 10);
-        int segundo = calcularDigito(cpf.substring(0, 9) + primeiro, 11);
-        if (cpf.charAt(9) - '0' != primeiro || cpf.charAt(10) - '0' != segundo) {
-            throw new DadosInvalidosException("Informe um CPF válido.");
-        }
+        String cpf = Cpf.somenteDigitos(valor);
+        if (!Cpf.valido(cpf)) throw new DadosInvalidosException("Informe um CPF válido.");
         return cpf;
-    }
-
-    private static int calcularDigito(String base, int pesoInicial) {
-        int soma = 0;
-        for (int i = 0; i < base.length(); i++) soma += (base.charAt(i) - '0') * (pesoInicial - i);
-        int resto = soma % 11;
-        return resto < 2 ? 0 : 11 - resto;
     }
 
     private static String validarEmail(String valor) {

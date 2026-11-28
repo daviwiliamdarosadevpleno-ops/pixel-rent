@@ -24,12 +24,30 @@ public final class AuditoriaService {
     private final AuditoriaDao dao;
     private final PoliticaAcesso politica;
 
+    /**
+     * Cria o service.
+     *
+     * @param provider fornece conexões com o papel do perfil
+     * @param dao consulta da auditoria
+     * @param politica política de acesso por perfil
+     */
     public AuditoriaService(ConnectionProvider provider, AuditoriaDao dao, PoliticaAcesso politica) {
         this.provider = Objects.requireNonNull(provider, "provider");
         this.dao = Objects.requireNonNull(dao, "dao");
         this.politica = Objects.requireNonNull(politica, "politica");
     }
 
+    /**
+     * Lista os registros de auditoria de locações, os mais recentes primeiro (até 250).
+     *
+     * @param sessao funcionário autenticado
+     * @param idLocacao filtra por locação; {@code null} para todas
+     * @param operacao filtra por INSERT, UPDATE ou DELETE, sem diferenciar maiúsculas; vazio para todas
+     * @return registros encontrados
+     * @throws br.unoesc.pixelrent.exception.AcessoNegadoException se o perfil não tiver a permissão AUDITORIA
+     * @throws DadosInvalidosException se a locação não for positiva ou a operação for desconhecida
+     * @throws FalhaTecnicaException se o banco ou a configuração de acesso falharem
+     */
     public List<RegistroAuditoria> listar(Sessao sessao, Integer idLocacao, String operacao) {
         politica.exigir(sessao, Permissao.AUDITORIA);
         if (idLocacao != null && idLocacao <= 0) {

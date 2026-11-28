@@ -28,6 +28,13 @@ public final class RelatorioDao {
              ORDER BY mes DESC
             """;
 
+    /**
+     * Lê {@code vw_jogos_mais_alugados}, do mais alugado para o menos alugado.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @return linhas do relatório
+     * @throws SQLException se a consulta falhar (por exemplo, perfil sem SELECT na view)
+     */
     public List<JogoMaisAlugado> listarJogosMaisAlugados(Connection conexao) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
         try (PreparedStatement comando = conexao.prepareStatement(SQL_JOGOS_MAIS_ALUGADOS);
@@ -43,6 +50,13 @@ public final class RelatorioDao {
         }
     }
 
+    /**
+     * Lê {@code vw_faturamento_mensal}, do mês mais recente para o mais antigo.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @return linhas do relatório
+     * @throws SQLException se a consulta falhar (por exemplo, perfil sem SELECT na view)
+     */
     public List<FaturamentoMensal> listarFaturamentoMensal(Connection conexao) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
         try (PreparedStatement comando = conexao.prepareStatement(SQL_FATURAMENTO_MENSAL);

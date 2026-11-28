@@ -2,12 +2,12 @@ package br.unoesc.pixelrent.service;
 
 import br.unoesc.pixelrent.dao.JogoDao;
 import br.unoesc.pixelrent.db.ConnectionProvider;
+import br.unoesc.pixelrent.db.Transacao;
 import br.unoesc.pixelrent.exception.ConfiguracaoException;
 import br.unoesc.pixelrent.exception.DadosInvalidosException;
 import br.unoesc.pixelrent.exception.FalhaTecnicaException;
 import br.unoesc.pixelrent.model.Jogo;
 import br.unoesc.pixelrent.model.RegistroCatalogo;
-import br.unoesc.pixelrent.security.PerfilFuncionario;
 import br.unoesc.pixelrent.security.Permissao;
 import br.unoesc.pixelrent.security.PoliticaAcesso;
 import br.unoesc.pixelrent.security.Sessao;
@@ -25,12 +25,28 @@ public final class JogoService {
     private final JogoDao dao;
     private final PoliticaAcesso politica;
 
+    /**
+     * Cria o service.
+     *
+     * @param provider fornece conexões com o papel do perfil
+     * @param dao acesso aos jogos
+     * @param politica política de acesso por perfil
+     */
     public JogoService(ConnectionProvider provider, JogoDao dao, PoliticaAcesso politica) {
         this.provider = Objects.requireNonNull(provider, "provider");
         this.dao = Objects.requireNonNull(dao, "dao");
         this.politica = Objects.requireNonNull(politica, "politica");
     }
 
+    /**
+     * Lista os jogos com gênero e plataformas.
+     *
+     * @param sessao funcionário autenticado
+     * @param pesquisa trecho do título, do gênero ou de uma plataforma; vazio ou {@code null} não filtra
+     * @return jogos encontrados
+     * @throws br.unoesc.pixelrent.exception.AcessoNegadoException se o perfil não tiver a permissão JOGOS
+     * @throws FalhaTecnicaException se o banco ou a configuração de acesso falharem
+     */
     public List<Jogo> listar(Sessao sessao, String pesquisa) {
         exigir(sessao);
         try (Connection conexao = provider.abrirSomenteLeitura(sessao.perfilConexao())) {
@@ -42,6 +58,16 @@ public final class JogoService {
         }
     }
 
+    /**
+     * Busca um jogo.
+     *
+     * @param sessao funcionário autenticado
+     * @param id identificador, maior que zero
+     * @return o jogo, ou vazio se não existir
+     * @throws br.unoesc.pixelrent.exception.AcessoNegadoException se o perfil não tiver a permissão JOGOS
+     * @throws DadosInvalidosException se o identificador for inválido
+     * @throws FalhaTecnicaException se o banco ou a configuração de acesso falharem
+     */
     public Optional<Jogo> buscarPorId(Sessao sessao, int id) {
         exigir(sessao);
         validarId(id);
@@ -54,6 +80,14 @@ public final class JogoService {
         }
     }
 
+    /**
+     * Lista os gêneros para o formulário de jogo.
+     *
+     * @param sessao funcionário autenticado
+     * @return gêneros cadastrados
+     * @throws br.unoesc.pixelrent.exception.AcessoNegadoException se o perfil não tiver a permissão JOGOS
+     * @throws FalhaTecnicaException se o banco ou a configuração de acesso falharem
+     */
     public List<RegistroCatalogo> listarGeneros(Sessao sessao) {
         exigir(sessao);
         try (Connection conexao = provider.abrirSomenteLeitura(sessao.perfilConexao())) {
@@ -65,6 +99,14 @@ public final class JogoService {
         }
     }
 
+    /**
+     * Lista as plataformas para o formulário de jogo.
+     *
+     * @param sessao funcionário autenticado
+     * @return plataformas cadastradas
+     * @throws br.unoesc.pixelrent.exception.AcessoNegadoException se o perfil não tiver a permissão JOGOS
+     * @throws FalhaTecnicaException se o banco ou a configuração de acesso falharem
+     */
     public List<RegistroCatalogo> listarPlataformas(Sessao sessao) {
         exigir(sessao);
         try (Connection conexao = provider.abrirSomenteLeitura(sessao.perfilConexao())) {
@@ -76,22 +118,31 @@ public final class JogoService {
         }
     }
 
+    /**
+     * Cadastra um jogo com suas plataformas, numa transação.
+     *
+     * @param sessao funcionário autenticado
+     * @param titulo título, obrigatório, até 150 caracteres
+     * @param ano ano de lançamento, de 1970 a 2100
+     * @param classificacao classificação indicativa, até 10 caracteres
+     * @param idGenero gênero do jogo
+     * @param plataformas plataformas do jogo; pelo menos uma
+     * @return identificador do jogo cadastrado
+     * @throws br.unoesc.pixelrent.exception.AcessoNegadoException se o perfil não tiver a permissão JOGOS
+     * @throws DadosInvalidosException se algum campo for inválido ou o banco recusar o cadastro
+     * @throws FalhaTecnicaException se o banco ou a configuração de acesso falharem
+     */
     public int cadastrar(Sessao sessao, String titulo, Integer ano,
                          String classificacao, Integer idGenero, List<Integer> plataformas) {
         exigir(sessao);
         Dados dados = validar(titulo, ano, classificacao, idGenero, plataformas, true);
         try (Connection conexao = provider.abrir(sessao.perfilConexao())) {
-            conexao.setAutoCommit(false);
-            try {
+            return Transacao.executar(conexao, () -> {
                 int id = dao.inserir(conexao, dados.titulo(), dados.ano(),
                         dados.classificacao(), dados.idGenero());
                 dao.adicionarPlataformas(conexao, id, dados.plataformas());
-                conexao.commit();
                 return id;
-            } catch (SQLException | RuntimeException e) {
-                rollback(conexao, e);
-                throw e;
-            }
+            });
         } catch (SQLException e) {
             throw traduzir(e, "cadastrar o jogo", false);
         } catch (ConfiguracaoException e) {
@@ -99,26 +150,38 @@ public final class JogoService {
         }
     }
 
+    /**
+     * Atualiza um jogo. As plataformas só são substituídas se o perfil tiver JOGOS_PLATAFORMAS
+     * (administrador); para o atendente, a lista recebida é ignorada e as associações não mudam.
+     *
+     * @param sessao funcionário autenticado
+     * @param id jogo a alterar
+     * @param titulo título, obrigatório, até 150 caracteres
+     * @param ano ano de lançamento, de 1970 a 2100
+     * @param classificacao classificação indicativa, até 10 caracteres
+     * @param idGenero gênero do jogo
+     * @param plataformas plataformas desejadas; obrigatórias só quando o perfil pode alterá-las
+     * @return {@code true} se o jogo existe
+     * @throws br.unoesc.pixelrent.exception.AcessoNegadoException se o perfil não tiver a permissão JOGOS
+     * @throws DadosInvalidosException se algum campo for inválido ou o banco recusar (por exemplo,
+     *     retirar uma plataforma que tem mídias do jogo)
+     * @throws FalhaTecnicaException se o banco ou a configuração de acesso falharem
+     */
     public boolean atualizar(Sessao sessao, int id, String titulo, Integer ano,
                              String classificacao, Integer idGenero, List<Integer> plataformas) {
         exigir(sessao);
         validarId(id);
-        boolean administrador = sessao.perfil() == PerfilFuncionario.ADMINISTRADOR;
-        Dados dados = validar(titulo, ano, classificacao, idGenero, plataformas, administrador);
+        boolean alteraPlataformas = podeAlterarPlataformas(sessao);
+        Dados dados = validar(titulo, ano, classificacao, idGenero, plataformas, alteraPlataformas);
         try (Connection conexao = provider.abrir(sessao.perfilConexao())) {
-            conexao.setAutoCommit(false);
-            try {
+            return Transacao.executar(conexao, () -> {
                 boolean atualizado = dao.atualizar(conexao, id, dados.titulo(), dados.ano(),
                         dados.classificacao(), dados.idGenero());
-                if (atualizado && administrador) {
+                if (atualizado && alteraPlataformas) {
                     dao.substituirPlataformas(conexao, id, dados.plataformas());
                 }
-                conexao.commit();
                 return atualizado;
-            } catch (SQLException | RuntimeException e) {
-                rollback(conexao, e);
-                throw e;
-            }
+            });
         } catch (SQLException e) {
             throw traduzir(e, "atualizar o jogo", false);
         } catch (ConfiguracaoException e) {
@@ -126,28 +189,51 @@ public final class JogoService {
         }
     }
 
+    /**
+     * Exclui um jogo e suas associações com plataformas (somente administrador).
+     *
+     * @param sessao funcionário autenticado
+     * @param id jogo a excluir
+     * @return {@code true} se o jogo existia
+     * @throws br.unoesc.pixelrent.exception.AcessoNegadoException se o perfil não tiver a permissão JOGOS_EXCLUIR
+     * @throws DadosInvalidosException se o identificador for inválido ou o jogo tiver mídias
+     * @throws FalhaTecnicaException se o banco ou a configuração de acesso falharem
+     */
     public boolean excluir(Sessao sessao, int id) {
         exigir(sessao);
-        if (sessao.perfil() != PerfilFuncionario.ADMINISTRADOR) {
-            throw new br.unoesc.pixelrent.exception.AcessoNegadoException(
-                    "Somente administradores podem excluir jogos.");
-        }
+        politica.exigir(sessao, Permissao.JOGOS_EXCLUIR, "Somente administradores podem excluir jogos.");
         validarId(id);
         try (Connection conexao = provider.abrir(sessao.perfilConexao())) {
-            conexao.setAutoCommit(false);
-            try {
+            return Transacao.executar(conexao, () -> {
                 boolean excluido = dao.excluir(conexao, id);
-                conexao.commit();
                 return excluido;
-            } catch (SQLException | RuntimeException e) {
-                rollback(conexao, e);
-                throw e;
-            }
+            });
         } catch (SQLException e) {
             throw traduzir(e, "excluir o jogo", true);
         } catch (ConfiguracaoException e) {
             throw new FalhaTecnicaException("Não foi possível configurar o acesso aos jogos.", e);
         }
+    }
+
+    /**
+     * Informa se o perfil pode excluir jogos (usado pela tela para mostrar o botão).
+     *
+     * @param sessao funcionário autenticado
+     * @return {@code true} se o perfil tem {@link Permissao#JOGOS_EXCLUIR}
+     */
+    public boolean podeExcluir(Sessao sessao) {
+        return sessao != null && politica.podeAcessar(sessao.perfil(), Permissao.JOGOS_EXCLUIR);
+    }
+
+    /**
+     * Informa se o perfil pode alterar as plataformas de um jogo já cadastrado. Sem essa permissão,
+     * a edição grava os demais dados e mantém as plataformas atuais.
+     *
+     * @param sessao funcionário autenticado
+     * @return {@code true} se o perfil tem {@link Permissao#JOGOS_PLATAFORMAS}
+     */
+    public boolean podeAlterarPlataformas(Sessao sessao) {
+        return sessao != null && politica.podeAcessar(sessao.perfil(), Permissao.JOGOS_PLATAFORMAS);
     }
 
     private void exigir(Sessao sessao) { politica.exigir(sessao, Permissao.JOGOS); }
@@ -190,9 +276,6 @@ public final class JogoService {
         return new FalhaTecnicaException("Não foi possível " + operacao + ".", e);
     }
 
-    private static void rollback(Connection conexao, Throwable causa) {
-        try { conexao.rollback(); } catch (SQLException erroRollback) { causa.addSuppressed(erroRollback); }
-    }
 
     private record Dados(String titulo, int ano, String classificacao,
                          int idGenero, List<Integer> plataformas) { }

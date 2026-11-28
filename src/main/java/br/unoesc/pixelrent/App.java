@@ -22,6 +22,11 @@ public final class App {
         // Classe de inicialização.
     }
 
+    /**
+     * Abre a janela de login da versão desktop (Swing) na thread de eventos.
+     *
+     * @param args não utilizados
+     */
     public static void main(String[] args) {
         SwingUtilities.invokeLater(App::iniciar);
     }

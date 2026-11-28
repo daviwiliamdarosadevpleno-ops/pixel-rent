@@ -5,6 +5,12 @@ public class FalhaTecnicaException extends PixelRentException {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * Cria a exceção.
+     *
+     * @param mensagem texto genérico, seguro para exibir ao usuário
+     * @param causa erro original, para o log
+     */
     public FalhaTecnicaException(String mensagem, Throwable causa) {
         super(mensagem, causa);
     }

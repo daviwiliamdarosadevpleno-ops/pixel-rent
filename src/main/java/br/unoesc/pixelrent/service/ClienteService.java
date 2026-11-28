@@ -10,6 +10,7 @@ import br.unoesc.pixelrent.model.Cliente;
 import br.unoesc.pixelrent.security.Permissao;
 import br.unoesc.pixelrent.security.PoliticaAcesso;
 import br.unoesc.pixelrent.security.Sessao;
+import br.unoesc.pixelrent.util.Cpf;
 
 import java.sql.Connection;
 import java.sql.SQLException;
@@ -18,12 +19,23 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
+/**
+ * Cadastro de clientes: listagem, cadastro, alteração e ativação. Disponível para os dois perfis
+ * (permissão CLIENTES). Clientes não são excluídos, só inativados, para preservar o histórico.
+ */
 public final class ClienteService {
 
     private final ConnectionProvider connectionProvider;
     private final ClienteDao clienteDao;
     private final PoliticaAcesso politicaAcesso;
 
+    /**
+     * Cria o service.
+     *
+     * @param connectionProvider fornece conexões com o papel do perfil
+     * @param clienteDao acesso aos clientes
+     * @param politicaAcesso política de acesso por perfil
+     */
     public ClienteService(
             ConnectionProvider connectionProvider,
             ClienteDao clienteDao,
@@ -41,12 +53,31 @@ public final class ClienteService {
 
     // LISTAGEM
 
+    /**
+     * Lista os clientes sem filtro de pesquisa.
+     *
+     * @param sessao funcionário autenticado
+     * @param incluirInativos {@code true} para trazer também os inativos
+     * @return clientes encontrados
+     * @throws br.unoesc.pixelrent.exception.AcessoNegadoException se o perfil não tiver a permissão CLIENTES
+     * @throws FalhaTecnicaException se o banco ou a configuração de acesso falharem
+     */
     public List<Cliente> listar(
             Sessao sessao, boolean incluirInativos) {
 
         return listar(sessao, incluirInativos, null);
     }
 
+    /**
+     * Lista os clientes, com pesquisa opcional.
+     *
+     * @param sessao funcionário autenticado
+     * @param incluirInativos {@code true} para trazer também os inativos
+     * @param pesquisa termo de pesquisa; vazio ou {@code null} não filtra
+     * @return clientes encontrados
+     * @throws br.unoesc.pixelrent.exception.AcessoNegadoException se o perfil não tiver a permissão CLIENTES
+     * @throws FalhaTecnicaException se o banco ou a configuração de acesso falharem
+     */
     public List<Cliente> listar(
             Sessao sessao,
             boolean incluirInativos,
@@ -75,6 +106,16 @@ public final class ClienteService {
 
     // BUSCA POR IDENTIFICADOR
 
+    /**
+     * Busca um cliente.
+     *
+     * @param sessao funcionário autenticado
+     * @param idCliente identificador, maior que zero
+     * @return o cliente, ou vazio se não existir
+     * @throws br.unoesc.pixelrent.exception.AcessoNegadoException se o perfil não tiver a permissão CLIENTES
+     * @throws DadosInvalidosException se o identificador for inválido
+     * @throws FalhaTecnicaException se o banco ou a configuração de acesso falharem
+     */
     public Optional<Cliente> buscarPorId(
             Sessao sessao, int idCliente) {
 
@@ -98,6 +139,20 @@ public final class ClienteService {
 
     // CADASTRO
 
+    /**
+     * Cadastra um cliente ativo.
+     *
+     * @param sessao funcionário autenticado
+     * @param nome nome, obrigatório, até 100 caracteres
+     * @param cpf CPF com ou sem máscara; precisa ter dígitos verificadores válidos
+     * @param telefone telefone opcional
+     * @param email e-mail opcional; se informado, precisa ter formato válido
+     * @return o cliente cadastrado
+     * @throws br.unoesc.pixelrent.exception.AcessoNegadoException se o perfil não tiver a permissão CLIENTES
+     * @throws DadosInvalidosException se algum campo for inválido ou se CPF ou e-mail já
+     *     estiverem cadastrados
+     * @throws FalhaTecnicaException se o banco ou a configuração de acesso falharem
+     */
     public Cliente cadastrar(
             Sessao sessao,
             String nome,
@@ -134,6 +189,21 @@ public final class ClienteService {
 
     // ATUALIZAÇÃO
 
+    /**
+     * Atualiza os dados de um cliente.
+     *
+     * @param sessao funcionário autenticado
+     * @param idCliente cliente a alterar
+     * @param nome nome, obrigatório, até 100 caracteres
+     * @param cpf CPF com ou sem máscara; precisa ter dígitos verificadores válidos
+     * @param telefone telefone opcional
+     * @param email e-mail opcional; se informado, precisa ter formato válido
+     * @return o cliente atualizado, ou vazio se não existir
+     * @throws br.unoesc.pixelrent.exception.AcessoNegadoException se o perfil não tiver a permissão CLIENTES
+     * @throws DadosInvalidosException se algum campo for inválido ou se CPF ou e-mail já
+     *     pertencerem a outro cliente
+     * @throws FalhaTecnicaException se o banco ou a configuração de acesso falharem
+     */
     public Optional<Cliente> atualizar(
             Sessao sessao,
             int idCliente,
@@ -173,6 +243,17 @@ public final class ClienteService {
 
     // ATIVAÇÃO E DESATIVAÇÃO
 
+    /**
+     * Ativa ou inativa um cliente. Cliente inativo não aparece no formulário de locação.
+     *
+     * @param sessao funcionário autenticado
+     * @param idCliente cliente a alterar
+     * @param ativo novo valor
+     * @return {@code true} se o cliente existe
+     * @throws br.unoesc.pixelrent.exception.AcessoNegadoException se o perfil não tiver a permissão CLIENTES
+     * @throws DadosInvalidosException se o identificador for inválido
+     * @throws FalhaTecnicaException se o banco ou a configuração de acesso falharem
+     */
     public boolean alterarAtivo(
             Sessao sessao,
             int idCliente,
@@ -233,44 +314,14 @@ public final class ClienteService {
                     "Informe o CPF do cliente.");
         }
 
-        String valor = cpf.replaceAll("\\D", "");
+        String valor = Cpf.somenteDigitos(cpf);
 
-        if (valor.length() != 11
-                || valor.chars().distinct().count() == 1) {
-
-            throw new DadosInvalidosException(
-                    "Informe um CPF válido.");
-        }
-
-        int primeiro = calcularDigitoCpf(
-                valor.substring(0, 9), 10);
-
-        int segundo = calcularDigitoCpf(
-                valor.substring(0, 9) + primeiro, 11);
-
-        if (valor.charAt(9) - '0' != primeiro
-                || valor.charAt(10) - '0' != segundo) {
-
+        if (!Cpf.valido(valor)) {
             throw new DadosInvalidosException(
                     "Informe um CPF válido.");
         }
 
         return valor;
-    }
-
-    private static int calcularDigitoCpf(
-            String base, int pesoInicial) {
-
-        int soma = 0;
-
-        for (int i = 0; i < base.length(); i++) {
-            soma += (base.charAt(i) - '0')
-                    * (pesoInicial - i);
-        }
-
-        int resto = soma % 11;
-
-        return resto < 2 ? 0 : 11 - resto;
     }
 
     private static String validarEmail(String email) {

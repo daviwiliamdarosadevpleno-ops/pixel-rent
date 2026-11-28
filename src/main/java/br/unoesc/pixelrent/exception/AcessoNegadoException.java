@@ -5,6 +5,11 @@ public class AcessoNegadoException extends PixelRentException {
 
     private static final long serialVersionUID = 1L;
 
+    /**
+     * Cria a exceção.
+     *
+     * @param mensagem texto exibido ao usuário
+     */
     public AcessoNegadoException(String mensagem) {
         super(mensagem);
     }

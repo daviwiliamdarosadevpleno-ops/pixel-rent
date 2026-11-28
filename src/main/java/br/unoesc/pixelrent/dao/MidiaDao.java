@@ -1,6 +1,9 @@
 package br.unoesc.pixelrent.dao;
 
+import br.unoesc.pixelrent.model.DetalheMidia;
 import br.unoesc.pixelrent.model.Midia;
+import br.unoesc.pixelrent.model.MidiaDigital;
+import br.unoesc.pixelrent.model.MidiaFisica;
 import br.unoesc.pixelrent.model.OpcaoJogoPlataforma;
 
 import java.math.BigDecimal;
@@ -49,6 +52,15 @@ public final class MidiaDao {
              ORDER BY j.titulo, p.nome
             """;
 
+    /**
+     * Lista as mídias com jogo, plataforma e dados do tipo, por título e plataforma.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @param pesquisa trecho do título, da plataforma, do código de barras ou da licença;
+     *     vazio ou {@code null} não filtra
+     * @return mídias encontradas
+     * @throws SQLException se a consulta falhar
+     */
     public List<Midia> listar(Connection conexao, String pesquisa) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
         String termo = pesquisa == null || pesquisa.isBlank() ? null : "%" + pesquisa.trim() + "%";
@@ -71,6 +83,14 @@ public final class MidiaDao {
         }
     }
 
+    /**
+     * Busca uma mídia com os dados do tipo.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @param id identificador da mídia
+     * @return a mídia, ou vazio se não existir
+     * @throws SQLException se a consulta falhar
+     */
     public Optional<Midia> buscarPorId(Connection conexao, int id) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
         try (PreparedStatement comando = conexao.prepareStatement(SQL_BUSCAR)) {
@@ -81,6 +101,13 @@ public final class MidiaDao {
         }
     }
 
+    /**
+     * Lista os pares jogo e plataforma já associados, que são as opções válidas para uma mídia nova.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @return pares de {@code jogo_plataforma}, por título e plataforma
+     * @throws SQLException se a consulta falhar
+     */
     public List<OpcaoJogoPlataforma> listarOpcoes(Connection conexao) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
         try (PreparedStatement comando = conexao.prepareStatement(SQL_OPCOES);
@@ -95,6 +122,18 @@ public final class MidiaDao {
         }
     }
 
+    /**
+     * Cadastra a linha geral da mídia, com status DISPONIVEL. A linha especializada é gravada em
+     * seguida por {@link #inserirDetalhe(Connection, int, DetalheMidia)}, na mesma transação.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @param idJogo jogo
+     * @param idPlataforma plataforma; o par precisa existir em {@code jogo_plataforma}
+     * @param tipo {@link br.unoesc.pixelrent.model.MidiaFisica#TIPO} ou {@link br.unoesc.pixelrent.model.MidiaDigital#TIPO}
+     * @param valorDiaria valor da diária
+     * @return identificador da mídia cadastrada
+     * @throws SQLException se o banco recusar o cadastro
+     */
     public int inserirBase(Connection conexao, int idJogo, int idPlataforma,
                            String tipo, BigDecimal valorDiaria) throws SQLException {
         String sql = """
@@ -114,7 +153,38 @@ public final class MidiaDao {
         }
     }
 
-    public void inserirFisica(Connection conexao, int idMidia,
+    /**
+     * Grava a linha da tabela especializada correspondente ao tipo do detalhe
+     * ({@code midia_fisica} ou {@code midia_digital}), na mesma transação da linha de {@code midia}.
+     *
+     * @param conexao conexão em transação aberta pelo service
+     * @param idMidia identificador retornado por {@link #inserirBase}
+     * @param detalhe dados do tipo da mídia
+     * @throws SQLException se a inclusão falhar; código repetido gera SQLState {@code 23505}
+     */
+    public void inserirDetalhe(Connection conexao, int idMidia, DetalheMidia detalhe) throws SQLException {
+        switch (detalhe) {
+            case MidiaFisica fisica -> inserirFisica(conexao, idMidia, fisica.codigoBarras(), fisica.estadoConservacao());
+            case MidiaDigital digital -> inserirDigital(conexao, idMidia, digital.codigoLicenca(), digital.validade());
+        }
+    }
+
+    /**
+     * Altera os dados da tabela especializada correspondente ao tipo do detalhe.
+     *
+     * @param conexao conexão em transação aberta pelo service
+     * @param id identificador da mídia
+     * @param detalhe novos dados do tipo da mídia (o tipo não muda depois do cadastro)
+     * @throws SQLException se a alteração falhar ou se a linha especializada não existir
+     */
+    public void atualizarDetalhe(Connection conexao, int id, DetalheMidia detalhe) throws SQLException {
+        switch (detalhe) {
+            case MidiaFisica fisica -> atualizarFisica(conexao, id, fisica.codigoBarras(), fisica.estadoConservacao());
+            case MidiaDigital digital -> atualizarDigital(conexao, id, digital.codigoLicenca(), digital.validade());
+        }
+    }
+
+    private void inserirFisica(Connection conexao, int idMidia,
                               String codigoBarras, String estado) throws SQLException {
         try (PreparedStatement comando = conexao.prepareStatement("""
                 INSERT INTO public.midia_fisica (id_midia, codigo_barras, estado_conservacao, tipo)
@@ -127,7 +197,7 @@ public final class MidiaDao {
         }
     }
 
-    public void inserirDigital(Connection conexao, int idMidia,
+    private void inserirDigital(Connection conexao, int idMidia,
                                String codigoLicenca, LocalDate validade) throws SQLException {
         try (PreparedStatement comando = conexao.prepareStatement("""
                 INSERT INTO public.midia_digital (id_midia, codigo_licenca, validade, tipo)
@@ -135,7 +205,7 @@ public final class MidiaDao {
                 """)) {
             comando.setInt(1, idMidia);
             comando.setString(2, codigoLicenca);
-            comando.setDate(3, Date.valueOf(validade));
+            definirValidade(comando, 3, validade);
             comando.executeUpdate();
         }
     }
@@ -154,7 +224,7 @@ public final class MidiaDao {
         }
     }
 
-    public void atualizarFisica(Connection conexao, int id,
+    private void atualizarFisica(Connection conexao, int id,
                                 String codigoBarras, String estado) throws SQLException {
         try (PreparedStatement comando = conexao.prepareStatement("""
                 UPDATE public.midia_fisica
@@ -168,7 +238,7 @@ public final class MidiaDao {
         }
     }
 
-    public void atualizarDigital(Connection conexao, int id,
+    private void atualizarDigital(Connection conexao, int id,
                                  String codigoLicenca, LocalDate validade) throws SQLException {
         try (PreparedStatement comando = conexao.prepareStatement("""
                 UPDATE public.midia_digital
@@ -176,7 +246,7 @@ public final class MidiaDao {
                  WHERE id_midia = ?
                 """)) {
             comando.setString(1, codigoLicenca);
-            comando.setDate(2, Date.valueOf(validade));
+            definirValidade(comando, 2, validade);
             comando.setInt(3, id);
             if (comando.executeUpdate() == 0) throw new SQLException("Cadastro digital especializado não encontrado.");
         }
@@ -191,20 +261,28 @@ public final class MidiaDao {
         }
     }
 
+    /** A coluna aceita NULL (licença sem expiração); {@code Date.valueOf(null)} lançaria exceção. */
+    private static void definirValidade(PreparedStatement comando, int indice, LocalDate validade) throws SQLException {
+        if (validade == null) {
+            comando.setNull(indice, Types.DATE);
+        } else {
+            comando.setDate(indice, Date.valueOf(validade));
+        }
+    }
+
     private static Midia mapear(ResultSet resultado) throws SQLException {
         Date validade = resultado.getDate("validade");
+        DetalheMidia detalhe = MidiaFisica.TIPO.equals(resultado.getString("tipo"))
+                ? new MidiaFisica(resultado.getString("codigo_barras"), resultado.getString("estado_conservacao"))
+                : new MidiaDigital(resultado.getString("codigo_licenca"), validade == null ? null : validade.toLocalDate());
         return new Midia(
                 resultado.getInt("id_midia"),
                 resultado.getInt("id_jogo"),
                 resultado.getString("titulo_jogo"),
                 resultado.getInt("id_plataforma"),
                 resultado.getString("nome_plataforma"),
-                resultado.getString("tipo"),
                 resultado.getString("status"),
                 resultado.getBigDecimal("valor_diaria"),
-                resultado.getString("codigo_barras"),
-                resultado.getString("estado_conservacao"),
-                resultado.getString("codigo_licenca"),
-                validade == null ? null : validade.toLocalDate());
+                detalhe);
     }
 }

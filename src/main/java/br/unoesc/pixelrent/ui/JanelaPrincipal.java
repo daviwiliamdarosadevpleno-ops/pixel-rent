@@ -28,6 +28,13 @@ public final class JanelaPrincipal extends JFrame {
     private final PoliticaAcesso politicaAcesso;
     private final Runnable aoEncerrarSessao;
 
+    /**
+     * Monta a janela com os menus permitidos ao perfil da sessão.
+     *
+     * @param contextoSessao sessão autenticada
+     * @param politicaAcesso regras de acesso por perfil
+     * @param aoEncerrarSessao ação executada ao sair (volta ao login)
+     */
     public JanelaPrincipal(ContextoSessao contextoSessao, PoliticaAcesso politicaAcesso,
                            Runnable aoEncerrarSessao) {
         super("Pixel Rent");

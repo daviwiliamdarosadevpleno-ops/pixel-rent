@@ -20,6 +20,12 @@ public final class AutenticacaoService {
     private final ConnectionProvider connectionProvider;
     private final AutenticacaoDao autenticacaoDao;
 
+    /**
+     * Cria o service.
+     *
+     * @param connectionProvider fornece a conexão usada no login
+     * @param autenticacaoDao chamada à função de autenticação do banco
+     */
     public AutenticacaoService(ConnectionProvider connectionProvider, AutenticacaoDao autenticacaoDao) {
         this.connectionProvider = Objects.requireNonNull(connectionProvider, "connectionProvider");
         this.autenticacaoDao = Objects.requireNonNull(autenticacaoDao, "autenticacaoDao");

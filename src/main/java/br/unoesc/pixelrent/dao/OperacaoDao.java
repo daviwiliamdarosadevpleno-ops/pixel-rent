@@ -9,6 +9,8 @@ import br.unoesc.pixelrent.model.MidiaOpcaoLocacao;
 
 import java.math.BigDecimal;
 import java.sql.Array;
+import br.unoesc.pixelrent.db.Transacao;
+
 import java.sql.Connection;
 import java.sql.Date;
 import java.sql.PreparedStatement;
@@ -20,7 +22,13 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/** Consultas operacionais e chamadas às procedures já existentes no PostgreSQL. */
+/**
+ * Consultas operacionais e chamadas às procedures já existentes no PostgreSQL
+ * ({@code sp_realizar_locacao} e {@code sp_registrar_devolucao}).
+ *
+ * <p>Os métodos recebem a conexão de quem chama (o service decide perfil e modo somente leitura)
+ * e não a fecham. As regras de negócio ficam no banco; aqui só há SQL e mapeamento.</p>
+ */
 public final class OperacaoDao {
 
     private static final String SQL_CLIENTES_ATIVOS = """
@@ -30,7 +38,23 @@ public final class OperacaoDao {
              ORDER BY nome, id_cliente
             """;
 
-    /* Replica os critérios da vw_catalogo_disponivel usando tabelas com SELECT concedido aos perfis. */
+    /*
+     * Critério de "mídia que pode ser locada agora", igual ao da vw_catalogo_disponivel: status
+     * DISPONIVEL, linha especializada coerente com o tipo e, se digital, licença não vencida.
+     * A view não é usada porque o grupo do atendente não tem SELECT nela (03_grants_views.sql);
+     * o critério fica numa constante só, usada pela lista e pela contagem.
+     * Espera os aliases m (midia), mf (midia_fisica) e md (midia_digital).
+     */
+    private static final String FILTRO_MIDIA_LOCAVEL = """
+             WHERE m.status = 'DISPONIVEL'
+               AND (
+                    (m.tipo = 'FISICA' AND mf.id_midia IS NOT NULL AND md.id_midia IS NULL)
+                    OR
+                    (m.tipo = 'DIGITAL' AND md.id_midia IS NOT NULL AND mf.id_midia IS NULL
+                     AND (md.validade IS NULL OR md.validade >= CURRENT_DATE))
+               )
+            """;
+
     private static final String SQL_MIDIAS_DISPONIVEIS = """
             SELECT m.id_midia, j.titulo, g.nome AS genero, p.nome AS plataforma,
                    m.tipo, COALESCE(mf.codigo_barras, md.codigo_licenca) AS identificador,
@@ -41,15 +65,16 @@ public final class OperacaoDao {
               JOIN public.plataforma p ON p.id_plataforma = m.id_plataforma
               LEFT JOIN public.midia_fisica mf ON mf.id_midia = m.id_midia
               LEFT JOIN public.midia_digital md ON md.id_midia = m.id_midia
-             WHERE m.status = 'DISPONIVEL'
-               AND (
-                    (m.tipo = 'FISICA' AND mf.id_midia IS NOT NULL AND md.id_midia IS NULL)
-                    OR
-                    (m.tipo = 'DIGITAL' AND md.id_midia IS NOT NULL AND mf.id_midia IS NULL
-                     AND (md.validade IS NULL OR md.validade >= CURRENT_DATE))
-               )
+            """ + FILTRO_MIDIA_LOCAVEL + """
              ORDER BY j.titulo, p.nome, m.id_midia
             """;
+
+    private static final String SQL_CONTAR_MIDIAS_DISPONIVEIS = """
+            SELECT COUNT(*)
+              FROM public.midia m
+              LEFT JOIN public.midia_fisica mf ON mf.id_midia = m.id_midia
+              LEFT JOIN public.midia_digital md ON md.id_midia = m.id_midia
+            """ + FILTRO_MIDIA_LOCAVEL;
 
     private static final String SQL_LOCACOES_ATIVAS = """
             SELECT id_locacao, cliente, funcionario, titulo, plataforma,
@@ -86,6 +111,13 @@ public final class OperacaoDao {
              ORDER BY j.titulo, p.nome, m.id_midia
             """;
 
+    /**
+     * Lista os clientes ativos, por nome.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @return clientes com {@code ativo = TRUE}
+     * @throws SQLException se a consulta falhar
+     */
     public List<ClienteOpcaoLocacao> listarClientesAtivos(Connection conexao) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
         try (PreparedStatement ps = conexao.prepareStatement(SQL_CLIENTES_ATIVOS);
@@ -96,6 +128,13 @@ public final class OperacaoDao {
         }
     }
 
+    /**
+     * Lista as mídias que podem ser locadas agora, por título, plataforma e id.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @return mídias que atendem ao critério de {@code vw_catalogo_disponivel}
+     * @throws SQLException se a consulta falhar
+     */
     public List<MidiaOpcaoLocacao> listarMidiasDisponiveis(Connection conexao) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
         try (PreparedStatement ps = conexao.prepareStatement(SQL_MIDIAS_DISPONIVEIS);
@@ -111,7 +150,19 @@ public final class OperacaoDao {
         }
     }
 
-    /** Chama a procedure SECURITY DEFINER e registra o funcionário responsável na auditoria. */
+    /**
+     * Chama {@code sp_realizar_locacao} (SECURITY DEFINER) numa transação em que o funcionário
+     * fica registrado para a auditoria.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @param idCliente cliente da locação
+     * @param idFuncionario funcionário autenticado, gravado na locação e na auditoria
+     * @param idsMidias mídias da locação, enviadas como {@code integer[]}
+     * @param dias dias até o prazo de devolução
+     * @return identificador da locação criada pela procedure
+     * @throws SQLException se a procedure recusar a locação (a transação é desfeita) ou não
+     *     devolver um identificador válido
+     */
     public int realizarLocacao(Connection conexao, int idCliente, int idFuncionario,
                                List<Integer> idsMidias, int dias) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
@@ -138,6 +189,13 @@ public final class OperacaoDao {
         });
     }
 
+    /**
+     * Lista os itens das locações em aberto ({@code vw_locacoes_ativas}), pelo prazo de devolução.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @return itens ainda não devolvidos
+     * @throws SQLException se a consulta falhar
+     */
     public List<ItemLocacaoAtiva> listarLocacoesAtivas(Connection conexao) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
         try (PreparedStatement ps = conexao.prepareStatement(SQL_LOCACOES_ATIVAS);
@@ -148,11 +206,30 @@ public final class OperacaoDao {
         }
     }
 
-    /** Cada linha representa uma mídia ainda pendente na locação e pode ser devolvida individualmente. */
+    /**
+     * Lista os itens pendentes de devolução. Cada linha é uma mídia ainda não devolvida e pode ser
+     * devolvida individualmente.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @return o mesmo que {@link #listarLocacoesAtivas(Connection)}
+     * @throws SQLException se a consulta falhar
+     */
     public List<ItemLocacaoAtiva> listarItensPendentes(Connection conexao) throws SQLException {
         return listarLocacoesAtivas(conexao);
     }
 
+    /**
+     * Chama {@code sp_registrar_devolucao} numa transação em que o funcionário fica registrado
+     * para a auditoria.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @param idLocacao locação do item
+     * @param idMidia mídia devolvida
+     * @param comDefeito {@code true} para a procedure mandar a mídia para MANUTENCAO
+     * @param idFuncionario funcionário autenticado, gravado na auditoria
+     * @return multa calculada pela procedure; zero se ela não devolver valor
+     * @throws SQLException se a procedure recusar a devolução (a transação é desfeita)
+     */
     public BigDecimal registrarDevolucao(Connection conexao, int idLocacao,
                                          int idMidia, boolean comDefeito,
                                          int idFuncionario) throws SQLException {
@@ -173,6 +250,13 @@ public final class OperacaoDao {
         });
     }
 
+    /**
+     * Lista os itens com prazo vencido ({@code vw_locacoes_atrasadas}), do prazo mais antigo para o mais recente.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @return itens atrasados com dias de atraso e multa estimada
+     * @throws SQLException se a consulta falhar
+     */
     public List<LocacaoAtrasada> listarAtrasadas(Connection conexao) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
         try (PreparedStatement ps = conexao.prepareStatement(SQL_ATRASADAS);
@@ -180,7 +264,7 @@ public final class OperacaoDao {
             List<LocacaoAtrasada> itens = new ArrayList<>();
             while (rs.next()) {
                 itens.add(new LocacaoAtrasada(rs.getInt("id_locacao"), rs.getString("cliente"),
-                        rs.getString("telefone"), rs.getString("titulo"),
+                		rs.getString("telefone"), rs.getString("titulo"),
                         rs.getDate("prazo_devolucao").toLocalDate(), rs.getInt("dias_atraso"),
                         rs.getBigDecimal("multa_estimada")));
             }
@@ -188,6 +272,13 @@ public final class OperacaoDao {
         }
     }
 
+    /**
+     * Lista o histórico de locações por cliente ({@code vw_historico_cliente}), mais recentes primeiro.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @return itens de todas as locações
+     * @throws SQLException se a consulta falhar
+     */
     public List<ItemHistoricoLocacao> listarHistorico(Connection conexao) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
         try (PreparedStatement ps = conexao.prepareStatement(SQL_HISTORICO);
@@ -206,6 +297,13 @@ public final class OperacaoDao {
         }
     }
 
+    /**
+     * Lista as mídias com status MANUTENCAO, por título, plataforma e id.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @return mídias em manutenção
+     * @throws SQLException se a consulta falhar
+     */
     public List<MidiaManutencao> listarMidiasManutencao(Connection conexao) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
         try (PreparedStatement ps = conexao.prepareStatement(SQL_MANUTENCAO);
@@ -221,7 +319,15 @@ public final class OperacaoDao {
         }
     }
 
-    /** Libera a mídia após o reparo; a view de catálogo continua filtrando licenças digitais vencidas. */
+    /**
+     * Libera a mídia após o reparo (MANUTENCAO para DISPONIVEL). Licenças digitais vencidas
+     * continuam fora do catálogo, porque o filtro de mídias locáveis confere a validade.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @param idMidia mídia reparada
+     * @return {@code true} se a mídia estava em manutenção e foi liberada
+     * @throws SQLException se o comando falhar
+     */
     public boolean liberarDaManutencao(Connection conexao, int idMidia) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
         try (PreparedStatement ps = conexao.prepareStatement("""
@@ -235,20 +341,16 @@ public final class OperacaoDao {
         }
     }
 
+    /**
+     * Conta as mídias que podem ser locadas agora, com o mesmo critério de
+     * {@link #listarMidiasDisponiveis(Connection)}.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @return quantidade de mídias disponíveis
+     * @throws SQLException se a consulta falhar
+     */
     public int contarMidiasDisponiveis(Connection conexao) throws SQLException {
-        try (PreparedStatement ps = conexao.prepareStatement("""
-                SELECT COUNT(*)
-                  FROM public.midia m
-                  LEFT JOIN public.midia_fisica mf ON mf.id_midia = m.id_midia
-                  LEFT JOIN public.midia_digital md ON md.id_midia = m.id_midia
-                 WHERE m.status = 'DISPONIVEL'
-                   AND (
-                        (m.tipo = 'FISICA' AND mf.id_midia IS NOT NULL AND md.id_midia IS NULL)
-                        OR
-                        (m.tipo = 'DIGITAL' AND md.id_midia IS NOT NULL AND mf.id_midia IS NULL
-                         AND (md.validade IS NULL OR md.validade >= CURRENT_DATE))
-                   )
-                """);
+        try (PreparedStatement ps = conexao.prepareStatement(SQL_CONTAR_MIDIAS_DISPONIVEIS);
              ResultSet rs = ps.executeQuery()) {
             rs.next();
             return rs.getInt(1);
@@ -256,16 +358,21 @@ public final class OperacaoDao {
     }
 
     /**
-     * Define app.id_funcionario na transação antes da procedure, para a trigger de auditoria
-     * identificar a pessoa autenticada. Em conexões recém-abertas, este método também controla
-     * commit/rollback; se a conexão já estiver em transação, respeita o controle do chamador.
+     * Executa a operação numa transação em que {@code app.id_funcionario} identifica o funcionário
+     * autenticado, para que a trigger {@code trg_auditar_locacao} grave quem fez a ação.
+     *
+     * <p>O {@code set_config(..., TRUE)} vale só até o fim da transação, por isso ele e a procedure
+     * precisam estar na mesma transação. O controle de commit, rollback e autoCommit é o de
+     * {@link Transacao}: numa conexão recém-aberta a transação é controlada aqui; se o chamador já
+     * tiver aberto uma, ela é respeitada.</p>
+     *
+     * @throws SQLException se o identificador não for positivo, se o contexto não puder ser
+     *     definido ou se a operação falhar (nesses casos a transação é desfeita)
      */
     private static <T> T executarComContextoAuditoria(
-            Connection conexao, int idFuncionario, OperacaoTransacional<T> operacao) throws SQLException {
+            Connection conexao, int idFuncionario, Transacao.Bloco<T> operacao) throws SQLException {
         if (idFuncionario <= 0) throw new SQLException("Identificador do funcionário inválido para auditoria.");
-        boolean controlaTransacao = conexao.getAutoCommit();
-        if (controlaTransacao) conexao.setAutoCommit(false);
-        try {
+        return Transacao.executar(conexao, () -> {
             try (PreparedStatement contexto = conexao.prepareStatement(
                     "SELECT pg_catalog.set_config('app.id_funcionario', ?, TRUE)")) {
                 contexto.setString(1, Integer.toString(idFuncionario));
@@ -273,26 +380,8 @@ public final class OperacaoDao {
                     if (!resultado.next()) throw new SQLException("Não foi possível definir o contexto da auditoria.");
                 }
             }
-            T retorno = operacao.executar();
-            if (controlaTransacao) conexao.commit();
-            return retorno;
-        } catch (SQLException | RuntimeException erro) {
-            if (controlaTransacao) {
-                try {
-                    conexao.rollback();
-                } catch (SQLException rollbackErro) {
-                    erro.addSuppressed(rollbackErro);
-                }
-            }
-            throw erro;
-        } finally {
-            if (controlaTransacao) conexao.setAutoCommit(true);
-        }
-    }
-
-    @FunctionalInterface
-    private interface OperacaoTransacional<T> {
-        T executar() throws SQLException;
+            return operacao.executar();
+        });
     }
 
     private static ItemLocacaoAtiva mapearAtiva(ResultSet rs) throws SQLException {

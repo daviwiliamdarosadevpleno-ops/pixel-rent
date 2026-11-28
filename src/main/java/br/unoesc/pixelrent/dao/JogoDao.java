@@ -82,6 +82,14 @@ public final class JogoDao {
             RETURNING id_jogo
             """;
 
+    /**
+     * Lista os jogos com gênero e plataformas, por título.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @param pesquisa trecho do título, do gênero ou do nome de uma plataforma; vazio ou {@code null} não filtra
+     * @return jogos encontrados
+     * @throws SQLException se a consulta falhar
+     */
     public List<Jogo> listar(Connection conexao, String pesquisa) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
         String termo = pesquisa == null || pesquisa.isBlank() ? null : "%" + pesquisa.trim() + "%";
@@ -104,6 +112,14 @@ public final class JogoDao {
         }
     }
 
+    /**
+     * Busca um jogo, com gênero e plataformas.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @param id identificador do jogo
+     * @return o jogo, ou vazio se não existir
+     * @throws SQLException se a consulta falhar
+     */
     public Optional<Jogo> buscarPorId(Connection conexao, int id) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
         try (PreparedStatement comando = conexao.prepareStatement(SQL_BUSCAR)) {
@@ -114,6 +130,13 @@ public final class JogoDao {
         }
     }
 
+    /**
+     * Lista os gêneros para o formulário de jogo, por nome.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @return gêneros cadastrados
+     * @throws SQLException se a consulta falhar
+     */
     public List<RegistroCatalogo> listarGeneros(Connection conexao) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
         try (PreparedStatement comando = conexao.prepareStatement(SQL_LISTAR_GENEROS);
@@ -127,6 +150,13 @@ public final class JogoDao {
         }
     }
 
+    /**
+     * Lista as plataformas para o formulário de jogo, por nome.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @return plataformas cadastradas
+     * @throws SQLException se a consulta falhar
+     */
     public List<RegistroCatalogo> listarPlataformas(Connection conexao) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
         try (PreparedStatement comando = conexao.prepareStatement(SQL_LISTAR_PLATAFORMAS);
@@ -140,6 +170,17 @@ public final class JogoDao {
         }
     }
 
+    /**
+     * Cadastra um jogo, sem as plataformas.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @param titulo título
+     * @param ano ano de lançamento
+     * @param classificacao classificação indicativa
+     * @param idGenero gênero do jogo
+     * @return identificador do jogo cadastrado
+     * @throws SQLException se o banco recusar o cadastro
+     */
     public int inserir(Connection conexao, String titulo, int ano,
                        String classificacao, int idGenero) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
@@ -155,6 +196,18 @@ public final class JogoDao {
         }
     }
 
+    /**
+     * Atualiza os dados do jogo, sem mexer nas plataformas.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @param id jogo a alterar
+     * @param titulo título
+     * @param ano ano de lançamento
+     * @param classificacao classificação indicativa
+     * @param idGenero gênero do jogo
+     * @return {@code true} se o jogo existe
+     * @throws SQLException se o banco recusar a alteração
+     */
     public boolean atualizar(Connection conexao, int id, String titulo, int ano,
                              String classificacao, int idGenero) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
@@ -185,6 +238,15 @@ public final class JogoDao {
         }
     }
 
+    /**
+     * Deixa o jogo associado exatamente às plataformas informadas: remove as que saíram da lista
+     * e insere as novas. Exige DELETE em {@code jogo_plataforma}, que só o administrador tem.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @param idJogo jogo
+     * @param idsPlataformas plataformas desejadas
+     * @throws SQLException se o banco recusar (por exemplo, plataforma com mídias do jogo)
+     */
     public void substituirPlataformas(Connection conexao, int idJogo,
                                       List<Integer> idsPlataformas) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");

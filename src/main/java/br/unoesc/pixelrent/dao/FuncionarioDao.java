@@ -68,6 +68,15 @@ public final class FuncionarioDao {
              FOR UPDATE
             """;
 
+    /**
+     * Lista funcionários, ativos primeiro e depois por nome.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @param incluirInativos {@code true} para trazer também os inativos
+     * @param pesquisa trecho do nome, do login ou dos dígitos do CPF; vazio ou {@code null} não filtra
+     * @return funcionários encontrados, sem o hash da senha
+     * @throws SQLException se a consulta falhar
+     */
     public List<Funcionario> listar(Connection conexao, boolean incluirInativos, String pesquisa)
             throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
@@ -96,6 +105,14 @@ public final class FuncionarioDao {
         }
     }
 
+    /**
+     * Busca um funcionário pelo identificador.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @param idFuncionario identificador
+     * @return o funcionário, sem o hash da senha, ou vazio se não existir
+     * @throws SQLException se a consulta falhar
+     */
     public Optional<Funcionario> buscarPorId(Connection conexao, int idFuncionario) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
         try (PreparedStatement comando = conexao.prepareStatement(SQL_BUSCAR)) {
@@ -106,6 +123,21 @@ public final class FuncionarioDao {
         }
     }
 
+    /**
+     * Cadastra um funcionário ativo. A senha é transformada em hash bcrypt pelo próprio banco
+     * ({@code crypt} com {@code gen_salt('bf', 12)}) e não volta na resposta.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @param nome nome completo
+     * @param cpf CPF só com dígitos
+     * @param telefone telefone
+     * @param email e-mail
+     * @param login login de acesso
+     * @param senha senha em texto, usada só no comando SQL
+     * @param perfil perfil de acesso
+     * @return o funcionário cadastrado
+     * @throws SQLException se o banco recusar (por exemplo, CPF ou login repetido)
+     */
     public Funcionario inserir(Connection conexao, String nome, String cpf, String telefone,
             String email, String login, String senha, PerfilFuncionario perfil) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
@@ -124,6 +156,21 @@ public final class FuncionarioDao {
         }
     }
 
+    /**
+     * Atualiza os dados de um funcionário. A senha só é trocada se for informada.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @param idFuncionario funcionário a alterar
+     * @param nome nome completo
+     * @param cpf CPF só com dígitos
+     * @param telefone telefone
+     * @param email e-mail
+     * @param login login de acesso
+     * @param senha nova senha; {@code null} ou vazia mantém a atual
+     * @param perfil perfil de acesso
+     * @return o funcionário atualizado, ou vazio se não existir
+     * @throws SQLException se o banco recusar a alteração
+     */
     public Optional<Funcionario> atualizar(Connection conexao, int idFuncionario, String nome,
             String cpf, String telefone, String email, String login, String senha,
             PerfilFuncionario perfil) throws SQLException {
@@ -149,6 +196,15 @@ public final class FuncionarioDao {
         }
     }
 
+    /**
+     * Ativa ou inativa um funcionário.
+     *
+     * @param conexao conexão aberta; não é fechada aqui
+     * @param idFuncionario funcionário a alterar
+     * @param ativo novo valor
+     * @return {@code true} se o funcionário existe
+     * @throws SQLException se o comando falhar
+     */
     public boolean alterarAtivo(Connection conexao, int idFuncionario, boolean ativo) throws SQLException {
         Objects.requireNonNull(conexao, "conexao");
         try (PreparedStatement comando = conexao.prepareStatement(SQL_ALTERAR_ATIVO)) {

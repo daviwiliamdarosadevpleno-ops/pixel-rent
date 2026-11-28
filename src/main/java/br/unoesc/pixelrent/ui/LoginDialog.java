@@ -43,6 +43,12 @@ public final class LoginDialog extends JDialog {
     private Sessao sessaoAutenticada;
     private boolean processando;
 
+    /**
+     * Cria o diálogo de login.
+     *
+     * @param proprietario janela dona do diálogo; pode ser {@code null}
+     * @param autenticacaoService serviço que confere as credenciais
+     */
     public LoginDialog(Window proprietario, AutenticacaoService autenticacaoService) {
         super(proprietario, "Pixel Rent - Entrar", Dialog.ModalityType.APPLICATION_MODAL);
         this.autenticacaoService = autenticacaoService;
