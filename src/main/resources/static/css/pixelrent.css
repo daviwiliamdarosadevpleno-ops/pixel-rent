@@ -200,3 +200,46 @@ body.d-flex.flex-column {
     @view-transition { navigation: none; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ==========================================================================
+   15. Listas: cada linha da tabela vira um "cartao" flutuante, sem mudar o HTML.
+   O cartao que envolve a tabela fica transparente e as linhas ganham fundo, cantos e sombra.
+   ========================================================================== */
+.card:has(> .table-responsive > .card-table) { background: transparent; box-shadow: none; }
+.card:has(> .table-responsive > .card-table) > .card-header { border-bottom: 0; padding-inline: .25rem; background: transparent; }
+.card-actions.text-secondary { background: rgba(0, 0, 0, .05); border-radius: 999px; padding: .2rem .75rem; font-size: .8rem; font-weight: 600; }
+.card-table { border-collapse: separate; border-spacing: 0 8px; margin-top: -8px; }
+.card-table thead th { border: 0; padding-block: .25rem; }
+.card-table tbody td { background: var(--pr-superficie); border: 0; padding-block: 1rem; transition: background-color .2s var(--pr-suave), box-shadow .35s var(--pr-suave); }
+.card-table tbody td:first-child { border-radius: 14px 0 0 14px; }
+.card-table tbody td:last-child { border-radius: 0 14px 14px 0; }
+.card-table tbody tr { box-shadow: var(--pr-sombra); border-radius: 14px; transition: transform .4s var(--pr-mola), box-shadow .35s var(--pr-suave); }
+.card-table tbody tr:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -16px rgba(0, 0, 0, .25); }
+.card-table tbody tr:hover > * { background: var(--pr-superficie); }
+.card-table tbody td.text-secondary:first-child { font: 600 .8rem/1 ui-monospace, "Cascadia Mono", Consolas, monospace; color: var(--pr-texto-2) !important; }
+.card-table tbody td.text-secondary:first-child::before { content: "#"; opacity: .55; }
+.card-table tbody td.fw-semibold { font-size: .95rem; color: var(--pr-texto); }
+.card-table tbody tr:only-child td[colspan] { color: var(--pr-texto-2); text-align: center; padding-block: 2rem; }
+/* Linhas da tabela entram em sequencia, como os cartoes do painel */
+.card-table tbody tr { animation: pr-surgir .5s var(--pr-suave) backwards; }
+.card-table tbody tr:nth-child(2) { animation-delay: .04s; } .card-table tbody tr:nth-child(3) { animation-delay: .08s; }
+.card-table tbody tr:nth-child(4) { animation-delay: .12s; } .card-table tbody tr:nth-child(5) { animation-delay: .16s; }
+.card-table tbody tr:nth-child(n+6) { animation-delay: .2s; }
+
+/* 16. Botoes de acao das linhas: suaves; o vermelho do Excluir so aparece ao passar o mouse */
+.btn-list .btn-sm { border-radius: 999px; padding: .3rem .85rem; font-weight: 600; border-color: transparent; }
+.btn-list .btn-outline-primary { background: rgba(37, 99, 235, .1); color: var(--pr-azul); }
+.btn-list .btn-outline-primary:hover { background: var(--pr-azul); color: #fff; }
+.btn-list .btn-outline-danger, .btn-list .btn-outline-success, .btn-list .btn-outline-secondary { background: rgba(0, 0, 0, .05); color: var(--pr-texto-2); }
+.btn-list .btn-outline-danger:hover { background: #fdecea; color: #d92d20; }
+.btn-list .btn-outline-success:hover { background: #e7f6ec; color: #1f7a3f; }
+
+/* 17. Busca: o cartao de pesquisa vira uma barra de ferramentas com lupa */
+.card:has(form[method="get"]) { background: rgba(255, 255, 255, .6); }
+.card:has(form[method="get"]) > .card-header { border-bottom: 0; padding-bottom: 0; }
+.card:has(form[method="get"]) .card-title { font-size: .85rem; color: var(--pr-texto-2); font-weight: 600; }
+input[type="search"].form-control {
+    border-radius: 999px; padding-left: 2.6rem;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236e6e73' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 1rem center;
+}
+form[method="get"] .btn { border-radius: 999px; }
