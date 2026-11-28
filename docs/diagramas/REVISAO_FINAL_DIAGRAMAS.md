@@ -1,6 +1,6 @@
 # Pixel Rent — Atualização e auditoria final dos diagramas de Engenharia de Software (versão 3)
 
-Equipe Erro404 — UNOESC. Revisão de 25/11/2026, posterior à reauditoria v2 (`REVISAO_FINAL_DIAGRAMAS_v2.md`) e à revisão de Programação II.
+Equipe Erro404 — UNOESC. Revisão de 25/11/2026, posterior à reauditoria v2 (`docs/historico/REVISAO_DIAGRAMAS_v2.md`) e à revisão de Programação II.
 
 **Objetivo:** fazer os diagramas representarem o código revisado e validado de `Pixel_Rent_Validacao/pixel-rent-github`, que a equipe informou estar validado (`mvn clean verify`, 92 unitários, 22 + 7 ITs, testes manuais). O trabalho visual aprovado foi preservado, e os `.puml` passaram a compilar no PlantUML.
 

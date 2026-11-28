@@ -53,7 +53,7 @@ Cada linha corresponde a três arquivos: `.puml`, `.png` e `.svg`. "Página" é 
 Também nesta pasta:
 - `RELATORIO_CONFERENCIA.txt`: saída completa das três conferências (consistência, legibilidade, compilação PlantUML);
 - `REVISAO_FINAL_DIAGRAMAS.md`: relatório desta revisão;
-- `REVISAO_FINAL_DIAGRAMAS_v2.md` e `REVISAO_FINAL_DIAGRAMAS_v1.md`: revisões anteriores, mantidas como histórico;
+- `docs/historico/REVISAO_DIAGRAMAS_v2.md` e `docs/historico/REVISAO_DIAGRAMAS_v1.md`: revisões anteriores, mantidas como histórico;
 - `plantuml_render/`: renderizações do PlantUML;
 - `fontes_renderizacao/`: os fontes `.dot`/`.mmd`, o ícone do ator e os geradores (seção 8).
 
