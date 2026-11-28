@@ -27,3 +27,176 @@
         min-width: 0;
     }
 }
+
+/* ==========================================================================
+   Pixel Rent - camada visual e de movimento.
+   Fica por cima do Tabler e NAO muda a estrutura: mesmo menu, mesmas telas, mesmos lugares.
+   Inspiracao: interfaces da Apple (fundo claro, vidro fosco, titulos grandes, cantos
+   arredondados e movimento com efeito de mola). Cor de destaque: o azul do projeto (#2563eb).
+   ========================================================================== */
+:root {
+    --pr-azul: #2563eb;
+    --pr-azul-escuro: #1d4fd8;
+    --pr-fundo: #f5f5f7;
+    --pr-superficie: #ffffff;
+    --pr-texto: #1d1d1f;
+    --pr-texto-2: #6e6e73;
+    --pr-linha: rgba(0, 0, 0, .08);
+    --pr-vidro: rgba(255, 255, 255, .72);
+    --pr-sombra: 0 1px 1px rgba(0, 0, 0, .02), 0 4px 16px rgba(0, 0, 0, .05);
+    --pr-sombra-alta: 0 20px 44px -14px rgba(0, 0, 0, .22);
+    --pr-raio: 18px;
+    /* Curvas de movimento: "mola" com leve passada do ponto e "suave" para entradas */
+    --pr-mola: cubic-bezier(.34, 1.56, .64, 1);
+    --pr-suave: cubic-bezier(.22, 1, .36, 1);
+}
+
+/* 1. Base: fundo cinza-claro, texto mais definido e letras suavizadas */
+body {
+    background: var(--pr-fundo);
+    color: var(--pr-texto);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+/* 2. Troca de tela com transicao suave (o navegador funde a pagina antiga na nova).
+      O menu e a barra do topo ficam parados; so o conteudo troca. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .32s; animation-timing-function: var(--pr-suave); }
+.navbar-vertical { view-transition-name: pr-menu; }
+.page-wrapper > .navbar { view-transition-name: pr-topo; }
+
+/* 3. Menu lateral em vidro fosco, claro, com o item da tela atual em "pilula" azul */
+.navbar-vertical.navbar-expand-lg, .navbar-vertical {
+    background: var(--pr-vidro) !important;
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-right: 1px solid var(--pr-linha);
+    box-shadow: none;
+}
+.navbar-vertical .navbar-brand, .navbar-vertical .navbar-brand a { color: var(--pr-texto) !important; }
+.navbar-vertical .navbar-brand { padding-block: .5rem 1rem; letter-spacing: -.01em; }
+.navbar-vertical .nav-link {
+    color: var(--pr-texto) !important;
+    font-weight: 500;
+    border-radius: 10px;
+    margin: 1px 10px;
+    padding: .5rem .8rem;
+    transition: background-color .25s var(--pr-suave), color .25s var(--pr-suave), transform .35s var(--pr-mola);
+}
+.navbar-vertical .nav-link:hover { background: rgba(0, 0, 0, .05); transform: translateX(3px); }
+.navbar-vertical .nav-link:active { transform: scale(.97); }
+.navbar-vertical .nav-link.disabled { color: var(--pr-texto-2) !important; font-size: .75rem; letter-spacing: .06em; margin-top: .5rem; }
+.navbar-vertical .nav-link.pr-atual { color: #fff !important; background: var(--pr-azul); box-shadow: 0 6px 16px -6px rgba(37, 99, 235, .6); font-weight: 600; }
+.navbar-vertical .nav-link.pr-atual:hover { transform: none; }
+.navbar-vertical .navbar-toggler { color: var(--pr-texto); }
+.pixelrent-brand-mark {
+    background: linear-gradient(145deg, #4f8bff, var(--pr-azul));
+    border-radius: 10px;
+    box-shadow: 0 6px 14px -4px rgba(37, 99, 235, .55), inset 0 1px 0 rgba(255, 255, 255, .25);
+}
+
+/* 4. Barra do topo: vidro fosco preso ao rolar */
+.page-wrapper > .navbar {
+    position: sticky; top: 0; z-index: 1020;
+    background: var(--pr-vidro);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--pr-linha);
+    box-shadow: none;
+}
+.page-wrapper > .navbar .navbar-text { color: var(--pr-texto) !important; font-weight: 600; }
+.btn-outline-danger { border-radius: 999px; border-color: rgba(220, 38, 38, .35); color: #d92d20; padding-inline: .9rem; }
+.btn-outline-danger:hover { background: #fdecea; border-color: rgba(220, 38, 38, .5); color: #b42318; }
+
+/* 5. Titulos grandes (corrige tambem "Bem-vindo,Nome": o flex do Tabler engolia o espaco) */
+.page-header { margin-top: .75rem; }
+.page-pretitle { color: var(--pr-azul); font-weight: 600; letter-spacing: .06em; }
+.page-title { display: block; font-size: 2.1rem; font-weight: 700; letter-spacing: -.022em; line-height: 1.15; color: var(--pr-texto); }
+.page-header .text-secondary { color: var(--pr-texto-2) !important; font-size: 1rem; }
+
+/* 6. Cartoes: brancos, cantos de 18 px, sombra difusa; os atalhos "flutuam" com mola */
+.card { border: 0; border-radius: var(--pr-raio); background: var(--pr-superficie); box-shadow: var(--pr-sombra); }
+.card-header { border-bottom: 1px solid var(--pr-linha); background: transparent; padding-block: 1.1rem; }
+.card-header .card-title { font-weight: 600; font-size: 1.05rem; letter-spacing: -.01em; color: var(--pr-texto); }
+.card-link { transition: transform .45s var(--pr-mola), box-shadow .45s var(--pr-suave); }
+.card-link:hover, .card-link:focus-visible { transform: translateY(-4px) scale(1.012); box-shadow: var(--pr-sombra-alta); }
+.card-link:active { transform: scale(.985); transition-duration: .15s; }
+.card-link .avatar { border-radius: 12px; width: 2.75rem; height: 2.75rem; font-weight: 700; transition: transform .45s var(--pr-mola); }
+.card-link:hover .avatar { transform: scale(1.08) rotate(-3deg); }
+.row-cards > .col-12 > h3 { font-size: 1.2rem; font-weight: 700; letter-spacing: -.015em; color: var(--pr-texto); margin-top: .9rem; }
+
+/* 7. Indicadores (tela Consultas): numeros grandes */
+.subheader { font-size: .75rem; letter-spacing: .05em; color: var(--pr-texto-2); font-weight: 600; }
+.card-body > .h1 { font-size: 2.5rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.05; margin-top: .4rem; font-variant-numeric: tabular-nums; }
+
+/* 8. Tabelas limpas: sem caixa alta no cabecalho, linhas finas e realce suave */
+.card-table thead th { background: transparent; color: var(--pr-texto-2); font-size: .75rem; font-weight: 600; text-transform: none; letter-spacing: 0; padding-block: .75rem; border-bottom: 1px solid var(--pr-linha); }
+.card-table td { padding-block: .85rem; border-color: var(--pr-linha); font-variant-numeric: tabular-nums; }
+.card-table tbody tr > * { transition: background-color .2s var(--pr-suave); }
+.card-table tbody tr:hover > * { background: rgba(0, 0, 0, .025); }
+.badge { border-radius: 999px; padding: .34em .8em; font-weight: 600; letter-spacing: .01em; }
+
+/* 9. Botoes em pilula e campos com anel de foco animado */
+.btn { border-radius: 12px; transition: transform .35s var(--pr-mola), box-shadow .3s var(--pr-suave), background-color .2s, filter .2s; }
+.btn:active { transform: scale(.96); transition-duration: .12s; }
+.btn-primary { border-radius: 999px; background: var(--pr-azul); border-color: var(--pr-azul); padding-inline: 1.25rem; box-shadow: 0 8px 18px -10px rgba(37, 99, 235, .9); }
+.btn-primary:hover { background: var(--pr-azul-escuro); border-color: var(--pr-azul-escuro); transform: translateY(-1px); box-shadow: 0 12px 24px -10px rgba(37, 99, 235, .9); }
+.form-control, .form-select { border-radius: 12px; border-color: rgba(0, 0, 0, .12); transition: border-color .2s, box-shadow .3s var(--pr-suave); }
+.form-control:focus, .form-select:focus { border-color: var(--pr-azul); box-shadow: 0 0 0 4px rgba(37, 99, 235, .16); }
+.form-check-input { transition: background-color .2s, transform .3s var(--pr-mola); }
+.form-check-input:active { transform: scale(.9); }
+
+/* 10. Mensagens de sucesso e erro descem suavemente */
+.alert { border-radius: 14px; border: 0; box-shadow: var(--pr-sombra); animation: pr-descer .5s var(--pr-mola) backwards; }
+
+/* 11. Entrada das telas: o conteudo sobe e os cartoes aparecem em sequencia */
+@keyframes pr-surgir { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+@keyframes pr-descer { from { opacity: 0; transform: translateY(-10px); } }
+.page-header { animation: pr-surgir .55s var(--pr-suave) backwards; }
+.page-body .row-cards > *, .page-body .container-xl > .card, .page-body .container-xl > form, .page-body .container-xl > .row > [class*="col"] {
+    animation: pr-surgir .6s var(--pr-suave) backwards;
+}
+.page-body .row-cards > :nth-child(1) { animation-delay: .03s; }
+.page-body .row-cards > :nth-child(2) { animation-delay: .06s; }
+.page-body .row-cards > :nth-child(3) { animation-delay: .09s; }
+.page-body .row-cards > :nth-child(4) { animation-delay: .12s; }
+.page-body .row-cards > :nth-child(5) { animation-delay: .15s; }
+.page-body .row-cards > :nth-child(6) { animation-delay: .18s; }
+.page-body .row-cards > :nth-child(7) { animation-delay: .21s; }
+.page-body .row-cards > :nth-child(8) { animation-delay: .24s; }
+.page-body .row-cards > :nth-child(9) { animation-delay: .27s; }
+.page-body .row-cards > :nth-child(n+10) { animation-delay: .3s; }
+
+/* 12. Tela de login: vidro sobre fundo com luz azul */
+body.d-flex.flex-column {
+    background:
+        radial-gradient(900px 520px at 18% 8%, rgba(37, 99, 235, .20), transparent 60%),
+        radial-gradient(700px 480px at 85% 90%, rgba(99, 102, 241, .14), transparent 60%),
+        var(--pr-fundo) !important;
+}
+.login-card {
+    border: 1px solid rgba(255, 255, 255, .6) !important;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, .78);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    box-shadow: 0 30px 60px -28px rgba(0, 0, 0, .3) !important;
+    animation: pr-surgir .7s var(--pr-suave) backwards;
+}
+.brand-mark { background: linear-gradient(145deg, #4f8bff, var(--pr-azul)) !important; border-radius: 14px !important; box-shadow: 0 12px 24px -8px rgba(37, 99, 235, .6) !important; animation: pr-surgir .6s var(--pr-mola) backwards; }
+.login-card .btn-primary { padding-block: .7rem; }
+
+/* 13. Celular: menu claro, alvos de toque com 44 px */
+@media (max-width: 991.98px) {
+    .navbar-vertical .nav-link { margin-inline: 0; }
+    .page-title { font-size: 1.7rem; }
+    .navbar-toggler, .page-wrapper > .navbar .btn { min-height: 44px; min-width: 44px; }
+    .navbar-brand > a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+
+/* 14. Quem pede menos movimento no sistema operacional nao ve animacoes */
+@media (prefers-reduced-motion: reduce) {
+    @view-transition { navigation: none; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+}
