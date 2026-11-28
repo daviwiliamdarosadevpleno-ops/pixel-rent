@@ -10,9 +10,26 @@
 
 ---
 
+## Resumo
+
+Este artigo descreve o desenvolvimento do Pixel Rent, sistema web para a gestão de uma locadora de jogos com mídias físicas e
+licenças digitais, elaborado como trabalho integrado das disciplinas de Programação II, Engenharia de Software I e Banco de Dados II.
+O sistema cadastra clientes, funcionários, jogos, plataformas e mídias, registra locações com vários itens, controla devoluções
+individuais com cálculo de multa por atraso, encaminha mídias com defeito para manutenção e emite relatórios de faturamento e de jogos
+mais alugados. A aplicação foi construída em Java 21 com Spring Boot, Thymeleaf e Spring Security, e acessa o PostgreSQL por JDBC,
+sem framework de mapeamento objeto-relacional. As regras críticas de negócio ficam no banco de dados, em procedimentos armazenados e
+gatilhos, e o acesso é controlado em duas camadas: perfis de funcionário na aplicação e grupos com privilégios distintos no
+PostgreSQL. A modelagem foi documentada com diagramas UML e com o modelo relacional normalizado, e o funcionamento foi verificado
+por testes automatizados unitários e de integração executados sobre o banco real. O trabalho resultou em uma aplicação funcional de
+ponta a ponta, com instalação reproduzível a partir dos scripts do repositório.
+
+**Palavras-chave:** Sistema de locação. Java. Spring Boot. PostgreSQL. Engenharia de software.
+
+---
+
 ## Sumário
 
-1. [Apresentação](#1-apresentação)
+1. [Introdução](#1-introdução)
 2. [Modelo de negócio](#2-modelo-de-negócio)
 3. [Requisitos](#3-requisitos)
 4. [Tecnologias](#4-tecnologias)
@@ -25,10 +42,13 @@
 11. [Telas do sistema](#11-telas-do-sistema)
 12. [Evidências](#12-evidências)
 13. [Conclusões](#13-conclusões)
+- [Abstract](#abstract)
+- [Referências](#referências)
+- [Anexo A — Declaração de uso de inteligência artificial](#anexo-a--declaração-de-uso-de-inteligência-artificial)
 
 ---
 
-## 1. Apresentação
+## 1. Introdução
 
 O Pixel Rent é uma aplicação web para gerenciar uma locadora de jogos com mídias **físicas** (discos e cartuchos) e **digitais**
 (licenças com validade). Ele cadastra clientes, jogos, plataformas e mídias, registra locações com uma ou mais mídias, controla as
@@ -36,6 +56,18 @@ devoluções com cálculo de multa por atraso, encaminha mídias defeituosas par
 
 A aplicação foi escrita em Java com Spring Boot e acessa o PostgreSQL por JDBC. As regras críticas da locação ficam no banco, em
 procedures e triggers, e a aplicação as chama em vez de reimplementá-las.
+
+**Objetivo.** Desenvolver um sistema que integre os conteúdos das três disciplinas: orientação a objetos, persistência e
+documentação de código (Programação II); levantamento de requisitos, modelagem UML e planejamento (Engenharia de Software I); e
+modelagem relacional, programação no banco, políticas de acesso e backup (Banco de Dados II).
+
+**Justificativa.** Uma locadora reúne, num domínio fácil de entender, problemas reais de sistemas de informação: itens que não podem
+ser alugados duas vezes ao mesmo tempo, cálculo de valores e multas, histórico que não pode ser perdido e usuários com permissões
+diferentes. Isso permite aplicar e demonstrar, num único projeto, as técnicas estudadas nas três disciplinas.
+
+O artigo está organizado da seguinte forma: as seções 2 e 3 apresentam o modelo de negócio e os requisitos; as seções 4 a 7, as
+tecnologias, a instalação e os testes; as seções 8, 9 e 10 reúnem o que foi desenvolvido em cada disciplina; a seção 11 mostra as
+telas; a seção 12 lista as evidências; e a seção 13 apresenta as conclusões.
 
 ## 2. Modelo de negócio
 
@@ -91,8 +123,8 @@ Somente o que está implementado na versão web.
 |RNF03|Integridade dos dados|PK, FK, UNIQUE, CHECK, índice único parcial, procedures e triggers|
 |RNF04|Credenciais fora do código|`config/pixelrent.properties` (ignorado pelo Git) ou variáveis `PIXELRENT_*`|
 |RNF05|Mensagens claras ao usuário|Exceções da aplicação traduzidas para mensagens; erros de banco (como o 23505 de locação simultânea) viram avisos na tela|
-|RNF06|Código documentado e testado|JavaDoc em 336 de 356 itens públicos (ver seção 10); testes unitários (JUnit 5) e de integração com o banco|
-|RNF07|Recuperação do banco|Backup e restauração validados (ver [docs/backup-restore.md](docs/backup-restore.md))|
+|RNF06|Código documentado e testado|JavaDoc em todos os 356 itens públicos (ver seção 10); 135 testes automatizados, unitários e de integração com o banco, executados a cada envio ao GitHub|
+|RNF07|Recuperação do banco|Backup e restauração validados e script de backup automático com retenção (ver [docs/backup-restore.md](docs/backup-restore.md))|
 
 ## 4. Tecnologias
 
@@ -105,7 +137,9 @@ Somente o que está implementado na versão web.
 |PostgreSQL|18 (validado em 18.6 e 18.7)|Banco de dados|
 |pgcrypto|extensão do PostgreSQL|Hash bcrypt das senhas|
 |Driver JDBC PostgreSQL|42.7.14|Acesso ao banco (JDBC puro, sem ORM)|
-|JUnit|5.14.4|Testes|
+|JUnit|6.1.3 (gerenciada pelo Spring Boot)|Testes|
+|Spring Security Test e MockMvc|(gerenciadas pelo Spring Boot)|Testes das rotas web por perfil|
+|GitHub Actions|—|Execução automática dos testes a cada envio ao GitHub|
 |Maven|3.x (a equipe usou 3.10.2)|Build, testes e JavaDoc|
 |PlantUML|1.2025.10|Diagramas UML e relacional|
 
@@ -254,7 +288,19 @@ Abra `http://localhost:8080/` e entre com um funcionário cadastrado.
 * Os testes de escrita só rodam com a opção acima. O nome do banco precisa conter `test` e nunca pode ser `pixelrent` nem
 `pixelrent_restore`; nesses casos o teste falha de propósito. A configuração precisa ter as credenciais do perfil administrador.
 
-**Resultados registrados** (`docs/Evidencias/Programação II/`):
+**Testes automáticos no GitHub.** A cada envio ao repositório, o GitHub Actions ([.github/workflows/testes.yml](.github/workflows/testes.yml))
+liga uma máquina temporária com Java 21 e PostgreSQL 18, cria `pixelrent_restore` e `pixelrent_web_test` **do zero, com os scripts da
+seção 6**, e roda `mvn clean verify` com os testes de escrita habilitados. Isso comprova também que a instalação documentada funciona.
+As senhas dos usuários do banco são sorteadas a cada execução e não ficam em nenhum arquivo. Resultado na revisão final (28/11/2026):
+
+|Tipo|Quantidade|O que cobre|
+|-|-|-|
+|Unitários (`*Test`)|92|Configuração, conexão, transação, CPF, perfis e permissões, regras e tradução de erros dos services|
+|Integração com o banco (`*IT`)|29|DAOs, conexão de cada perfil, views, locação, devolução parcial, multa, manutenção e concorrência (erro 23505)|
+|Rotas web por perfil (`RotasPorPerfilIT`)|14|Visitante vai para o login; atendente recebe 403 em 7 telas do administrador; administrador acessa; login errado; POST sem token CSRF|
+|**Total**|**135**|0 falhas, 0 ignorados, `BUILD SUCCESS`|
+
+**Resultados registrados pela equipe** (`docs/Evidencias/Programação II/`):
 
 * **121 testes aprovados** (92 unitários e 29 de integração, 0 falhas, BUILD SUCCESS em 25/11/2026 às 23:14) com o comando **que
 habilita os testes de escrita** e usa `pixelrent_web_test` (`Evidencia_Build_Maven_Repositorio_Oficial.pdf`).
@@ -336,6 +382,14 @@ O arquivo original também traz o `ORDER BY` de cada view. As dependências entr
 |`trg_auditar_locacao` → `fn_auditar_locacao`|Trigger|Grava INSERT, UPDATE e DELETE de `locacao` em `auditoria_locacao`|
 |`fn_autenticar_funcionario`|Função|Confere login e senha (bcrypt) de funcionário ativo|
 
+**Segurança das funções.** As três rotinas chamadas pela aplicação (`fn_autenticar_funcionario`, `sp_realizar_locacao` e
+`sp_registrar_devolucao`) e as duas funções de trigger são `SECURITY DEFINER`: executam com os privilégios do dono (`postgres`), o que
+permite ao atendente registrar locações sem ter acesso direto às tabelas `locacao` e `item_locacao`. Na revisão final foi conferido
+que todas fixam o `search_path` (começando por `pg_catalog`, `public`), o que impede que alguém crie um objeto com o mesmo nome em outro
+schema para ser executado no lugar do original, e que nas três rotinas o `EXECUTE` foi retirado de `PUBLIC` e concedido só aos dois
+grupos (as funções de trigger não podem ser chamadas diretamente). Limitação conhecida: `sp_realizar_locacao` recebe o funcionário como parâmetro; a aplicação sempre envia o
+funcionário da sessão, mas quem acessar o banco diretamente com um usuário dos grupos poderia informar outro.
+
 O roteiro [`sql/testes/teste_funcional_pixelrent_revisado_restore_e_principal.sql`](sql/testes/teste_funcional_pixelrent_revisado_restore_e_principal.sql)
 exercita essas regras em 9 etapas e termina com `ROLLBACK`.
 
@@ -343,10 +397,22 @@ exercita essas regras em 9 etapas e termina com `ROLLBACK`.
 
 Grupos, usuários, matriz de privilégios e permissões da aplicação: [**docs/politicas-de-acesso.md**](docs/politicas-de-acesso.md).
 
+**Proposta de ajuste (não aplicada aos bancos da equipe).** O dump concede `ALL` ao `grp_admin`, o que inclui `TRUNCATE`. O `TRUNCATE`
+apaga todas as linhas sem disparar triggers de linha, então uma locação apagada assim não ficaria na auditoria. O script
+[`sql/migracao/03_proposta_permissoes_admin.sql`](sql/migracao/03_proposta_permissoes_admin.sql) retira `TRUNCATE`, `REFERENCES` e
+`TRIGGER` do administrador (a aplicação não usa nenhum deles) e cria o grupo opcional `grp_auditor`, que só lê `auditoria_locacao`. O
+GitHub Actions aplica a proposta num banco descartável, confirma que o `TRUNCATE` passa a ser recusado e roda de novo os testes de
+escrita, que continuam passando.
+
 ### 8.7 Backup e restauração
 
 Procedimentos executados pela equipe, passo a passo e política recomendada (não implantada):
 [**docs/backup-restore.md**](docs/backup-restore.md).
+
+**Backup automático.** O script [`scripts/backup/backup_pixelrent.cmd`](scripts/backup/backup_pixelrent.cmd) gera o backup do banco
+(`pg_dump`, formato custom) e dos papéis (sem senhas), confere o arquivo com `pg_restore -l`, apaga os backups com mais de 7 dias e
+registra o resultado em `backup.log`. Ele é agendado uma vez pelo Agendador de Tarefas do Windows (`schtasks`) e lê a senha do
+`pgpass.conf` do PostgreSQL, sem gravá-la no script.
 
 ## 9. Engenharia de Software I
 
@@ -391,7 +457,10 @@ diagramas grandes foram divididos em partes (`_p1`, `_p2`…) para manter a leit
 
 `[PENDENTE: descrever como a equipe realmente organizou o trabalho — divisão inicial das tarefas, mudanças e reorganização durante o projeto. Não usar quadro Kanban, sprints ou reuniões que não tenham ocorrido.]`
 
-O código é versionado no GitHub (`[PENDENTE: URL]`); a evidência de build de 25/11/2026 registra a branch `feature/migracao-web`.
+O código é versionado no GitHub ([daviwiliamdarosadevpleno-ops/pixel-rent](https://github.com/daviwiliamdarosadevpleno-ops/pixel-rent)).
+A `main` guarda a primeira versão (interface Swing) e a aplicação web foi desenvolvida na branch `feature/migracao-web`. Na revisão
+final, o trabalho que estava só nos computadores da equipe foi organizado em commits por assunto (código, telas, testes, SQL,
+diagramas e documentação) numa branch de revisão, para depois ser integrado à `main`.
 
 ## 10. Programação II
 
@@ -408,7 +477,7 @@ implementando `AuthenticationProvider` do Spring Security.
 * **Recursos adicionais:** interface web com perfis de acesso, auditoria consultável, relatórios, tela de manutenção, tratamento amigável de
 conflitos de concorrência e testes automatizados.
 
-* **JavaDoc:** a conferência manual dos arquivos-fonte identificou comentários JavaDoc em **336 de 356** itens públicos. Permanecem sem documentação **20** itens, todos métodos de fábrica `@Bean` das classes de configuração. Além disso, há **57** getters e setters triviais sem documentação, que não entram nessa contagem. A cobertura, portanto, não é integral. A geração do HTML foi executada com sucesso, conforme registrado na seção 7.
+* **JavaDoc:** os **356** itens públicos têm comentário JavaDoc. Os 20 que faltavam, todos métodos de fábrica `@Bean` de `ConfiguracaoDependenciasWeb`, foram documentados na revisão final. Os **57** getters e setters triviais dos formulários não entram nessa contagem. O HTML é gerado com `mvn javadoc:javadoc`, também executado a cada envio ao GitHub (seção 7).
 
 ## 11. Telas do sistema
 
@@ -494,13 +563,99 @@ As capturas a seguir apresentam as principais funcionalidades implementadas na i
 
 ## 12. Evidências
 
-|Pasta|Conteúdo|
+|Pasta ou arquivo|Conteúdo|
 |-|-|
 |`docs/Evidencias/Programação II/`|Builds Maven, geração JavaDoc, tratamento do erro 23505 e telas do sistema|
 |`docs/Evidencias/Banco_de_Dados_II/`|Consultas dos relatórios, triggers, procedures, permissões, teste funcional, backup e restauração|
 |`docs/Evidencias/Validacao_notebook/`|Instalação e testes em outra máquina|
+|Aba **Actions** do GitHub|Execução automática dos 135 testes e da validação da proposta de permissões a cada envio (seção 7)|
+|[`docs/REVISAO_FINAL.md`](docs/REVISAO_FINAL.md)|Revisão final: problemas encontrados, correções, arquivos alterados e pendências|
 
 ## 13. Conclusões
 
 `[PENDENTE: conclusões escritas pela equipe — o que foi alcançado, dificuldades reais e o que ficaria para uma próxima versão.]`
 
+### 13.1 Trabalhos futuros
+
+Itens identificados na revisão final e deixados, de propósito, para uma próxima versão:
+
+* aplicar ao banco principal a proposta de permissões da seção 8.6, depois de aprovada pela equipe;
+* encerrar a sessão de um funcionário assim que ele for desativado (hoje, quem já estava logado continua até a sessão expirar, embora a
+  procedure de locação recuse funcionário inativo);
+* unir as classes `AtributosMenuWeb` e `PermissoesMenuWeb`, que colocam o mesmo atributo no menu, e os controllers de gênero e
+  plataforma, que são quase iguais (ambos já registrados nos diagramas como pendências);
+* usar o status `ATRASADA` da locação, que existe no banco mas não é gravado (o atraso é calculado pela view `vw_locacoes_atrasadas`);
+* usar um pool de conexões, em vez de abrir uma conexão nova a cada operação;
+* fazer a cópia dos backups para outro disco ou para a nuvem.
+
+---
+
+## Abstract
+
+This paper describes the development of Pixel Rent, a web system for managing a video game rental store with physical media and
+digital licenses, built as an integrated project for the Programming II, Software Engineering I and Database II courses. The system
+registers customers, employees, games, platforms and media, records rentals with several items, handles individual returns with late
+fee calculation, sends defective media to maintenance and produces revenue and most-rented-games reports. The application was built
+in Java 21 with Spring Boot, Thymeleaf and Spring Security, and accesses PostgreSQL through JDBC, without an object-relational mapping
+framework. The critical business rules are kept in the database, in stored procedures and triggers, and access is controlled in two
+layers: employee profiles in the application and groups with different privileges in PostgreSQL. The design was documented with UML
+diagrams and a normalized relational model, and the behavior was verified by automated unit and integration tests run against the
+real database. The work resulted in an end-to-end functional application whose installation can be reproduced from the repository
+scripts.
+
+**Keywords:** Rental system. Java. Spring Boot. PostgreSQL. Software engineering.
+
+---
+
+## Referências
+
+ROVER, Ardinete; MELLO, Regina Oneda. **Normas da ABNT**: orientações para a produção científica. 2. ed. Joaçaba: Editora Unoesc, 2024.
+
+POSTGRESQL GLOBAL DEVELOPMENT GROUP. **PostgreSQL 18 documentation**. [*S. l.*], 2025. Disponível em:
+https://www.postgresql.org/docs/18/. Acesso em: 28 nov. 2026.
+
+SPRING. **Spring Boot reference documentation**. [*S. l.*], 2026. Disponível em: https://docs.spring.io/spring-boot/.
+Acesso em: 28 nov. 2026.
+
+SPRING. **Spring Security reference**. [*S. l.*], 2026. Disponível em: https://docs.spring.io/spring-security/reference/.
+Acesso em: 28 nov. 2026.
+
+THYMELEAF. **Tutorial**: using Thymeleaf. [*S. l.*], 2026. Disponível em: https://www.thymeleaf.org/documentation.html.
+Acesso em: 28 nov. 2026.
+
+JUNIT. **JUnit user guide**. [*S. l.*], 2026. Disponível em: https://docs.junit.org/. Acesso em: 28 nov. 2026.
+
+PLANTUML. **PlantUML language reference guide**. [*S. l.*], 2025. Disponível em: https://plantuml.com/. Acesso em: 28 nov. 2026.
+
+---
+
+## Anexo A — Declaração de uso de inteligência artificial
+
+Conforme o modelo de artigo da UNOESC.
+
+`[PENDENTE: a equipe deve marcar as IAs e os usos de fato realizados durante todo o trabalho. Abaixo já está registrado o uso
+conhecido na revisão final.]`
+
+**1. IAs utilizadas**
+
+- [ ] Gemini
+- [ ] DeepSeek
+- [x] Claude (revisão final do projeto)
+- [ ] Grok
+- [ ] ChatGPT
+- [ ] Outras (qual/quais): `[PENDENTE]`
+
+**2. Usos de IA**
+
+|Uso|Categoria|Descrição|
+|-|-|-|
+|[ ]|Geração de ideias|Sugerir ou gerar o tema central|
+|[ ]|Refinamento do tema|Aprimorar, delimitar ou aprofundar a ideia inicial|
+|[ ]|Levantamento bibliográfico|Identificar referências, autores ou obras|
+|[ ]|Síntese de literatura|Resumir ou sintetizar textos|
+|[ ]|Fichamento/análise de textos|Analisar ou extrair informações de obras lidas|
+|[x]|Escrita e redação|Redação de partes do texto na revisão final (resumo, introdução, abstract e descrição das correções)|
+|[x]|Revisão gramatical ou de estilo|Revisão do texto do README|
+|[x]|Tradução|Abstract|
+|[x]|Formatação e normas|Adequação do README à estrutura do modelo de artigo e correção da formatação Markdown|
+|[x]|Outro uso|Revisão do código e do banco, criação de testes automatizados, do script de backup e da proposta de permissões, conferidos pela execução automática dos testes|

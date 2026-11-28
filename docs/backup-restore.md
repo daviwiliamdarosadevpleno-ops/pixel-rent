@@ -4,8 +4,8 @@ Este documento separa duas coisas:
 
 - **Seção 2 — o que foi executado:** backups e restaurações feitos pela equipe durante a validação do projeto, com as evidências
   guardadas em `docs/Evidencias/Banco_de_Dados_II/`.
-- **Seção 4 — o que é recomendado:** uma política para uso real. **Ela não está implantada.** O Pixel Rent não tem rotina automática de
-  backup, agendamento, retenção definida nem cópia externa.
+- **Seção 4 — política de backup:** o que já está implementado (script de backup automático com retenção, seção 4.1) e o que
+  continua como recomendação para uso real (seção 4.2), como a cópia externa.
 
 ## 1. O que precisa ser copiado
 
@@ -133,9 +133,34 @@ ele para com erro; nesse caso, a verificação fica restrita às consultas acima
 
 Da mesma forma, `mvn verify` só executa os testes de integração de leitura em `pixelrent_restore`, que é o nome fixado nos testes.
 
-## 4. Política recomendada (não implantada)
+## 4. Política de backup
 
-Sugestão para quando o sistema for usado numa locadora real. **Nada desta seção existe hoje no projeto.**
+### 4.1 O que está implementado: backup automático
+
+O script [`scripts/backup/backup_pixelrent.cmd`](../scripts/backup/backup_pixelrent.cmd) aplica os itens de frequência, papéis,
+retenção, teste do arquivo e automação da tabela da seção 4.2. A cada execução ele:
+
+1. gera o backup do banco `pixelrent` com `pg_dump` em formato custom (já compactado), com data e hora no nome do arquivo;
+2. gera o backup dos papéis com `pg_dumpall --roles-only --no-role-passwords` (grupos e usuários, **sem** os hashes de senha);
+3. confere o backup lendo o índice dele com `pg_restore -l`;
+4. apaga os backups com mais de 7 dias (retenção);
+5. registra o resultado (`OK` ou `FALHA`) em `backup.log`, na pasta `%USERPROFILE%\Backups\PixelRent`.
+
+**Senha.** O script não contém senha. O `pg_dump` lê a senha do arquivo próprio do PostgreSQL, `%APPDATA%\postgresql\pgpass.conf`,
+uma linha no formato `localhost:5432:*:postgres:SENHA`. Esse arquivo fica só no computador do servidor, fora do Git.
+
+**Agendamento diário às 23h** (executar uma vez, no cmd, na raiz do repositório):
+
+```cmd
+schtasks /Create /TN "PixelRent Backup" /SC DAILY /ST 23:00 /TR "\"%CD%\scripts\backup\backup_pixelrent.cmd\""
+```
+
+Para executar na hora, sem esperar o agendamento: `schtasks /Run /TN "PixelRent Backup"`. A restauração continua sendo a da seção 3.2.
+
+Validação: a lógica do script (nomes dos arquivos, retenção de 7 dias e tratamento de falha) foi testada com comandos simulados no
+lugar do `pg_dump`; a execução com o PostgreSQL real deve ser conferida pela equipe no computador da demonstração, lendo o `backup.log`.
+
+### 4.2 Recomendações para uso real
 
 | Item | Recomendação | Motivo |
 |---|---|---|
