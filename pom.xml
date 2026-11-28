@@ -17,7 +17,7 @@
   <packaging>jar</packaging>
 
   <name>Pixel Rent</name>
-  <description>Sistema desktop (Java Swing + JDBC + PostgreSQL) para gerenciamento de locação de jogos físicos e digitais.</description>
+  <description>Sistema web (Spring Boot + Thymeleaf + Spring Security + JDBC + PostgreSQL) para gerenciamento de locação de jogos físicos e digitais. Mantém também a interface desktop Swing original (br.unoesc.pixelrent.App).</description>
 
   <properties>
     <maven.compiler.release>21</maven.compiler.release>
@@ -121,6 +121,36 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-jar-plugin</artifactId>
         <version>${maven-jar-plugin.version}</version>
+      </plugin>
+
+      <!--
+        Gera o jar executável da aplicação web (java -jar) e habilita "mvn spring-boot:run".
+        A versão vem do spring-boot-starter-parent. A classe principal é indicada porque o projeto
+        também tem o main da versão desktop (br.unoesc.pixelrent.App).
+      -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <mainClass>br.unoesc.pixelrent.web.PixelRentWebApplication</mainClass>
+        </configuration>
+      </plugin>
+
+      <!--
+        JavaDoc: "mvn javadoc:javadoc" gera o HTML em target/ (pasta apidocs).
+        O doclint confere HTML, referências e sintaxe das tags; "-missing" não exige @param em
+        getters e setters de formulário. A versão vem do spring-boot-starter-parent.
+      -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-javadoc-plugin</artifactId>
+        <configuration>
+          <encoding>UTF-8</encoding>
+          <docencoding>UTF-8</docencoding>
+          <charset>UTF-8</charset>
+          <doclint>all,-missing</doclint>
+          <show>protected</show>
+        </configuration>
       </plugin>
     </plugins>
   </build>
