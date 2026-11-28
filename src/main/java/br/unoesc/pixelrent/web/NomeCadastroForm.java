@@ -5,9 +5,17 @@ public class NomeCadastroForm {
 
     private String nome;
 
+    /**
+     * Formulário vazio, para cadastro.
+     */
     public NomeCadastroForm() {
     }
 
+    /**
+     * Formulário preenchido, para edição.
+     *
+     * @param nome nome atual
+     */
     public NomeCadastroForm(String nome) {
         this.nome = nome;
     }

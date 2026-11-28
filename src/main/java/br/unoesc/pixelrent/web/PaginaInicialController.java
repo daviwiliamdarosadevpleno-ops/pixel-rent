@@ -11,15 +11,30 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+/**
+ * Página inicial ({@code /}), com atalhos conforme as permissões do perfil.
+ */
 @Controller
 public class PaginaInicialController {
 
     private final PoliticaAcesso politicaAcesso;
 
+    /**
+     * Cria o controller.
+     *
+     * @param politicaAcesso fornece as permissões do perfil
+     */
     public PaginaInicialController(PoliticaAcesso politicaAcesso) {
         this.politicaAcesso = politicaAcesso;
     }
 
+    /**
+     * GET /: exibe a página inicial.
+     *
+     * @param sessao funcionário autenticado; {@code null} se ainda não entrou
+     * @param model model da página
+     * @return a página inicial
+     */
     @GetMapping("/")
     public String paginaInicial(
             @AuthenticationPrincipal Sessao sessao,

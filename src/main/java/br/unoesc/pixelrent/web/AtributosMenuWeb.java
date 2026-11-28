@@ -18,10 +18,21 @@ public class AtributosMenuWeb {
 
     private final PoliticaAcesso politicaAcesso;
 
+    /**
+     * Cria o advice.
+     *
+     * @param politicaAcesso fornece as permissões do perfil
+     */
     public AtributosMenuWeb(PoliticaAcesso politicaAcesso) {
         this.politicaAcesso = politicaAcesso;
     }
 
+    /**
+     * Coloca no model, com o nome {@code permissoes}, os nomes das permissões do perfil.
+     *
+     * @param sessao funcionário autenticado; {@code null} nas páginas públicas
+     * @return nomes das permissões, ou conjunto vazio
+     */
     @ModelAttribute("permissoes")
     public Set<String> adicionarPermissoes(@AuthenticationPrincipal Sessao sessao) {
         if (sessao == null) {

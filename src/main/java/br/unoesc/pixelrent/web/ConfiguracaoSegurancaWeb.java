@@ -7,16 +7,32 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
 
+/**
+ * Regras do Spring Security: login por formulário com o {@link AutenticacaoWebProvider} e acesso
+ * a cada área conforme a autoridade {@code PERM_*}. A mesma permissão é conferida de novo nos services.
+ */
 @Configuration
 public class ConfiguracaoSegurancaWeb {
 
     private final AutenticacaoWebProvider autenticacaoWebProvider;
 
+    /**
+     * Cria a configuração.
+     *
+     * @param autenticacaoWebProvider provider que autentica no banco
+     */
     public ConfiguracaoSegurancaWeb(
             AutenticacaoWebProvider autenticacaoWebProvider) {
         this.autenticacaoWebProvider = autenticacaoWebProvider;
     }
 
+    /**
+     * Define as rotas públicas, a autoridade exigida por área e a página de login.
+     *
+     * @param http configuração do Spring Security
+     * @return a cadeia de filtros
+     * @throws Exception se a configuração falhar
+     */
     @Bean
     public SecurityFilterChain filtroSeguranca(HttpSecurity http)
             throws Exception {

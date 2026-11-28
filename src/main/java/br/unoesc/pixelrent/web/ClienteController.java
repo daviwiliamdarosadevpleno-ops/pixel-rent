@@ -20,16 +20,29 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Telas de clientes ({@code /clientes}), para os dois perfis (permissão CLIENTES).
+ */
 @Controller
 @RequestMapping("/clientes")
 public class ClienteController {
 
     private final ClienteService clienteService;
 
+    /**
+     * Cria o controller.
+     *
+     * @param clienteService service usado pelas telas
+     */
     public ClienteController(ClienteService clienteService) {
         this.clienteService = clienteService;
     }
 
+    /**
+     * GET /clientes: lista os clientes, ativos e, se pedido, inativos, com pesquisa opcional.
+     *
+     * @return a página de listagem
+     */
     @GetMapping
     public String listar(
             @AuthenticationPrincipal Sessao sessao,
@@ -48,6 +61,11 @@ public class ClienteController {
         return "clientes/lista";
     }
 
+    /**
+     * GET /clientes/novo: abre o formulário vazio.
+     *
+     * @return o formulário
+     */
     @GetMapping("/novo")
     public String novo(Model model) {
 
@@ -57,6 +75,12 @@ public class ClienteController {
         return "clientes/formulario";
     }
 
+    /**
+     * POST /clientes: cadastra. Em caso de sucesso, volta à lista com mensagem; se a validação
+     * falhar, reexibe o formulário preenchido com a mensagem de erro.
+     *
+     * @return redirecionamento para a lista ou o formulário com erro
+     */
     @PostMapping
     public String cadastrar(
             @AuthenticationPrincipal Sessao sessao,
@@ -86,6 +110,12 @@ public class ClienteController {
         }
     }
 
+    /**
+     * GET /clientes/{id}/editar: abre o formulário com os dados atuais. Se o registro não
+     * existir, volta à lista com mensagem de erro.
+     *
+     * @return o formulário ou redirecionamento para a lista
+     */
     @GetMapping("/{id}/editar")
     public String editar(
             @PathVariable int id,
@@ -119,6 +149,12 @@ public class ClienteController {
         return "clientes/formulario";
     }
 
+    /**
+     * POST /clientes/{id}: grava a alteração. Se a validação falhar, reexibe o formulário com a
+     * mensagem de erro.
+     *
+     * @return redirecionamento para a lista ou o formulário com erro
+     */
     @PostMapping("/{id}")
     public String atualizar(
             @PathVariable int id,
@@ -160,6 +196,11 @@ public class ClienteController {
         }
     }
 
+    /**
+     * POST /clientes/{id}/situacao: ativa ou inativa o cliente.
+     *
+     * @return redirecionamento para a lista, com mensagem de sucesso ou erro
+     */
     @PostMapping("/{id}/situacao")
     public String alterarSituacao(
             @PathVariable int id,

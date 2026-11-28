@@ -12,7 +12,9 @@
                     <h2 class="page-title" th:text="${modoEdicao} ? |Editar ${nomeSingular}| : |Novo ${nomeSingular}|">Novo registro</h2>
                     <div class="text-secondary mt-1">Informe o nome do registro.</div>
                 </div>
-                <div class="col-auto ms-auto"><a th:href="@{${urlAcao.substring(0, urlAcao.lastIndexOf('/') == 0 ? urlAcao.length() : (modoEdicao ? urlAcao.lastIndexOf('/') : urlAcao.length()))}}" class="btn btn-outline-secondary">Voltar</a></div>
+                <div class="col-auto ms-auto">
+                  <a th:href="@{${urlAcao.substring(0, urlAcao.lastIndexOf('/') == 0 ? urlAcao.length() : (modoEdicao ? urlAcao.lastIndexOf('/') : urlAcao.length()))}}" class="btn btn-outline-secondary">Voltar</a>
+                </div>
             </div>
         </div>
 

@@ -19,6 +19,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Telas de plataformas ({@code /plataformas}), somente administrador. Usa os templates compartilhados de
+ * {@code catalogos/}, que recebem o título e a rota pelo model.
+ */
 @Controller
 @RequestMapping("/plataformas")
 public class PlataformaController {
@@ -27,10 +31,20 @@ public class PlataformaController {
     private static final String DESCRICAO = "Gerencie as plataformas disponíveis no catálogo de jogos.";
     private final PlataformaService service;
 
+    /**
+     * Cria o controller.
+     *
+     * @param service service usado pelas telas
+     */
     public PlataformaController(PlataformaService service) {
         this.service = service;
     }
 
+    /**
+     * GET /plataformas: lista as plataformas, com pesquisa opcional.
+     *
+     * @return a página de listagem
+     */
     @GetMapping
     public String listar(@AuthenticationPrincipal Sessao sessao,
                          @RequestParam(required = false) String pesquisa,
@@ -40,12 +54,23 @@ public class PlataformaController {
         return "catalogos/lista";
     }
 
+    /**
+     * GET /plataformas/novo: abre o formulário vazio.
+     *
+     * @return o formulário
+     */
     @GetMapping("/novo")
     public String novo(Model model) {
         prepararFormulario(model, new NomeCadastroForm(), false, "/plataformas", null);
         return "catalogos/formulario";
     }
 
+    /**
+     * POST /plataformas: cadastra. Em caso de sucesso, volta à lista com mensagem; se a validação
+     * falhar, reexibe o formulário preenchido com a mensagem de erro.
+     *
+     * @return redirecionamento para a lista ou o formulário com erro
+     */
     @PostMapping
     public String cadastrar(@AuthenticationPrincipal Sessao sessao,
                             @ModelAttribute NomeCadastroForm nomeForm,
@@ -61,6 +86,12 @@ public class PlataformaController {
         }
     }
 
+    /**
+     * GET /plataformas/{id}/editar: abre o formulário com os dados atuais. Se o registro não
+     * existir, volta à lista com mensagem de erro.
+     *
+     * @return o formulário ou redirecionamento para a lista
+     */
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable int id,
                          @AuthenticationPrincipal Sessao sessao,
@@ -77,6 +108,12 @@ public class PlataformaController {
         return "catalogos/formulario";
     }
 
+    /**
+     * POST /plataformas/{id}: grava a alteração. Se a validação falhar, reexibe o formulário com a
+     * mensagem de erro.
+     *
+     * @return redirecionamento para a lista ou o formulário com erro
+     */
     @PostMapping("/{id}")
     public String atualizar(@PathVariable int id,
                             @AuthenticationPrincipal Sessao sessao,
@@ -98,6 +135,12 @@ public class PlataformaController {
         }
     }
 
+    /**
+     * POST /plataformas/{id}/excluir: exclui o registro. Se ele estiver em uso, o service recusa e a
+     * mensagem aparece na lista.
+     *
+     * @return redirecionamento para a lista
+     */
     @PostMapping("/{id}/excluir")
     public String excluir(@PathVariable int id,
                           @AuthenticationPrincipal Sessao sessao,

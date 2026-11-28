@@ -11,9 +11,20 @@ public class ClienteForm {
     private String telefone;
     private String email;
 
+    /**
+     * Formulário vazio, para cadastro.
+     */
     public ClienteForm() {
     }
 
+    /**
+     * Formulário preenchido, para edição.
+     *
+     * @param nome nome
+     * @param cpf CPF
+     * @param telefone telefone
+     * @param email e-mail
+     */
     public ClienteForm(
             String nome,
             String cpf,

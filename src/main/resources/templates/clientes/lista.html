@@ -23,7 +23,12 @@
         </div>
 
         <div th:if="${sucesso}" class="alert alert-success alert-dismissible" role="alert">
-            <div class="d-flex"><div><svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10"/></svg></div><div th:text="${sucesso}">Operação realizada.</div></div>
+            <div class="d-flex">
+              <div>
+                <svg xmlns="http://www.w3.org/2000/svg" class="icon alert-icon" width="24" height="24" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5l10 -10"/></svg>
+              </div>
+              <div th:text="${sucesso}">Operação realizada.</div>
+            </div>
             <a class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></a>
         </div>
         <div th:if="${erro}" class="alert alert-danger" role="alert" th:text="${erro}"></div>

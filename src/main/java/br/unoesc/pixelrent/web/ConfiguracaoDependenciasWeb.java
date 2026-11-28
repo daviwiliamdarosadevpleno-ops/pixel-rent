@@ -28,11 +28,27 @@ import br.unoesc.pixelrent.service.RelatorioService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
+/**
+ * Cria os DAOs, services e a política de acesso como beans do Spring. As classes dessas camadas não
+ * dependem do Spring: recebem as dependências pelo construtor, o que também as mantém testáveis sem
+ * o contêiner. Os métodos de fábrica de DAOs e services só repassam as dependências.
+ */
 @Configuration
 public class ConfiguracaoDependenciasWeb {
+    /**
+     * Lê a configuração do banco (arquivo e variáveis de ambiente, conforme o {@code ConfiguracaoLoader}).
+     *
+     * @return configuração validada
+     */
     @Bean
     public ConfiguracaoBanco configuracaoBanco() { return ConfiguracaoLoader.carregar(); }
 
+    /**
+     * Fornece conexões com o papel PostgreSQL de cada perfil.
+     *
+     * @param configuracaoBanco configuração validada
+     * @return o provider
+     */
     @Bean
     public ConnectionProvider connectionProvider(ConfiguracaoBanco configuracaoBanco) {
         return new ConnectionProvider(configuracaoBanco);
@@ -119,6 +135,11 @@ public class ConfiguracaoDependenciasWeb {
         return new AuditoriaService(provider, dao, politica);
     }
 
+    /**
+     * Política de acesso por perfil, usada pelos services e pela camada web.
+     *
+     * @return a política
+     */
     @Bean
     public PoliticaAcesso politicaAcesso() { return new PoliticaAcesso(); }
 }

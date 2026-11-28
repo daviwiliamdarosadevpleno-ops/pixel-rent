@@ -3,7 +3,6 @@ package br.unoesc.pixelrent.web;
 import br.unoesc.pixelrent.exception.DadosInvalidosException;
 import br.unoesc.pixelrent.model.Jogo;
 import br.unoesc.pixelrent.model.RegistroCatalogo;
-import br.unoesc.pixelrent.security.PerfilFuncionario;
 import br.unoesc.pixelrent.security.Sessao;
 import br.unoesc.pixelrent.service.JogoService;
 
@@ -21,13 +20,27 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Telas do catálogo de jogos ({@code /jogos}), para os dois perfis. As opções de excluir e de
+ * alterar plataformas só aparecem quando a {@link br.unoesc.pixelrent.security.PoliticaAcesso} permite.
+ */
 @Controller
 @RequestMapping("/jogos")
 public class JogoController {
     private final JogoService service;
 
+    /**
+     * Cria o controller.
+     *
+     * @param service service usado pelas telas
+     */
     public JogoController(JogoService service) { this.service = service; }
 
+    /**
+     * GET /jogos: lista os jogos, com pesquisa opcional.
+     *
+     * @return a página de listagem
+     */
     @GetMapping
     public String listar(@AuthenticationPrincipal Sessao sessao,
                          @RequestParam(required = false) String pesquisa,
@@ -35,16 +48,27 @@ public class JogoController {
         List<Jogo> jogos = service.listar(sessao, pesquisa);
         model.addAttribute("jogos", jogos);
         model.addAttribute("pesquisa", pesquisa == null ? "" : pesquisa);
-        model.addAttribute("podeExcluir", sessao.perfil() == PerfilFuncionario.ADMINISTRADOR);
+        model.addAttribute("podeExcluir", service.podeExcluir(sessao));
         return "jogos/lista";
     }
 
+    /**
+     * GET /jogos/novo: abre o formulário vazio.
+     *
+     * @return o formulário
+     */
     @GetMapping("/novo")
     public String novo(@AuthenticationPrincipal Sessao sessao, Model model) {
         prepararFormulario(sessao, model, new JogoForm(), false, "/jogos", null);
         return "jogos/formulario";
     }
 
+    /**
+     * POST /jogos: cadastra. Em caso de sucesso, volta à lista com mensagem; se a validação
+     * falhar, reexibe o formulário preenchido com a mensagem de erro.
+     *
+     * @return redirecionamento para a lista ou o formulário com erro
+     */
     @PostMapping
     public String cadastrar(@AuthenticationPrincipal Sessao sessao,
                             @ModelAttribute JogoForm form,
@@ -60,6 +84,12 @@ public class JogoController {
         }
     }
 
+    /**
+     * GET /jogos/{id}/editar: abre o formulário com os dados atuais. Se o registro não
+     * existir, volta à lista com mensagem de erro.
+     *
+     * @return o formulário ou redirecionamento para a lista
+     */
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable int id, @AuthenticationPrincipal Sessao sessao,
                          Model model, RedirectAttributes redirect) {
@@ -80,6 +110,12 @@ public class JogoController {
         return "jogos/formulario";
     }
 
+    /**
+     * POST /jogos/{id}: grava a alteração. Se a validação falhar, reexibe o formulário com a
+     * mensagem de erro.
+     *
+     * @return redirecionamento para a lista ou o formulário com erro
+     */
     @PostMapping("/{id}")
     public String atualizar(@PathVariable int id, @AuthenticationPrincipal Sessao sessao,
                             @ModelAttribute JogoForm form, Model model,
@@ -99,6 +135,12 @@ public class JogoController {
         }
     }
 
+    /**
+     * POST /jogos/{id}/excluir: exclui o jogo (somente administrador; para o atendente, o
+     * service lança {@link br.unoesc.pixelrent.exception.AcessoNegadoException} e a resposta é 403).
+     *
+     * @return redirecionamento para a lista
+     */
     @PostMapping("/{id}/excluir")
     public String excluir(@PathVariable int id, @AuthenticationPrincipal Sessao sessao,
                           RedirectAttributes redirect) {
@@ -118,8 +160,7 @@ public class JogoController {
         model.addAttribute("jogoForm", form);
         model.addAttribute("generos", generos);
         model.addAttribute("plataformas", plataformas);
-        model.addAttribute("podeAlterarPlataformas",
-                sessao.perfil() == PerfilFuncionario.ADMINISTRADOR);
+        model.addAttribute("podeAlterarPlataformas", service.podeAlterarPlataformas(sessao));
         model.addAttribute("modoEdicao", edicao);
         model.addAttribute("urlAcao", acao);
         model.addAttribute("erro", erro);

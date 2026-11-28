@@ -20,5 +20,10 @@ public class JogoForm {
     public Integer getIdGenero() { return idGenero; }
     public void setIdGenero(Integer idGenero) { this.idGenero = idGenero; }
     public List<Integer> getPlataformas() { return plataformas; }
+    /**
+     * Define as plataformas marcadas; {@code null} vira lista vazia.
+     *
+     * @param plataformas plataformas marcadas no formulário
+     */
     public void setPlataformas(List<Integer> plataformas) { this.plataformas = plataformas == null ? new ArrayList<>() : new ArrayList<>(plataformas); }
 }

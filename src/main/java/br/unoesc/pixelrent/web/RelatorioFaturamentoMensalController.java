@@ -11,13 +11,28 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
+/**
+ * Relatório de faturamento mensal ({@code /relatorios/faturamento-mensal}), somente administrador.
+ */
 @Controller
 @RequestMapping("/relatorios/faturamento-mensal")
 public class RelatorioFaturamentoMensalController {
     private final RelatorioService service;
 
+    /**
+     * Cria o controller.
+     *
+     * @param service service usado pelas telas
+     */
     public RelatorioFaturamentoMensalController(RelatorioService service) { this.service = service; }
 
+    /**
+     * GET /relatorios/faturamento-mensal: mostra o faturamento por mês e os totais.
+     *
+     * @param sessao funcionário autenticado
+     * @param model model da página
+     * @return a página do relatório
+     */
     @GetMapping
     public String listar(@AuthenticationPrincipal Sessao sessao, Model model) {
         var meses = service.listarFaturamentoMensal(sessao);

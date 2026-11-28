@@ -18,10 +18,20 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 public class PermissoesMenuWeb {
     private final PoliticaAcesso politicaAcesso;
 
+    /**
+     * Cria o advice.
+     *
+     * @param politicaAcesso fornece as permissões do perfil
+     */
     public PermissoesMenuWeb(PoliticaAcesso politicaAcesso) {
         this.politicaAcesso = politicaAcesso;
     }
 
+    /**
+     * Coloca no model, com o nome {@code permissoes}, os nomes das permissões do perfil autenticado.
+     *
+     * @param model model da página
+     */
     @ModelAttribute
     public void adicionarPermissoes(Model model) {
         Authentication autenticacao = SecurityContextHolder.getContext().getAuthentication();

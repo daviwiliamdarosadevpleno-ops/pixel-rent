@@ -19,6 +19,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Telas de gêneros ({@code /generos}), somente administrador. Usa os templates compartilhados de
+ * {@code catalogos/}, que recebem o título e a rota pelo model.
+ */
 @Controller
 @RequestMapping("/generos")
 public class GeneroController {
@@ -27,10 +31,20 @@ public class GeneroController {
     private static final String DESCRICAO = "Gerencie as categorias utilizadas para classificar os jogos.";
     private final GeneroService service;
 
+    /**
+     * Cria o controller.
+     *
+     * @param service service usado pelas telas
+     */
     public GeneroController(GeneroService service) {
         this.service = service;
     }
 
+    /**
+     * GET /generos: lista os gêneros, com pesquisa opcional.
+     *
+     * @return a página de listagem
+     */
     @GetMapping
     public String listar(@AuthenticationPrincipal Sessao sessao,
                          @RequestParam(required = false) String pesquisa,
@@ -40,12 +54,23 @@ public class GeneroController {
         return "catalogos/lista";
     }
 
+    /**
+     * GET /generos/novo: abre o formulário vazio.
+     *
+     * @return o formulário
+     */
     @GetMapping("/novo")
     public String novo(Model model) {
         prepararFormulario(model, new NomeCadastroForm(), false, "/generos", null);
         return "catalogos/formulario";
     }
 
+    /**
+     * POST /generos: cadastra. Em caso de sucesso, volta à lista com mensagem; se a validação
+     * falhar, reexibe o formulário preenchido com a mensagem de erro.
+     *
+     * @return redirecionamento para a lista ou o formulário com erro
+     */
     @PostMapping
     public String cadastrar(@AuthenticationPrincipal Sessao sessao,
                             @ModelAttribute NomeCadastroForm nomeForm,
@@ -61,6 +86,12 @@ public class GeneroController {
         }
     }
 
+    /**
+     * GET /generos/{id}/editar: abre o formulário com os dados atuais. Se o registro não
+     * existir, volta à lista com mensagem de erro.
+     *
+     * @return o formulário ou redirecionamento para a lista
+     */
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable int id,
                          @AuthenticationPrincipal Sessao sessao,
@@ -77,6 +108,12 @@ public class GeneroController {
         return "catalogos/formulario";
     }
 
+    /**
+     * POST /generos/{id}: grava a alteração. Se a validação falhar, reexibe o formulário com a
+     * mensagem de erro.
+     *
+     * @return redirecionamento para a lista ou o formulário com erro
+     */
     @PostMapping("/{id}")
     public String atualizar(@PathVariable int id,
                             @AuthenticationPrincipal Sessao sessao,
@@ -98,6 +135,12 @@ public class GeneroController {
         }
     }
 
+    /**
+     * POST /generos/{id}/excluir: exclui o registro. Se ele estiver em uso, o service recusa e a
+     * mensagem aparece na lista.
+     *
+     * @return redirecionamento para a lista
+     */
     @PostMapping("/{id}/excluir")
     public String excluir(@PathVariable int id,
                           @AuthenticationPrincipal Sessao sessao,

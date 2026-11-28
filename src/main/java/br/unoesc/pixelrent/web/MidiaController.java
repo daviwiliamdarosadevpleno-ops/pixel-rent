@@ -20,13 +20,26 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Telas de mídias físicas e digitais ({@code /midias}), somente administrador.
+ */
 @Controller
 @RequestMapping("/midias")
 public class MidiaController {
     private final MidiaService service;
 
+    /**
+     * Cria o controller.
+     *
+     * @param service service usado pelas telas
+     */
     public MidiaController(MidiaService service) { this.service = service; }
 
+    /**
+     * GET /midias: lista as mídias, com pesquisa opcional.
+     *
+     * @return a página de listagem
+     */
     @GetMapping
     public String listar(@AuthenticationPrincipal Sessao sessao,
                          @RequestParam(required = false) String pesquisa,
@@ -37,12 +50,23 @@ public class MidiaController {
         return "midias/lista";
     }
 
+    /**
+     * GET /midias/novo: abre o formulário vazio.
+     *
+     * @return o formulário
+     */
     @GetMapping("/novo")
     public String novo(@AuthenticationPrincipal Sessao sessao, Model model) {
         prepararFormulario(sessao, model, new MidiaForm(), false, "/midias", null);
         return "midias/formulario";
     }
 
+    /**
+     * POST /midias: cadastra. Em caso de sucesso, volta à lista com mensagem; se a validação
+     * falhar, reexibe o formulário preenchido com a mensagem de erro.
+     *
+     * @return redirecionamento para a lista ou o formulário com erro
+     */
     @PostMapping
     public String cadastrar(@AuthenticationPrincipal Sessao sessao,
                             @ModelAttribute MidiaForm form,
@@ -59,6 +83,12 @@ public class MidiaController {
         }
     }
 
+    /**
+     * GET /midias/{id}/editar: abre o formulário com os dados atuais. Se o registro não
+     * existir, volta à lista com mensagem de erro.
+     *
+     * @return o formulário ou redirecionamento para a lista
+     */
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable int id, @AuthenticationPrincipal Sessao sessao,
                          Model model, RedirectAttributes redirect) {
@@ -82,6 +112,12 @@ public class MidiaController {
         return "midias/formulario";
     }
 
+    /**
+     * POST /midias/{id}: grava a alteração. Se a validação falhar, reexibe o formulário com a
+     * mensagem de erro.
+     *
+     * @return redirecionamento para a lista ou o formulário com erro
+     */
     @PostMapping("/{id}")
     public String atualizar(@PathVariable int id, @AuthenticationPrincipal Sessao sessao,
                             @ModelAttribute MidiaForm form, Model model,
@@ -103,6 +139,11 @@ public class MidiaController {
         }
     }
 
+    /**
+     * POST /midias/{id}/excluir: exclui a mídia, se estiver disponível e sem histórico.
+     *
+     * @return redirecionamento para a lista
+     */
     @PostMapping("/{id}/excluir")
     public String excluir(@PathVariable int id, @AuthenticationPrincipal Sessao sessao,
                           RedirectAttributes redirect) {

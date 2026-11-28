@@ -22,12 +22,24 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.stereotype.Component;
 
+/**
+ * Integra o login do Spring Security com a função de autenticação do banco. Em caso de sucesso, o
+ * principal é a {@link br.unoesc.pixelrent.security.Sessao} e as autoridades são {@code ROLE_<perfil>}
+ * mais uma {@code PERM_<permissão>} para cada permissão do perfil. Credenciais recusadas viram a
+ * mesma mensagem genérica, sem revelar se o login existe.
+ */
 @Component
 public final class AutenticacaoWebProvider implements AuthenticationProvider {
 
     private final AutenticacaoService autenticacaoService;
     private final PoliticaAcesso politicaAcesso;
 
+    /**
+     * Cria o provider.
+     *
+     * @param autenticacaoService confere login e senha no banco
+     * @param politicaAcesso define as autoridades {@code PERM_*} de cada perfil
+     */
     public AutenticacaoWebProvider(
             AutenticacaoService autenticacaoService,
             PoliticaAcesso politicaAcesso) {

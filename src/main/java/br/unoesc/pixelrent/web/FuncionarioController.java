@@ -20,15 +20,28 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+/**
+ * Telas de funcionários ({@code /funcionarios}), somente administrador.
+ */
 @Controller
 @RequestMapping("/funcionarios")
 public class FuncionarioController {
     private final FuncionarioService service;
 
+    /**
+     * Cria o controller.
+     *
+     * @param service service usado pelas telas
+     */
     public FuncionarioController(FuncionarioService service) {
         this.service = service;
     }
 
+    /**
+     * GET /funcionarios: lista os funcionários, com pesquisa opcional.
+     *
+     * @return a página de listagem
+     */
     @GetMapping
     public String listar(@AuthenticationPrincipal Sessao sessao,
             @RequestParam(defaultValue = "false") boolean incluirInativos,
@@ -41,12 +54,23 @@ public class FuncionarioController {
         return "funcionarios/lista";
     }
 
+    /**
+     * GET /funcionarios/novo: abre o formulário vazio.
+     *
+     * @return o formulário
+     */
     @GetMapping("/novo")
     public String novo(Model model) {
         prepararFormulario(model, new FuncionarioForm(), false, "/funcionarios", null);
         return "funcionarios/formulario";
     }
 
+    /**
+     * POST /funcionarios: cadastra. Em caso de sucesso, volta à lista com mensagem; se a validação
+     * falhar, reexibe o formulário preenchido com a mensagem de erro.
+     *
+     * @return redirecionamento para a lista ou o formulário com erro
+     */
     @PostMapping
     public String cadastrar(@AuthenticationPrincipal Sessao sessao,
             @ModelAttribute FuncionarioForm form, Model model, RedirectAttributes redirect) {
@@ -63,6 +87,12 @@ public class FuncionarioController {
         }
     }
 
+    /**
+     * GET /funcionarios/{id}/editar: abre o formulário com os dados atuais. Se o registro não
+     * existir, volta à lista com mensagem de erro.
+     *
+     * @return o formulário ou redirecionamento para a lista
+     */
     @GetMapping("/{id}/editar")
     public String editar(@PathVariable int id, @AuthenticationPrincipal Sessao sessao,
             Model model, RedirectAttributes redirect) {
@@ -84,6 +114,12 @@ public class FuncionarioController {
         return "funcionarios/formulario";
     }
 
+    /**
+     * POST /funcionarios/{id}: grava a alteração. Se a validação falhar, reexibe o formulário com a
+     * mensagem de erro.
+     *
+     * @return redirecionamento para a lista ou o formulário com erro
+     */
     @PostMapping("/{id}")
     public String atualizar(@PathVariable int id, @AuthenticationPrincipal Sessao sessao,
             @ModelAttribute FuncionarioForm form, Model model, RedirectAttributes redirect) {
@@ -106,6 +142,12 @@ public class FuncionarioController {
         }
     }
 
+    /**
+     * POST /funcionarios/{id}/situacao: ativa ou inativa o funcionário. As proteções do próprio
+     * usuário e do último administrador ficam no service.
+     *
+     * @return redirecionamento para a lista, com mensagem de sucesso ou erro
+     */
     @PostMapping("/{id}/situacao")
     public String alterarSituacao(@PathVariable int id, @AuthenticationPrincipal Sessao sessao,
             @RequestParam boolean ativo, RedirectAttributes redirect) {
