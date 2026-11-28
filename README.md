@@ -321,7 +321,7 @@ SELECT c.id_cliente,
 ```
 
 O arquivo original também traz o `ORDER BY` de cada view. As dependências entre views e tabelas estão em
-`docs/diagramas/06b_views_dependencias.png`.
+[`docs/diagramas/06b_views_dependencias.png`](docs/diagramas/06b_views_dependencias.png).
 
 ### 8.5 Procedures e triggers
 
@@ -347,7 +347,7 @@ Procedimentos executados pela equipe, passo a passo e política recomendada (nã
 
 ## 9. Engenharia de Software I
 
-Os diagramas foram feitos em PlantUML; cada um tem o arquivo-fonte `.puml` e as imagens `.png` e `.svg` em `docs/diagramas/`. Os
+Os diagramas foram feitos em PlantUML; cada um tem o arquivo-fonte `.puml` e as imagens `.png` e `.svg` em [`docs/diagramas/`](docs/diagramas/). Os
 diagramas grandes foram divididos em partes (`_p1`, `_p2`…) para manter a leitura.
 
 |Diagrama|Arquivos|
@@ -409,7 +409,7 @@ conflitos de concorrência e testes automatizados.
 
 ## 11. Telas do sistema
 
-As capturas a seguir apresentam as principais funcionalidades implementadas na interface web do Pixel Rent. Os arquivos originais estão disponíveis em `docs/telas/`.
+As capturas a seguir apresentam as principais funcionalidades implementadas na interface web do Pixel Rent. Os arquivos originais estão disponíveis em [`docs/telas/`](docs/telas/).
 
 ### 11.1 Painéis e perfis de acesso
 
@@ -493,9 +493,9 @@ As capturas a seguir apresentam as principais funcionalidades implementadas na i
 
 |Pasta|Conteúdo|
 |-|-|
-|`docs/Evidencias/Programação II/`|Builds Maven, geração JavaDoc, tratamento do erro 23505 e telas do sistema|
-|`docs/Evidencias/Banco_de_Dados_II/`|Consultas dos relatórios, triggers, procedures, permissões, teste funcional, backup e restauração|
-|`docs/Evidencias/Validacao_notebook/`|Instalação e testes em outra máquina|
+|[`docs/Evidencias/Programação II/`](docs/Evidencias/Programa%C3%A7%C3%A3o%20II/)|Builds Maven, geração JavaDoc, tratamento do erro 23505 e telas do sistema|
+|[`docs/Evidencias/Banco_de_Dados_II/`](docs/Evidencias/Banco_de_Dados_II/)|Consultas dos relatórios, triggers, procedures, permissões, teste funcional, backup e restauração|
+|[`docs/Evidencias/Validacao_notebook/`](docs/Evidencias/Validacao_notebook/)|Instalação e testes em outra máquina|
 
 ## 13. Conclusões
 
