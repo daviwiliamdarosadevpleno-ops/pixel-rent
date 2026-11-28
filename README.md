@@ -589,6 +589,10 @@ quem configura o sistema operacional com menos movimento (`prefers-reduced-motio
 
 *Figura 20 – Tela de login.*
 
+![Lista de jogos com o visual final](docs/telas/18_visual_final_jogos.png)
+
+*Figura 21 – Listas: cada linha vira um cartão, com busca e ações mais leves.*
+
 ## 12. Evidências
 
 |Pasta ou arquivo|Conteúdo|

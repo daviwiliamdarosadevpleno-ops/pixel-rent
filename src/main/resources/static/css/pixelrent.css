@@ -228,7 +228,7 @@ body.d-flex.flex-column {
 
 /* 16. Botoes de acao das linhas: suaves; o vermelho do Excluir so aparece ao passar o mouse */
 .btn-list .btn-sm { border-radius: 999px; padding: .3rem .85rem; font-weight: 600; border-color: transparent; }
-.btn-list .btn-outline-primary { background: rgba(37, 99, 235, .1); color: var(--pr-azul); }
+.btn-list .btn-outline-primary { background: rgba(37, 99, 235, .1); color: #1a44b8; }
 .btn-list .btn-outline-primary:hover { background: var(--pr-azul); color: #fff; }
 .btn-list .btn-outline-danger, .btn-list .btn-outline-success, .btn-list .btn-outline-secondary { background: rgba(0, 0, 0, .05); color: var(--pr-texto-2); }
 .btn-list .btn-outline-danger:hover { background: #fdecea; color: #d92d20; }
@@ -243,3 +243,9 @@ input[type="search"].form-control {
     background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%236e6e73' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 1rem center;
 }
 form[method="get"] .btn { border-radius: 999px; }
+
+/* 18. Alvos de clique: caixas de marcar com 24 px e, no celular, botoes e campos com 44 px */
+.form-check-input { width: 1.5rem; height: 1.5rem; margin-top: 0; }
+@media (max-width: 991.98px) {
+    .btn, .form-control, .form-select { min-height: 44px; }
+}
