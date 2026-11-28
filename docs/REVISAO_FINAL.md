@@ -31,9 +31,9 @@ novos são do `RotasPorPerfilIT` (seção 3). O JavaDoc também é gerado a cada
 | 9 | Backup sem automação nem retenção (a documentação dizia "não implantada") | Novo `scripts/backup/backup_pixelrent.cmd` (seção 8.7 do README) |
 | 10 | `grp_admin` com `TRUNCATE` nas tabelas, que apaga locações sem passar pela auditoria | **Proposta** em `sql/migracao/03_proposta_permissoes_admin.sql`, validada no CI, **não aplicada** aos bancos da equipe |
 | 11 | Notas de pacotes de atualização e revisões antigas soltas na raiz e em `docs/diagramas`; diagramas antigos duplicados em `docs/` | Movidos para `docs/historico/`; as cópias duplicadas foram removidas (o original continua em `docs/historico/diagramas_anteriores/`) |
+| 12 | Arquivo `config/pixelrent.properties` com as senhas reais dentro do zip enviado | **Não** foi para o GitHub (o `.gitignore` já o protegia). Recomendação: trocar essas senhas no PostgreSQL local e não enviar o projeto zipado com esse arquivo |
 | 13 | Valores aparecendo como "¤9.00" em vez de "R$ 9,00" quando o computador que roda o sistema não está em português | `application.properties` fixa o idioma em português do Brasil; conferido com a JVM em inglês |
 | 14 | Título "Bem-vindo,Nome" sem espaço (o layout flex do Tabler descartava o espaço) e menu sem indicar a tela atual | Camada visual em `pixelrent.css` e `pixelrent.js`, sem mudar a estrutura (ver seção 2.1) |
-| 12 | Arquivo `config/pixelrent.properties` com as senhas reais dentro do zip enviado | **Não** foi para o GitHub (o `.gitignore` já o protegia). Recomendação: trocar essas senhas no PostgreSQL local e não enviar o projeto zipado com esse arquivo |
 
 ### 2.1 Camada visual
 
