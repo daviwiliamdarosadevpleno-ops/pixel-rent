@@ -1,0 +1,56 @@
+PIXEL RENT - MÓDULOS DE GÊNEROS E PLATAFORMAS
+============================================
+
+O QUE ESTE PACOTE ADICIONA
+--------------------------
+- CRUD web para gêneros e plataformas (listar, pesquisar, cadastrar, editar e excluir).
+- Formulário e listagem compartilhados, usando o layout Tabler existente.
+- Validação de nome obrigatório e limite de 50 caracteres.
+- Tratamento de nomes duplicados (restrição UNIQUE do PostgreSQL).
+- Exclusão protegida: se houver jogo associado, o PostgreSQL rejeita a exclusão e a tela mostra uma mensagem amigável.
+- Autorização pelo PoliticaAcesso e pelas rotas já presentes em ConfiguracaoSegurancaWeb.
+- Links de menu e cartões do painel para os dois módulos.
+- Atributo global 'permissoes' para que o menu respeite o perfil em todas as páginas.
+- Testes de integração somente leitura para os dois DAOs.
+
+INSTALAÇÃO
+----------
+1. Pare o servidor com Ctrl+C.
+2. Extraia o ZIP diretamente na raiz do repositório pixel-rent-github.
+3. Permita substituir ConfiguracaoDependenciasWeb.java, index.html e
+   fragments/layout.html.
+4. Não apague a pasta static/vendor/tabler já instalada.
+5. Execute:
+
+   mvn clean verify
+
+   Os testes *IT utilizam IntegracaoBase e conectam somente a pixelrent_restore
+   com conexões marcadas como somente leitura. Eles não fazem INSERT, UPDATE
+   ou DELETE.
+
+6. Se a compilação e os testes passarem, inicie a aplicação usando a base de
+   testes de escrita já preparada:
+
+   set PIXELRENT_DB_NAME=pixelrent_web_test
+   mvn org.springframework.boot:spring-boot-maven-plugin:4.2.0:run
+
+7. Entre com o perfil ADMINISTRADOR e teste /generos e /plataformas.
+
+PERMISSÕES
+----------
+- PoliticaAcesso concede GENEROS e PLATAFORMAS apenas a ADMINISTRADOR.
+- O funcionário não recebe esses links no menu e as rotas continuam protegidas
+  por Spring Security e pela verificação no Service.
+- As consultas usam ConnectionProvider.abrirSomenteLeitura().
+- Cadastro, edição e exclusão usam ConnectionProvider.abrir().
+
+OBSERVAÇÕES IMPORTANTES
+-----------------------
+- O modelo compartilhado RegistroCatalogo representa somente id e nome, como
+  as tabelas public.genero e public.plataforma informadas no esquema.
+- A exclusão não remove jogos nem plataformas relacionadas. A chave estrangeira
+  existente impede a exclusão quando há dependências; o sistema informa isso ao
+  usuário.
+- Não altere as bases pixelrent ou pixelrent_restore. Use pixelrent_web_test
+  para testes de escrita.
+- O pacote não altera SQL, tabelas, sequences, triggers, procedures ou dados.

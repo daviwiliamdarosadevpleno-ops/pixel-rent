@@ -1,0 +1,22 @@
+Pixel Rent - tela de login com Tabler
+
+Conteudo do pacote:
+src/main/resources/templates/login.html
+
+Instalacao:
+1. Pare o servidor Spring Boot com Ctrl+C.
+2. Extraia este ZIP na raiz do repositorio pixel-rent-github.
+3. Aceite substituir o arquivo login.html existente.
+4. Confirme que este arquivo ja existe no projeto:
+   src/main/resources/static/vendor/tabler/tabler.min.css
+5. Execute: mvn clean compile
+6. Inicie novamente o servidor e abra http://localhost:8080/login
+
+Compatibilidade preservada:
+- POST /login
+- campo username
+- campo password
+- mensagens param.error e param.logout
+- th:action mantido para a integracao Thymeleaf/Spring Security e CSRF.
+
+A pagina utiliza o CSS local do Tabler e nao adiciona dependencias Maven.

@@ -1,0 +1,40 @@
+PIXEL RENT - CORRECAO DA MIGRACAO TABLER
+=========================================
+
+Esta correção resolve dois problemas da primeira atualização visual:
+1. Libera /vendor/** no Spring Security para o navegador carregar o CSS e JS locais do Tabler.
+2. Coloca o <main> dentro do elemento que recebe o fragmento shell, evitando renderização duplicada.
+
+ARQUIVOS INCLUÍDOS
+------------------
+- ConfiguracaoSegurancaWeb.java
+- templates/index.html
+- templates/clientes/lista.html
+- templates/clientes/formulario.html
+- templates/error/400.html
+- templates/error/403.html
+- templates/error/404.html
+- templates/error/500.html
+
+Não inclui e não substitui os arquivos locais vendor/tabler/tabler.min.css e
+vendor/tabler/tabler.min.js já instalados no projeto.
+
+APLICAÇÃO
+---------
+1. Pare o servidor com Ctrl+C.
+2. Faça uma cópia dos arquivos atuais ou confirme que o Git permite revertê-los.
+3. Extraia este ZIP na raiz de pixel-rent-github, mantendo os caminhos e aceitando substituir.
+4. Confirme que existem:
+   src/main/resources/static/vendor/tabler/tabler.min.css
+   src/main/resources/static/vendor/tabler/tabler.min.js
+5. Execute: mvn clean compile
+6. Inicie o servidor usando o banco isolado:
+   set PIXELRENT_DB_NAME=pixelrent_web_test
+   mvn org.springframework.boot:spring-boot-maven-plugin:4.2.0:run
+7. Abra http://localhost:8080/ e faça login novamente, se solicitado.
+8. Atualize com Ctrl+F5 para limpar o cache do navegador.
+
+OBSERVAÇÃO
+----------
+Não abra /vendor/tabler/tabler.min.js diretamente. É um arquivo JavaScript, não
+uma página do sistema. A página de entrada é http://localhost:8080/.

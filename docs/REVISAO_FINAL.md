@@ -84,6 +84,8 @@ credenciais fora do código.
 | Adicionado | `.github/workflows/testes.yml` |
 | Adicionado | `.gitattributes` |
 | Adicionado | `docs/REVISAO_FINAL.md` (este arquivo) |
+| Adicionado | `docs/planejamento/` (quadro retrospectivo, Kanban, linha do tempo e perguntas da apresentação, enviados pela equipe) |
+| Adicionado | `docs/historico/LEIA-ME*.txt` (pacotes de atualização de 22/11, citados no quadro como evidência) |
 | Adicionado | `scripts/backup/backup_pixelrent.cmd` |
 | Adicionado | `sql/migracao/03_proposta_permissoes_admin.sql` |
 | Adicionado | `src/test/java/br/unoesc/pixelrent/integracao/RotasPorPerfilIT.java` |
@@ -124,8 +126,7 @@ Nada foi enviado ao repositório oficial: isso depende da autorização da equip
 
 | Pendência | Por quê |
 |---|---|
-| Seção 9.6 (planejamento e organização) | Precisa do arquivo `pixelrent_quadro_retrospectivo_v13.zip` (a equipe descreveu o conteúdo, mas o arquivo não chegou). Não se pode inventar como a equipe trabalhou |
-| Conclusões e Anexo A | **Concluídos** com o texto e as informações enviados pela equipe em 28/11/2026 |
+| Seção 9.6, Conclusões e Anexo A | **Concluídos** com o texto e as informações enviados pela equipe em 28/11/2026 |
 | Aplicar a proposta de permissões | Depende de autorização; não se altera o banco original por iniciativa própria |
 | Testar o backup com o PostgreSQL real | A lógica foi testada com comandos simulados; falta rodar uma vez no computador da demonstração |
-| Pasta `docs/Evidencias/Engenharia_de_Software/` vazia | Depende do material de planejamento da equipe |
+| Pasta `docs/Evidencias/Engenharia_de_Software/` vazia | O material de planejamento ficou em `docs/planejamento/` (quadro, Kanban, linha do tempo e perguntas) |

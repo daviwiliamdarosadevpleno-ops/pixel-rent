@@ -460,14 +460,81 @@ diagramas grandes foram divididos em partes (`_p1`, `_p2`…) para manter a leit
 
 ![Diagrama de classes, parte 2](docs/diagramas/02_diagrama_de_classes_p2.png)
 
-### 9.6 Planejamento e versionamento
+### 9.6 Planejamento, divisão de atividades e versionamento
 
-`[PENDENTE: descrever como a equipe realmente organizou o trabalho — divisão inicial das tarefas, mudanças e reorganização durante o projeto. Não usar quadro Kanban, sprints ou reuniões que não tenham ocorrido.]`
+**Organização do trabalho.** A equipe não adotou uma metodologia formal de gestão. Durante o desenvolvimento, não foram usados quadro
+Kanban, GitHub Issues nem GitHub Projects, embora o README inicial, de 20/10/2026, previsse o GitHub Projects. O acompanhamento das
+atividades foi informal, pelo grupo de WhatsApp da equipe: os integrantes compartilhavam o que tinham feito, perguntavam sobre o
+andamento das tarefas e trocavam atualizações sobre o projeto.
+Para documentar a organização real, as atividades foram reconstruídas **depois** da entrega técnica, em 27/11/2026, a partir do
+histórico do Git, das datas dos arquivos, das evidências e do relato dos integrantes. O resultado está em
+[docs/planejamento/quadro-retrospectivo.md](docs/planejamento/quadro-retrospectivo.md). Esse quadro Kanban é um registro retrospectivo
+do estado do projeto em 27/11/2026, e não uma metodologia usada ao longo do desenvolvimento.
 
-O código é versionado no GitHub ([daviwiliamdarosadevpleno-ops/pixel-rent](https://github.com/daviwiliamdarosadevpleno-ops/pixel-rent)).
-A `main` guarda a primeira versão (interface Swing) e a aplicação web foi desenvolvida na branch `feature/migracao-web`. Na revisão
-final, o trabalho que estava só nos computadores da equipe foi organizado em commits por assunto (código, telas, testes, SQL,
-diagramas e documentação) numa branch de revisão, para depois ser integrado à `main`.
+**Divisão de atividades por área.** Não há registro de uma divisão formal de tarefas no início do projeto. Segundo a equipe, as
+atividades se organizaram por área, de forma colaborativa. A descrição abaixo foi revisada e confirmada pelos quatro integrantes:
+
+| Integrante | Contribuição (relato da equipe) |
+|---|---|
+| Davi Wiliam Da Rosa | Criação do repositório, elaboração dos diagramas UML iniciais e colaboração na documentação do projeto |
+| Tainá Regina da Rocha Fraga | Colaboração na programação e no desenvolvimento do sistema |
+| João Carlos Andreolla | Colaboração nas atividades de Banco de Dados |
+| Luís Felipe Schuck Klunk | Modelagem original do banco; execução, em 26/11, das consultas dos relatórios, do teste funcional, do backup, da restauração e das conferências; integração, consolidação e versionamento; elaboração e organização da documentação; preparação dos pacotes de atualização de 21 e 22/11, com auxílio de IA, e sua revisão e aplicação no projeto |
+
+**Colaboração entre os integrantes.** Segundo a equipe, o trabalho foi coletivo: a programação contou com Tainá e Luís, o banco de
+dados com João e Luís, e a documentação com Davi e Luís. Luís também reuniu e integrou o trabalho no repositório. As áreas não foram
+divididas em tarefas individuais registradas. Só algumas atividades têm executor confirmado pela equipe: a elaboração dos diagramas UML
+iniciais (Davi) e, no banco de dados, a modelagem original e as atividades técnicas de 26/11 (Luís). As demais contribuições aparecem
+por área, e não como autoria exclusiva de cada tarefa.
+
+**Reorganização durante o desenvolvimento.** As datas dos registros mostram esta sequência:
+
+1. **Banco de dados primeiro:** o dump do banco original, modelado por Luís segundo a equipe, foi compartilhado em 17/11 e recebeu
+   ajustes em 18/11.
+2. **Aplicação Java:** começou em 20/11, com a estrutura do projeto e a conexão JDBC.
+3. **Mudança para web:** em 21/11, a autenticação foi feita numa interface Swing e, no mesmo dia, a aplicação passou a usar Spring Boot.
+4. **Módulos web:** entre 22 e 23/11 foram concluídos os módulos web, os relatórios, a auditoria e os scripts de instalação.
+5. **Validação e documentação:** de 24 a 27/11 foram feitos a instalação em outro computador, a revisão do código, o build com 121 testes,
+   o backup e a restauração do banco, as telas e o JavaDoc.
+
+Os diagramas UML de outubro foram refeitos a partir do código final; as versões anteriores estão em `docs/historico/diagramas_anteriores/`.
+
+**Uso do Git e do GitHub.** O código está no [GitHub](https://github.com/daviwiliamdarosadevpleno-ops/pixel-rent). A implementação web
+foi desenvolvida na branch `feature/migracao-web`; a `main` contém a versão anterior, com interface Swing. No histórico, os commits de
+20/10 são de Davi, que criou o repositório e enviou os primeiros diagramas, e todos os commits de 16 a 23/11 são de Luís. Segundo a
+equipe, o versionamento da implementação web foi centralizado em Luís.
+
+**Limitação do histórico de commits.** O histórico do Git não é um registro completo da participação individual: um commit mostra quem
+enviou as alterações ao repositório, não quem as produziu. Segundo a equipe, contribuições de outros integrantes em programação e banco
+de dados chegaram ao repositório pelos commits de Luís, sem registro de coautoria; o Git não comprova nem contradiz esse relato. Além
+disso, parte do código foi registrada em lote (5 commits em 16 minutos em 23/11), e as alterações posteriores ao último commit, de
+23/11, ainda não estavam versionadas em 27/11.
+
+**Uso de ferramentas de IA.** A equipe usou ferramentas de IA de três formas, descritas na seção 8 do [quadro retrospectivo](docs/planejamento/quadro-retrospectivo.md):
+
+- **Documentação e artigo:** Claude e ChatGPT, para escrita e redação, revisão gramatical e de estilo, e apoio na interpretação e
+  análise de materiais técnicos do projeto (diagramas UML, estrutura do banco de dados, consultas SQL, testes e organização das
+  evidências). Esse uso está declarado no Anexo A do artigo.
+- **Desenvolvimento:** apoio do Claude na revisão e correção do código de Programação II, na reconstrução dos diagramas UML e na redação
+  dos documentos técnicos do banco de dados, com as correções validadas pela equipe com build e 121 testes automatizados. Além disso,
+  os pacotes de atualização de 21 e 22/11 (`INSTRUCOES_APLICAR_ETAPA2.txt` e `LEIA-ME*.txt`, hoje em `docs/historico/`), que trouxeram parte das
+  funcionalidades, foram preparados por Luís Felipe com auxílio de IA, e revisados e aplicados por ele no projeto. Em todos os casos, a
+  IA foi ferramenta de apoio; a autoria e a responsabilidade pelo que entrou no projeto são da equipe.
+- **Quadro retrospectivo:** elaborado com apoio de IA em 27/11/2026, a partir dos registros do projeto e do relato da equipe.
+
+![Quadro Kanban retrospectivo — estado em 27/11/2026](docs/planejamento/kanban-retrospectivo.png)
+
+*Figura – Quadro Kanban retrospectivo, reconstruído em 27/11/2026 (não foi usado durante o desenvolvimento).*
+
+![Linha do tempo do desenvolvimento](docs/planejamento/linha-do-tempo.png)
+
+*Figura – Linha do tempo do desenvolvimento.*
+
+**Revisão final (28/11/2026).** Depois do quadro, o trabalho que estava fora do Git foi versionado em commits separados por assunto
+numa branch de revisão (`revisao/final`), junto com as correções descritas em [docs/REVISAO_FINAL.md](docs/REVISAO_FINAL.md): 135
+testes executados automaticamente no GitHub Actions, camada visual, backup automático e proposta de permissões. A integração na `main`
+é feita por Pull Request, com aprovação da equipe. As perguntas preparadas para a apresentação estão em
+[docs/planejamento/perguntas-apresentacao.md](docs/planejamento/perguntas-apresentacao.md).
 
 ## 10. Programação II
 

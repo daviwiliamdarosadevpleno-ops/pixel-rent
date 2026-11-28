@@ -1,0 +1,66 @@
+PIXEL RENT - ETAPA FINAL (RELATORIOS, AUDITORIA E FUNCIONARIOS)
+
+O QUE ESTA ATUALIZACAO ENTREGA
+- Jogos mais alugados: ranking baseado na view public.vw_jogos_mais_alugados.
+- Faturamento mensal: resumo por mes com base na view public.vw_faturamento_mensal.
+  A view atual considera somente locacoes CONCLUIDAS e agrupa pelo mes de data_locacao.
+- Auditoria: consulta dos ultimos 250 eventos gravados pela trigger de public.locacao,
+  com filtros por numero da locacao e operacao, mostrando dados antigos/novos e funcionario.
+- Funcionarios (administrador): listar, pesquisar, cadastrar, editar, alterar senha,
+  ativar e desativar contas. Nao ha exclusao fisica para preservar relacionamentos e auditoria.
+
+ANTES DE APLICAR
+1. Pare o servidor com Ctrl+C.
+2. Faca uma copia de seguranca da pasta completa do projeto pixel-rent-github.
+3. Extraia este ZIP DIRETAMENTE dentro da pasta existente do projeto:
+   C:\Users\Luís Felipe\Documents\pixel-rent-github
+   Mantenha a estrutura de pastas e aceite substituir os arquivos existentes quando solicitado.
+   NAO importe outro projeto no Eclipse e NAO substitua a pasta .git.
+
+BANCO DE DADOS
+- Esta atualizacao nao inclui alteracoes de estrutura SQL.
+- Ela utiliza as views, a tabela auditoria_locacao, a trigger de auditoria,
+  a coluna id_funcionario_acao e a extensao pgcrypto que ja fazem parte do esquema
+  e das migracoes existentes do Pixel Rent.
+- A aplicacao passa a definir app.id_funcionario dentro da mesma transacao JDBC
+  das chamadas de locacao/devolucao, para que novos eventos da trigger identifiquem
+  o funcionario autenticado.
+- A auditoria existente e da tabela locacao: registra INSERT, UPDATE e DELETE nela.
+  Uma devolucao individual so gera UPDATE de locacao quando todos os itens da locacao
+  foram devolvidos e a procedure muda seu status para CONCLUIDA. Ela nao e um log
+  de todas as acoes nem de cada item individual.
+- Nao execute scripts na base pixelrent ou pixelrent_restore. Continue testando apenas
+  na base pixelrent_web_test.
+
+VALIDACAO NO SEU COMPUTADOR
+1. Abra um CMD na pasta do projeto.
+2. Execute:
+   set PIXELRENT_DB_NAME=pixelrent_web_test
+   mvn clean verify
+3. Se aparecer BUILD SUCCESS, inicie o servidor:
+   set PIXELRENT_DB_NAME=pixelrent_web_test
+   mvn org.springframework.boot:spring-boot-maven-plugin:4.2.0:run
+4. Acesse http://localhost:8080/ e teste:
+   - Com perfil de administrador: Funcionarios, Faturamento mensal, Auditoria e Jogos mais alugados.
+   - Com perfil de funcionario/atendente: Jogos mais alugados deve aparecer; Funcionarios,
+     Faturamento mensal e Auditoria nao devem aparecer nem ser acessiveis pela URL.
+   - Cadastre um funcionario de teste com CPF/login unicos e senha com pelo menos 8 caracteres.
+     Depois teste a edicao, alteracao de senha, desativacao e reativacao.
+   - Para testar Auditoria, registre uma nova locacao e depois conclua a devolucao de todos
+     os itens dessa locacao. Devem surgir eventos INSERT e UPDATE associados ao funcionario.
+
+OBSERVACOES IMPORTANTES
+- Faturamento mensal considera apenas locacoes concluidas e usa o mes de data_locacao,
+  conforme a definicao atual da view no banco.
+- Jogos mais alugados conta cada item de locacao; nao e uma contagem distinta de locacoes.
+- Funcionarios nao podem desativar a propria conta nem deixar o sistema sem administrador ativo.
+- A senha nunca e exibida nem armazenada em texto puro; o banco gera hash BCrypt com pgcrypto.
+- Os eventos antigos de auditoria podem aparecer sem funcionario associado se foram gravados
+  antes da aplicacao passar a definir app.id_funcionario.
+
+VALIDACAO FEITA AO PREPARAR O PACOTE
+- As classes Java novas/alteradas foram compiladas com javac 21 contra as classes compiladas
+  do projeto e stubs das anotacoes Spring usados apenas para verificacao de compilacao.
+- O pom.xml foi validado como XML e os templates HTML foram analisados estruturalmente.
+- Maven nao esta instalado no ambiente de preparacao; portanto, mvn clean verify e os testes
+  de integracao ainda precisam ser executados no computador do projeto.
