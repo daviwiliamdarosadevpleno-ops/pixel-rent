@@ -1,0 +1,166 @@
+;
+; Archive created at 2026-11-26 18:01:55
+;     dbname: pixelrent_restore
+;     TOC Entries: 155
+;     Compression: gzip
+;     Dump Version: 1.16-0
+;     Format: CUSTOM
+;     Integer: 4 bytes
+;     Offset: 8 bytes
+;     Dumped from database version: 18.6
+;     Dumped by pg_dump version: 18.6
+;
+;
+; Selected TOC Entries:
+;
+5263; 0 0 ACL - SCHEMA public pg_database_owner
+2; 3079 41301 EXTENSION - pgcrypto 
+5264; 0 0 COMMENT - EXTENSION pgcrypto 
+295; 1255 33056 FUNCTION public fn_atualizar_status_midia() postgres
+299; 1255 33057 FUNCTION public fn_auditar_locacao() postgres
+298; 1255 41339 FUNCTION public fn_autenticar_funcionario(character varying, text) postgres
+5265; 0 0 ACL public FUNCTION fn_autenticar_funcionario(p_login character varying, p_senha text) postgres
+297; 1255 33058 PROCEDURE public sp_realizar_locacao(integer, integer, integer[], integer, integer) postgres
+5266; 0 0 ACL public PROCEDURE sp_realizar_locacao(IN p_id_cliente integer, IN p_id_funcionario integer, IN p_midias integer[], IN p_dias integer, INOUT p_id_locacao integer) postgres
+296; 1255 33059 PROCEDURE public sp_registrar_devolucao(integer, integer, boolean, numeric) postgres
+5267; 0 0 ACL public PROCEDURE sp_registrar_devolucao(IN p_id_locacao integer, IN p_id_midia integer, IN p_com_defeito boolean, INOUT p_multa numeric) postgres
+220; 1259 33060 TABLE public auditoria_locacao postgres
+5268; 0 0 ACL public TABLE auditoria_locacao postgres
+221; 1259 33073 SEQUENCE public auditoria_locacao_id_auditoria_seq postgres
+5269; 0 0 SEQUENCE OWNED BY public auditoria_locacao_id_auditoria_seq postgres
+222; 1259 33074 TABLE public cliente postgres
+5270; 0 0 ACL public TABLE cliente postgres
+223; 1259 33084 SEQUENCE public cliente_id_cliente_seq postgres
+5271; 0 0 SEQUENCE OWNED BY public cliente_id_cliente_seq postgres
+5272; 0 0 ACL public SEQUENCE cliente_id_cliente_seq postgres
+224; 1259 33085 TABLE public funcionario postgres
+5273; 0 0 ACL public TABLE funcionario postgres
+225; 1259 33099 SEQUENCE public funcionario_id_funcionario_seq postgres
+5274; 0 0 SEQUENCE OWNED BY public funcionario_id_funcionario_seq postgres
+5275; 0 0 ACL public SEQUENCE funcionario_id_funcionario_seq postgres
+226; 1259 33100 TABLE public genero postgres
+5276; 0 0 ACL public TABLE genero postgres
+227; 1259 33105 SEQUENCE public genero_id_genero_seq postgres
+5277; 0 0 SEQUENCE OWNED BY public genero_id_genero_seq postgres
+5278; 0 0 ACL public SEQUENCE genero_id_genero_seq postgres
+228; 1259 33106 TABLE public item_locacao postgres
+5279; 0 0 ACL public TABLE item_locacao postgres
+229; 1259 33117 SEQUENCE public item_locacao_id_item_locacao_seq postgres
+5280; 0 0 SEQUENCE OWNED BY public item_locacao_id_item_locacao_seq postgres
+5281; 0 0 ACL public SEQUENCE item_locacao_id_item_locacao_seq postgres
+230; 1259 33118 TABLE public jogo postgres
+5282; 0 0 ACL public TABLE jogo postgres
+231; 1259 33128 SEQUENCE public jogo_id_jogo_seq postgres
+5283; 0 0 SEQUENCE OWNED BY public jogo_id_jogo_seq postgres
+5284; 0 0 ACL public SEQUENCE jogo_id_jogo_seq postgres
+232; 1259 33129 TABLE public jogo_plataforma postgres
+5285; 0 0 ACL public TABLE jogo_plataforma postgres
+233; 1259 33134 TABLE public locacao postgres
+5286; 0 0 ACL public TABLE locacao postgres
+234; 1259 33150 SEQUENCE public locacao_id_locacao_seq postgres
+5287; 0 0 SEQUENCE OWNED BY public locacao_id_locacao_seq postgres
+5288; 0 0 ACL public SEQUENCE locacao_id_locacao_seq postgres
+235; 1259 33151 TABLE public midia postgres
+5289; 0 0 ACL public TABLE midia postgres
+236; 1259 33164 TABLE public midia_digital postgres
+5290; 0 0 ACL public TABLE midia_digital postgres
+237; 1259 33169 TABLE public midia_fisica postgres
+5291; 0 0 ACL public TABLE midia_fisica postgres
+238; 1259 33177 SEQUENCE public midia_id_midia_seq postgres
+5292; 0 0 SEQUENCE OWNED BY public midia_id_midia_seq postgres
+5293; 0 0 ACL public SEQUENCE midia_id_midia_seq postgres
+239; 1259 33178 TABLE public plataforma postgres
+5294; 0 0 ACL public TABLE plataforma postgres
+240; 1259 33183 SEQUENCE public plataforma_id_plataforma_seq postgres
+5295; 0 0 SEQUENCE OWNED BY public plataforma_id_plataforma_seq postgres
+5296; 0 0 ACL public SEQUENCE plataforma_id_plataforma_seq postgres
+241; 1259 33184 VIEW public vw_catalogo_disponivel postgres
+5297; 0 0 ACL public TABLE vw_catalogo_disponivel postgres
+242; 1259 33189 VIEW public vw_faturamento_mensal postgres
+5298; 0 0 ACL public TABLE vw_faturamento_mensal postgres
+243; 1259 33193 VIEW public vw_historico_cliente postgres
+5299; 0 0 ACL public TABLE vw_historico_cliente postgres
+244; 1259 33198 VIEW public vw_jogos_mais_alugados postgres
+5300; 0 0 ACL public TABLE vw_jogos_mais_alugados postgres
+245; 1259 33203 VIEW public vw_locacoes_ativas postgres
+5301; 0 0 ACL public TABLE vw_locacoes_ativas postgres
+246; 1259 33208 VIEW public vw_locacoes_atrasadas postgres
+5302; 0 0 ACL public TABLE vw_locacoes_atrasadas postgres
+4975; 2604 33213 DEFAULT public auditoria_locacao id_auditoria postgres
+4978; 2604 33214 DEFAULT public cliente id_cliente postgres
+4981; 2604 33215 DEFAULT public funcionario id_funcionario postgres
+4983; 2604 33216 DEFAULT public genero id_genero postgres
+4984; 2604 33217 DEFAULT public item_locacao id_item_locacao postgres
+4986; 2604 33218 DEFAULT public jogo id_jogo postgres
+4988; 2604 33219 DEFAULT public locacao id_locacao postgres
+4992; 2604 33220 DEFAULT public midia id_midia postgres
+4997; 2604 33221 DEFAULT public plataforma id_plataforma postgres
+5236; 0 33060 TABLE DATA public auditoria_locacao postgres
+5238; 0 33074 TABLE DATA public cliente postgres
+5240; 0 33085 TABLE DATA public funcionario postgres
+5242; 0 33100 TABLE DATA public genero postgres
+5244; 0 33106 TABLE DATA public item_locacao postgres
+5246; 0 33118 TABLE DATA public jogo postgres
+5248; 0 33129 TABLE DATA public jogo_plataforma postgres
+5249; 0 33134 TABLE DATA public locacao postgres
+5251; 0 33151 TABLE DATA public midia postgres
+5252; 0 33164 TABLE DATA public midia_digital postgres
+5253; 0 33169 TABLE DATA public midia_fisica postgres
+5255; 0 33178 TABLE DATA public plataforma postgres
+5303; 0 0 SEQUENCE SET public auditoria_locacao_id_auditoria_seq postgres
+5304; 0 0 SEQUENCE SET public cliente_id_cliente_seq postgres
+5305; 0 0 SEQUENCE SET public funcionario_id_funcionario_seq postgres
+5306; 0 0 SEQUENCE SET public genero_id_genero_seq postgres
+5307; 0 0 SEQUENCE SET public item_locacao_id_item_locacao_seq postgres
+5308; 0 0 SEQUENCE SET public jogo_id_jogo_seq postgres
+5309; 0 0 SEQUENCE SET public locacao_id_locacao_seq postgres
+5310; 0 0 SEQUENCE SET public midia_id_midia_seq postgres
+5311; 0 0 SEQUENCE SET public plataforma_id_plataforma_seq postgres
+5013; 2606 33223 CONSTRAINT public auditoria_locacao auditoria_locacao_pkey postgres
+5016; 2606 33225 CONSTRAINT public cliente cliente_cpf_key postgres
+5018; 2606 33227 CONSTRAINT public cliente cliente_email_key postgres
+5020; 2606 33229 CONSTRAINT public cliente cliente_pkey postgres
+5022; 2606 33231 CONSTRAINT public funcionario funcionario_cpf_key postgres
+5024; 2606 33233 CONSTRAINT public funcionario funcionario_email_key postgres
+5026; 2606 33235 CONSTRAINT public funcionario funcionario_login_key postgres
+5028; 2606 33237 CONSTRAINT public funcionario funcionario_pkey postgres
+5030; 2606 33239 CONSTRAINT public genero genero_nome_key postgres
+5032; 2606 33241 CONSTRAINT public genero genero_pkey postgres
+5036; 2606 33243 CONSTRAINT public item_locacao item_locacao_pkey postgres
+5043; 2606 33245 CONSTRAINT public jogo jogo_pkey postgres
+5051; 2606 33247 CONSTRAINT public locacao locacao_pkey postgres
+5059; 2606 33249 CONSTRAINT public midia_digital midia_digital_codigo_licenca_key postgres
+5061; 2606 33251 CONSTRAINT public midia_digital midia_digital_pkey postgres
+5063; 2606 33253 CONSTRAINT public midia_fisica midia_fisica_codigo_barras_key postgres
+5065; 2606 33255 CONSTRAINT public midia_fisica midia_fisica_pkey postgres
+5055; 2606 33257 CONSTRAINT public midia midia_pkey postgres
+5046; 2606 33259 CONSTRAINT public jogo_plataforma pk_jogo_plataforma postgres
+5067; 2606 33261 CONSTRAINT public plataforma plataforma_nome_key postgres
+5069; 2606 33263 CONSTRAINT public plataforma plataforma_pkey postgres
+5038; 2606 33265 CONSTRAINT public item_locacao uq_il_locacao_midia postgres
+5057; 2606 41243 CONSTRAINT public midia uq_midia_id_tipo postgres
+5014; 1259 33266 INDEX public idx_auditoria_locacao postgres
+5033; 1259 33267 INDEX public idx_il_locacao postgres
+5034; 1259 33268 INDEX public idx_il_midia postgres
+5040; 1259 33269 INDEX public idx_jogo_genero postgres
+5041; 1259 33270 INDEX public idx_jogo_titulo postgres
+5044; 1259 33271 INDEX public idx_jp_plataforma postgres
+5047; 1259 33272 INDEX public idx_locacao_cliente postgres
+5048; 1259 33273 INDEX public idx_locacao_funcionario postgres
+5049; 1259 33274 INDEX public idx_locacao_status_prazo postgres
+5052; 1259 33275 INDEX public idx_midia_jogo_plat postgres
+5053; 1259 33276 INDEX public idx_midia_status postgres
+5039; 1259 33277 INDEX public uq_midia_locacao_aberta postgres
+5082; 2620 41353 TRIGGER public locacao trg_auditar_locacao postgres
+5081; 2620 33279 TRIGGER public item_locacao trg_item_locacao_status_midia postgres
+5070; 2606 41348 FK CONSTRAINT public auditoria_locacao fk_auditoria_funcionario postgres
+5071; 2606 33280 FK CONSTRAINT public item_locacao fk_il_locacao postgres
+5072; 2606 33285 FK CONSTRAINT public item_locacao fk_il_midia postgres
+5073; 2606 33290 FK CONSTRAINT public jogo fk_jogo_genero postgres
+5074; 2606 33295 FK CONSTRAINT public jogo_plataforma fk_jp_jogo postgres
+5075; 2606 33300 FK CONSTRAINT public jogo_plataforma fk_jp_plataforma postgres
+5076; 2606 33305 FK CONSTRAINT public locacao fk_locacao_cliente postgres
+5077; 2606 33310 FK CONSTRAINT public locacao fk_locacao_funcionario postgres
+5079; 2606 41255 FK CONSTRAINT public midia_digital fk_md_midia_tipo postgres
+5080; 2606 41250 FK CONSTRAINT public midia_fisica fk_mf_midia_tipo postgres
+5078; 2606 33325 FK CONSTRAINT public midia fk_midia_jogo_plataforma postgres
