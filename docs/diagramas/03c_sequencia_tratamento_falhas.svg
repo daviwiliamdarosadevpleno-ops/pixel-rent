@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1087.0pt" height="554.5pt" viewBox="0 0 1087.0 554.5" font-family="DejaVu Sans">
+<defs><marker id="setaC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3C4043"/></marker><marker id="setaA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#3C4043" stroke-width="1.5"/></marker></defs>
+<rect x="0" y="0" width="1087.0" height="554.5" fill="white"/>
+<text x="543.5" y="18" font-size="13" font-weight="bold" text-anchor="middle" fill="#202124">03c — Diagrama de Sequência — Registrar locação: tratamento das falhas do banco</text>
+<line x1="54.7" y1="78.0" x2="54.7" y2="546.5" stroke="#9AA0A6" stroke-width="0.9" stroke-dasharray="3,3"/>
+<g stroke="#1F3864" stroke-width="1.2" fill="none"><circle cx="54.7" cy="40.0" r="5"/><line x1="54.7" y1="45.0" x2="54.7" y2="58.0"/><line x1="46.7" y1="50.0" x2="62.7" y2="50.0"/><line x1="54.7" y1="58.0" x2="47.7" y2="67.0"/><line x1="54.7" y1="58.0" x2="61.7" y2="67.0"/></g>
+<text x="54.7" y="75.0" font-size="9" text-anchor="middle" fill="#202124" font-weight="bold">Funcionário</text>
+<line x1="208.0" y1="78.0" x2="208.0" y2="546.5" stroke="#9AA0A6" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="147.4" y="34.0" width="121.1" height="44.0" rx="3" fill="#E8F0FE" stroke="#1F3864" stroke-width="1"/>
+<text x="208.0" y="59.5" font-size="9" text-anchor="middle" fill="#202124" font-weight="bold">TratamentoErrosWeb</text>
+<line x1="329.4" y1="78.0" x2="329.4" y2="546.5" stroke="#9AA0A6" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="276.6" y="34.0" width="105.7" height="44.0" rx="3" fill="#E8F0FE" stroke="#1F3864" stroke-width="1"/>
+<text x="329.4" y="59.5" font-size="9" text-anchor="middle" fill="#202124" font-weight="bold">LocacaoController</text>
+<line x1="563.3" y1="78.0" x2="563.3" y2="546.5" stroke="#9AA0A6" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="513.5" y="34.0" width="99.7" height="44.0" rx="3" fill="#E8F0FE" stroke="#1F3864" stroke-width="1"/>
+<text x="563.3" y="59.5" font-size="9" text-anchor="middle" fill="#202124" font-weight="bold">OperacaoService</text>
+<line x1="705.3" y1="78.0" x2="705.3" y2="546.5" stroke="#9AA0A6" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="664.3" y="34.0" width="82.0" height="44.0" rx="3" fill="#E8F0FE" stroke="#1F3864" stroke-width="1"/>
+<text x="705.3" y="59.5" font-size="9" text-anchor="middle" fill="#202124" font-weight="bold">OperacaoDao</text>
+<line x1="881.8" y1="78.0" x2="881.8" y2="546.5" stroke="#9AA0A6" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="849.2" y="34.0" width="65.1" height="44.0" rx="3" fill="#E8F0FE" stroke="#1F3864" stroke-width="1"/>
+<text x="881.8" y="54.0" font-size="9" text-anchor="middle" fill="#202124" font-weight="bold">Transacao</text>
+<text x="881.8" y="64.5" font-size="9" text-anchor="middle" fill="#202124" font-weight="bold">(db)</text>
+<rect x="14.0" y="259.0" width="603.2" height="275.5" fill="none" stroke="#1F3864" stroke-width="1"/>
+<path d="M14.0,259.0 h24.7 v9 l-5,6 h-19.7 z" fill="#1F3864" />
+<text x="19.0" y="270.0" font-size="8.5" font-weight="bold" fill="white">alt</text>
+<text x="44.7" y="270.0" font-size="8.5" fill="#1F3864" font-weight="bold">[23505 em uq_midia_locacao_aberta (mídia indisponível)]</text>
+<line x1="14.0" y1="343.0" x2="617.2" y2="343.0" stroke="#1F3864" stroke-width="0.8" stroke-dasharray="5,3"/>
+<text x="20.0" y="355.0" font-size="8.5" fill="#1F3864" font-weight="bold">[23505 em outra restrição]</text>
+<line x1="14.0" y1="413.5" x2="617.2" y2="413.5" stroke="#1F3864" stroke-width="0.8" stroke-dasharray="5,3"/>
+<text x="20.0" y="425.5" font-size="8.5" fill="#1F3864" font-weight="bold">[P0001, 23503 ou 23514 (regra do banco)]</text>
+<line x1="14.0" y1="473.5" x2="617.2" y2="473.5" stroke="#1F3864" stroke-width="0.8" stroke-dasharray="5,3"/>
+<text x="20.0" y="485.5" font-size="8.5" fill="#1F3864" font-weight="bold">[outro SQLState (falha técnica)]</text>
+<rect x="30.7" y="96.0" width="875.1" height="29.0" fill="#FFF8E1" stroke="#B08900" stroke-width="0.8"/>
+<text x="468.2" y="107.0" font-size="8.5" text-anchor="middle" fill="#202124">Ocorre quando um break do 03b encerra a transação (P0001 ou 23505)</text>
+<text x="468.2" y="117.5" font-size="8.5" text-anchor="middle" fill="#202124">ou quando o banco devolve outro erro. Em todos os casos, a conexão é fechada pelo try-with-resources.</text>
+<text x="907.8" y="139.0" font-size="8.5" text-anchor="start" fill="#202124">rollback() · setAutoCommit(true)</text>
+<text x="907.8" y="149.5" font-size="8.5" text-anchor="start" fill="#202124">(falhas destes passos viram suprimidas)</text>
+<path d="M881.8,155.5 h22 v12 h-22" fill="none" stroke="#3C4043" stroke-width="1" marker-end="url(#setaC)"/>
+<circle cx="881.8" cy="155.5" r="7" fill="#202124"/><text x="881.8" y="158.5" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">1</text>
+<text x="798.5" y="181.5" font-size="8.5" text-anchor="middle" fill="#202124">SQLException original (relançada)</text>
+<line x1="881.8" y1="187.5" x2="706.3" y2="187.5" stroke="#3C4043" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#setaA)"/>
+<circle cx="881.8" cy="187.5" r="7" fill="#202124"/><text x="881.8" y="190.5" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">2</text>
+<text x="639.3" y="202.5" font-size="8.5" text-anchor="middle" fill="#202124">SQLException (relançada)</text>
+<line x1="705.3" y1="208.5" x2="564.3" y2="208.5" stroke="#3C4043" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#setaA)"/>
+<circle cx="705.3" cy="208.5" r="7" fill="#202124"/><text x="705.3" y="211.5" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">3</text>
+<text x="589.3" y="224.5" font-size="8.5" text-anchor="start" fill="#202124">traduzir(e): SQLState</text>
+<text x="589.3" y="235.0" font-size="8.5" text-anchor="start" fill="#202124">e restricaoViolada(e)</text>
+<path d="M563.3,241.0 h22 v12 h-22" fill="none" stroke="#3C4043" stroke-width="1" marker-end="url(#setaC)"/>
+<circle cx="563.3" cy="241.0" r="7" fill="#202124"/><text x="563.3" y="244.0" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">4</text>
+<text x="451.4" y="286.0" font-size="8.5" text-anchor="middle" fill="#202124">DadosInvalidosException (&quot;A mídia selecionada</text>
+<text x="451.4" y="296.5" font-size="8.5" text-anchor="middle" fill="#202124">não está mais disponível… Atualize a lista&quot;)</text>
+<line x1="563.3" y1="302.5" x2="330.4" y2="302.5" stroke="#3C4043" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#setaA)"/>
+<circle cx="563.3" cy="302.5" r="7" fill="#202124"/><text x="563.3" y="305.5" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">5</text>
+<text x="197.0" y="317.5" font-size="8.5" text-anchor="middle" fill="#202124">formulário reexibido com os dados</text>
+<text x="197.0" y="328.0" font-size="8.5" text-anchor="middle" fill="#202124">e a mensagem (sem página 500)</text>
+<line x1="329.4" y1="334.0" x2="55.7" y2="334.0" stroke="#3C4043" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#setaA)"/>
+<circle cx="329.4" cy="334.0" r="7" fill="#202124"/><text x="329.4" y="337.0" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">6</text>
+<text x="451.4" y="367.0" font-size="8.5" text-anchor="middle" fill="#202124">DadosInvalidosException (mensagem</text>
+<text x="451.4" y="377.5" font-size="8.5" text-anchor="middle" fill="#202124">genérica, sem o nome da restrição)</text>
+<line x1="563.3" y1="383.5" x2="330.4" y2="383.5" stroke="#3C4043" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#setaA)"/>
+<circle cx="563.3" cy="383.5" r="7" fill="#202124"/><text x="563.3" y="386.5" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">7</text>
+<text x="197.0" y="398.5" font-size="8.5" text-anchor="middle" fill="#202124">formulário reexibido com os dados e a mensagem</text>
+<line x1="329.4" y1="404.5" x2="55.7" y2="404.5" stroke="#3C4043" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#setaA)"/>
+<circle cx="329.4" cy="404.5" r="7" fill="#202124"/><text x="329.4" y="407.5" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">8</text>
+<text x="451.4" y="437.5" font-size="8.5" text-anchor="middle" fill="#202124">DadosInvalidosException (mensagem da regra)</text>
+<line x1="563.3" y1="443.5" x2="330.4" y2="443.5" stroke="#3C4043" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#setaA)"/>
+<circle cx="563.3" cy="443.5" r="7" fill="#202124"/><text x="563.3" y="446.5" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">9</text>
+<text x="197.0" y="458.5" font-size="8.5" text-anchor="middle" fill="#202124">formulário reexibido com os dados e a mensagem</text>
+<line x1="329.4" y1="464.5" x2="55.7" y2="464.5" stroke="#3C4043" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#setaA)"/>
+<circle cx="329.4" cy="464.5" r="7" fill="#202124"/><text x="329.4" y="467.5" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">10</text>
+<text x="390.7" y="497.5" font-size="8.5" text-anchor="middle" fill="#202124">FalhaTecnicaException</text>
+<line x1="563.3" y1="503.5" x2="209.0" y2="503.5" stroke="#3C4043" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#setaA)"/>
+<circle cx="563.3" cy="503.5" r="7" fill="#202124"/><text x="563.3" y="506.5" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">11</text>
+<text x="136.3" y="518.5" font-size="8.5" text-anchor="middle" fill="#202124">página error/500 (HTTP 500)</text>
+<line x1="208.0" y1="524.5" x2="55.7" y2="524.5" stroke="#3C4043" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#setaA)"/>
+<circle cx="208.0" cy="524.5" r="7" fill="#202124"/><text x="208.0" y="527.5" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">12</text>
+</svg>

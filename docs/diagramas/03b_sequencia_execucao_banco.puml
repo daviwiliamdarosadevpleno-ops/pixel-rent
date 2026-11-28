@@ -1,0 +1,48 @@
+@startuml 03b_sequencia_execucao_banco
+' Compilado com PlantUML 1.2025.10 sem erros (etapa 4 do gerar_tudo.sh, 25/11/2026).
+' Mesmo conteúdo de fontes_renderizacao/03b_sequencia_execucao_banco.mmd (convertido mensagem a mensagem); a imagem foi
+' renderizada a partir do .mmd por geradores/seqrender.py.
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 9
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+hide footbox
+title 03b — Diagrama de Sequência — Registrar locação: transação e execução no banco
+autonumber
+participant "OperacaoDao" as DAO
+participant "Transacao\n(db)" as TX
+participant "Connection JDBC\n(sessão PostgreSQL)" as CON
+participant "sp_realizar_locacao" as SP
+participant "Tabelas\n(locacao, item_locacao)" as TAB
+participant "Triggers" as TRG
+note over DAO, TRG : Detalha realizarLocacao do 03. Cada break encerra a transação: a SQLException chega a Transacao, que faz rollback e religa o autoCommit (03c).
+DAO -> TX : executarComContextoAuditoria (id > 0)\n→ Transacao.executar(conexao, bloco)
+TX -> CON : autoCommit = true → setAutoCommit(false)
+critical transação controlada por Transacao (autoCommit = false)
+TX -> DAO : bloco.executar()
+DAO -> CON : SELECT set_config('app.id_funcionario', id, TRUE)
+DAO -> SP : CALL sp_realizar_locacao(idCliente, idFuncionario, ids[], dias, NULL)
+SP -> SP : valida dias, lista, cliente e funcionário\n(ativos) e mídias (existem, sem repetição)
+break alguma validação falhou (dados inválidos)
+SP --> TX : RAISE EXCEPTION (SQLState P0001)
+end
+SP -> TAB : INSERT locacao (ATIVA, prazo = hoje + dias,\nvalor_total = Σ valor_diaria × dias)
+TAB -> TRG : trg_auditar_locacao (AFTER INSERT)
+TRG -> TAB : INSERT auditoria_locacao\n(id_funcionario_acao =\napp.id_funcionario)
+SP -> TAB : INSERT item_locacao … SELECT\n(uma instrução, uma linha por mídia)
+break uq_midia_locacao_aberta: a mídia já tem item aberto (locada por outra operação)
+TAB --> TX : erro 23505 (unique_violation), antes de qualquer trigger AFTER ROW
+end
+TAB -> TRG : trg_item_locacao_status_midia\n(AFTER INSERT, por linha)
+TRG -> TAB : SELECT status, tipo FROM midia\n… FOR UPDATE · verifica subtipo e licença
+break mídia não DISPONIVEL, sem subtipo ou licença vencida
+TRG --> TX : RAISE EXCEPTION (SQLState P0001)
+end
+TRG -> TAB : UPDATE midia SET status = 'ALUGADA'
+DAO --> TX : p_id_locacao (retorno do CALL,\ndevolvido pelo bloco)
+TX -> CON : commit()
+end
+TX -> CON : setAutoCommit(true)
+TX --> DAO : p_id_locacao (segue no 03)
+@enduml

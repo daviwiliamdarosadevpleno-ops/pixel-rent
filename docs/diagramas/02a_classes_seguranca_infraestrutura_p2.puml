@@ -1,0 +1,135 @@
+@startuml 02a_classes_seguranca_infraestrutura_p2
+' Compilado com PlantUML 1.2025.10 sem erros (etapa 4 do gerar_tudo.sh, 25/11/2026).
+' Gerado do mesmo modelo usado para o PNG/SVG (fontes_renderizacao/02a_classes_seguranca_infraestrutura_p2.dot) por geradores/class_layout.py.
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 9
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide circle
+hide empty members
+title 02a — Diagrama de Classes — Segurança, autenticação e infraestrutura (página 2 de 2)\nPágina 2: conexões por perfil, configuração do banco, exceções e tratamento de erros · caixas tracejadas = detalhadas na página 1 ou tipo externo
+
+package "web" as pkg_web #E8F0FE {
+  class ConfiguracaoDependenciasWeb <<Configuration>> <<detalhada na página 1>>
+  class TratamentoErrosWeb <<ControllerAdvice>> {
+    - LOGGER: Logger {static}
+    + tratarAcessoNegado(): String  «403»
+    + tratarDadosInvalidos(erro, model): String  «400»
+    + tratarFalhaTecnica(erro: Exception): String  «500»
+    + tratarErroAplicacao(erro, model): String
+  }
+}
+package "service" as pkg_service #E6F4EA {
+  class AutenticacaoService <<detalhada na página 1>>
+}
+package "security" as pkg_security #FCE8E6 {
+  class PoliticaAcesso <<detalhada na página 1>>
+  enum PerfilFuncionario <<detalhada na página 1>>
+}
+package "db" as pkg_db #F1F3F4 {
+  class ConnectionProvider {
+    ~ NOME_APLICACAO: String {static}
+    ~ TIMEOUT_CONEXAO_SEGUNDOS: int {static}
+    ~ OPCAO_SOMENTE_LEITURA: String {static}
+    - configuracao: ConfiguracaoBanco
+    + abrir(perfil: PerfilConexao): Connection
+    + abrirSomenteLeitura(perfil: PerfilConexao): Connection
+    ~ montarPropriedades(perfil, somenteLeitura): Properties
+  }
+}
+package "config" as pkg_config #F1F3F4 {
+  class ConfiguracaoLoader {
+    + HOST_PADRAO: String {static}
+    + PORTA_PADRAO: int {static}
+    + ARQUIVO_PADRAO: Path {static}
+    + carregar(): ConfiguracaoBanco {static}
+    + carregar(ambiente, arquivoPadrao): ConfiguracaoBanco {static}
+  }
+  class ChavesConfiguracao {
+    + HOST: String {static}
+    + PORTA: String {static}
+    + BANCO: String {static}
+    + VARIAVEL_ARQUIVO: String {static}
+    + variavelDe(chave: String): String {static}
+  }
+  class ConfiguracaoBanco {
+    - host: String
+    - porta: int
+    - nomeBanco: String
+    - credenciais: Map<PerfilConexao, Credencial>
+    + credencial(perfil: PerfilConexao): Credencial
+    + possuiCredencial(perfil: PerfilConexao): boolean
+    + comBanco(outroBanco: String): ConfiguracaoBanco
+    + urlJdbc(): String
+    + toString(): String  «sem senhas»
+  }
+  class Credencial <<record>> {
+    + usuario: String
+    + senha: String
+    + toString(): String  «oculta a senha»
+  }
+  enum PerfilConexao {
+    ATENDENTE  «grp_atendente»
+    ADMINISTRADOR  «grp_admin»
+    --
+    - chave: String
+    + chaveUsuario(): String
+    + chaveSenha(): String
+  }
+}
+package "exception" as pkg_exception #FFF3E0 {
+  class PixelRentException {
+  }
+  class AcessoNegadoException {
+  }
+  class DadosInvalidosException {
+  }
+  class FalhaTecnicaException {
+  }
+  class ConfiguracaoException {
+  }
+}
+class RuntimeException <<java.lang>> {
+}
+
+AutenticacaoService --> "1" ConnectionProvider
+ConfiguracaoDependenciasWeb ..> ConfiguracaoLoader : carregar()
+ConfiguracaoDependenciasWeb ..> ConnectionProvider : @Bean
+ConfiguracaoDependenciasWeb ..> PoliticaAcesso : @Bean
+PoliticaAcesso ..> PerfilFuncionario : parâmetro
+PoliticaAcesso ..> AcessoNegadoException : lança
+PerfilFuncionario ..> PerfilConexao : perfilConexao()
+ConnectionProvider --> "1" ConfiguracaoBanco : configuracao
+ConnectionProvider ..> PerfilConexao
+ConfiguracaoBanco *-- "0..2" Credencial : credenciais
+ConfiguracaoLoader ..> ConfiguracaoBanco : cria
+ConfiguracaoLoader ..> ChavesConfiguracao
+ConfiguracaoLoader ..> ConfiguracaoException : lança
+TratamentoErrosWeb ..> PixelRentException : trata
+PixelRentException --|> RuntimeException
+AcessoNegadoException --|> PixelRentException
+DadosInvalidosException --|> PixelRentException
+FalhaTecnicaException --|> PixelRentException
+ConfiguracaoException --|> PixelRentException
+note bottom of ConnectionProvider
+  Conexões: abrir() para escrita, abrirSomenteLeitura() para consultas
+  (default_transaction_read_only=on), sempre com o papel do perfil
+  da sessão (grp_admin ou grp_atendente).
+end note
+legend bottom
+  Legenda
+  + público · - privado · ~ pacote
+  {static} = membro estático
+  «record»: cada componente listado é um campo
+    privado e imutável com acessor público
+  Linha longa continua recuada na linha seguinte
+  Seta cheia = associação (campo) · tracejada =
+    dependência · triângulo vazio = herança (linha
+    cheia) ou realização (tracejada) · losango cheio
+    = composição · losango vazio = agregação
+  Caixa tracejada = tipo externo ou classe
+    detalhada na outra página
+endlegend
+@enduml

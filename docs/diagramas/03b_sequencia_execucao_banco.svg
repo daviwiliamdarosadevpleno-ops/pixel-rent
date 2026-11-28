@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1087.9pt" height="762.0pt" viewBox="0 0 1087.9 762.0" font-family="DejaVu Sans">
+<defs><marker id="setaC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3C4043"/></marker><marker id="setaA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10" fill="none" stroke="#3C4043" stroke-width="1.5"/></marker></defs>
+<rect x="0" y="0" width="1087.9" height="762.0" fill="white"/>
+<text x="544.0" y="18" font-size="13" font-weight="bold" text-anchor="middle" fill="#202124">03b — Diagrama de Sequência — Registrar locação: transação e execução no banco</text>
+<line x1="59.0" y1="68.0" x2="59.0" y2="754.0" stroke="#9AA0A6" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="18.0" y="34.0" width="82.0" height="34.0" rx="3" fill="#E8F0FE" stroke="#1F3864" stroke-width="1"/>
+<text x="59.0" y="54.5" font-size="9" text-anchor="middle" fill="#202124" font-weight="bold">OperacaoDao</text>
+<line x1="259.7" y1="68.0" x2="259.7" y2="754.0" stroke="#9AA0A6" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="227.1" y="34.0" width="65.1" height="34.0" rx="3" fill="#E8F0FE" stroke="#1F3864" stroke-width="1"/>
+<text x="259.7" y="49.0" font-size="9" text-anchor="middle" fill="#202124" font-weight="bold">Transacao</text>
+<text x="259.7" y="59.5" font-size="9" text-anchor="middle" fill="#202124" font-weight="bold">(db)</text>
+<line x1="479.7" y1="68.0" x2="479.7" y2="754.0" stroke="#9AA0A6" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="420.1" y="34.0" width="119.1" height="34.0" rx="3" fill="#E8F0FE" stroke="#1F3864" stroke-width="1"/>
+<text x="479.7" y="49.0" font-size="9" text-anchor="middle" fill="#202124" font-weight="bold">Connection JDBC</text>
+<text x="479.7" y="59.5" font-size="9" text-anchor="middle" fill="#202124" font-weight="bold">(sessão PostgreSQL)</text>
+<line x1="603.0" y1="68.0" x2="603.0" y2="754.0" stroke="#9AA0A6" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="547.2" y="34.0" width="111.6" height="34.0" rx="3" fill="#E8F0FE" stroke="#1F3864" stroke-width="1"/>
+<text x="603.0" y="54.5" font-size="9" text-anchor="middle" fill="#202124" font-weight="bold">sp_realizar_locacao</text>
+<line x1="828.9" y1="68.0" x2="828.9" y2="754.0" stroke="#9AA0A6" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="762.6" y="34.0" width="132.7" height="34.0" rx="3" fill="#E8F0FE" stroke="#1F3864" stroke-width="1"/>
+<text x="828.9" y="49.0" font-size="9" text-anchor="middle" fill="#202124" font-weight="bold">Tabelas</text>
+<text x="828.9" y="59.5" font-size="9" text-anchor="middle" fill="#202124" font-weight="bold">(locacao, item_locacao)</text>
+<line x1="1039.9" y1="68.0" x2="1039.9" y2="754.0" stroke="#9AA0A6" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="1009.9" y="34.0" width="60.0" height="34.0" rx="3" fill="#E8F0FE" stroke="#1F3864" stroke-width="1"/>
+<text x="1039.9" y="54.5" font-size="9" text-anchor="middle" fill="#202124" font-weight="bold">Triggers</text>
+<rect x="14.0" y="162.0" width="1059.9" height="538.0" fill="none" stroke="#7B1FA2" stroke-width="1"/>
+<path d="M14.0,162.0 h44.8 v9 l-5,6 h-39.8 z" fill="#7B1FA2" />
+<text x="19.0" y="173.0" font-size="8.5" font-weight="bold" fill="white">critical</text>
+<text x="64.8" y="173.0" font-size="8.5" fill="#7B1FA2" font-weight="bold">[transação controlada por Transacao (autoCommit = false)]</text>
+<rect x="227.1" y="287.5" width="431.7" height="43.0" fill="none" stroke="#A50E0E" stroke-width="1"/>
+<path d="M227.1,287.5 h39.4 v9 l-5,6 h-34.4 z" fill="#A50E0E" />
+<text x="232.1" y="298.5" font-size="8.5" font-weight="bold" fill="white">break</text>
+<text x="272.6" y="298.5" font-size="8.5" fill="#A50E0E" font-weight="bold">[alguma validação falhou (dados inválidos)]</text>
+<rect x="227.1" y="462.5" width="668.1" height="43.0" fill="none" stroke="#A50E0E" stroke-width="1"/>
+<path d="M227.1,462.5 h39.4 v9 l-5,6 h-34.4 z" fill="#A50E0E" />
+<text x="232.1" y="473.5" font-size="8.5" font-weight="bold" fill="white">break</text>
+<text x="272.6" y="473.5" font-size="8.5" fill="#A50E0E" font-weight="bold">[uq_midia_locacao_aberta: a mídia já tem item aberto (locada por outra operação)]</text>
+<rect x="227.1" y="574.5" width="842.8" height="43.0" fill="none" stroke="#A50E0E" stroke-width="1"/>
+<path d="M227.1,574.5 h39.4 v9 l-5,6 h-34.4 z" fill="#A50E0E" />
+<text x="232.1" y="585.5" font-size="8.5" font-weight="bold" fill="white">break</text>
+<text x="272.6" y="585.5" font-size="8.5" fill="#A50E0E" font-weight="bold">[mídia não DISPONIVEL, sem subtipo ou licença vencida]</text>
+<rect x="35.0" y="86.0" width="1028.9" height="18.5" fill="#FFF8E1" stroke="#B08900" stroke-width="0.8"/>
+<text x="549.5" y="97.0" font-size="8.5" text-anchor="middle" fill="#202124">Detalha realizarLocacao do 03. Cada break encerra a transação: a SQLException chega a Transacao, que faz rollback e religa o autoCommit (03c).</text>
+<text x="164.3" y="117.5" font-size="8.5" text-anchor="middle" fill="#202124">executarComContextoAuditoria (id &gt; 0)</text>
+<text x="164.3" y="128.0" font-size="8.5" text-anchor="middle" fill="#202124">→ Transacao.executar(conexao, bloco)</text>
+<line x1="59.0" y1="134.0" x2="258.7" y2="134.0" stroke="#3C4043" stroke-width="1" marker-end="url(#setaC)"/>
+<circle cx="59.0" cy="134.0" r="7" fill="#202124"/><text x="59.0" y="137.0" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">1</text>
+<text x="374.7" y="149.0" font-size="8.5" text-anchor="middle" fill="#202124">autoCommit = true → setAutoCommit(false)</text>
+<line x1="259.7" y1="155.0" x2="478.7" y2="155.0" stroke="#3C4043" stroke-width="1" marker-end="url(#setaC)"/>
+<circle cx="259.7" cy="155.0" r="7" fill="#202124"/><text x="259.7" y="158.0" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">2</text>
+<text x="164.3" y="189.0" font-size="8.5" text-anchor="middle" fill="#202124">bloco.executar()</text>
+<line x1="259.7" y1="195.0" x2="60.0" y2="195.0" stroke="#3C4043" stroke-width="1" marker-end="url(#setaC)"/>
+<circle cx="259.7" cy="195.0" r="7" fill="#202124"/><text x="259.7" y="198.0" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">3</text>
+<text x="274.3" y="210.0" font-size="8.5" text-anchor="middle" fill="#202124">SELECT set_config(&#x27;app.id_funcionario&#x27;, id, TRUE)</text>
+<line x1="59.0" y1="216.0" x2="478.7" y2="216.0" stroke="#3C4043" stroke-width="1" marker-end="url(#setaC)"/>
+<circle cx="59.0" cy="216.0" r="7" fill="#202124"/><text x="59.0" y="219.0" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">4</text>
+<text x="336.0" y="231.0" font-size="8.5" text-anchor="middle" fill="#202124">CALL sp_realizar_locacao(idCliente, idFuncionario, ids[], dias, NULL)</text>
+<line x1="59.0" y1="237.0" x2="602.0" y2="237.0" stroke="#3C4043" stroke-width="1" marker-end="url(#setaC)"/>
+<circle cx="59.0" cy="237.0" r="7" fill="#202124"/><text x="59.0" y="240.0" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">5</text>
+<text x="629.0" y="253.0" font-size="8.5" text-anchor="start" fill="#202124">valida dias, lista, cliente e funcionário</text>
+<text x="629.0" y="263.5" font-size="8.5" text-anchor="start" fill="#202124">(ativos) e mídias (existem, sem repetição)</text>
+<path d="M603.0,269.5 h22 v12 h-22" fill="none" stroke="#3C4043" stroke-width="1" marker-end="url(#setaC)"/>
+<circle cx="603.0" cy="269.5" r="7" fill="#202124"/><text x="603.0" y="272.5" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">6</text>
+<text x="436.3" y="314.5" font-size="8.5" text-anchor="middle" fill="#202124">RAISE EXCEPTION (SQLState P0001)</text>
+<line x1="603.0" y1="320.5" x2="260.7" y2="320.5" stroke="#3C4043" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#setaA)"/>
+<circle cx="603.0" cy="320.5" r="7" fill="#202124"/><text x="603.0" y="323.5" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">7</text>
+<text x="721.0" y="344.5" font-size="8.5" text-anchor="middle" fill="#202124">INSERT locacao (ATIVA, prazo = hoje + dias,</text>
+<text x="721.0" y="355.0" font-size="8.5" text-anchor="middle" fill="#202124">valor_total = Σ valor_diaria × dias)</text>
+<line x1="603.0" y1="361.0" x2="827.9" y2="361.0" stroke="#3C4043" stroke-width="1" marker-end="url(#setaC)"/>
+<circle cx="603.0" cy="361.0" r="7" fill="#202124"/><text x="603.0" y="364.0" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">8</text>
+<text x="939.4" y="376.0" font-size="8.5" text-anchor="middle" fill="#202124">trg_auditar_locacao (AFTER INSERT)</text>
+<line x1="828.9" y1="382.0" x2="1038.9" y2="382.0" stroke="#3C4043" stroke-width="1" marker-end="url(#setaC)"/>
+<circle cx="828.9" cy="382.0" r="7" fill="#202124"/><text x="828.9" y="385.0" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">9</text>
+<text x="939.4" y="397.0" font-size="8.5" text-anchor="middle" fill="#202124">INSERT auditoria_locacao</text>
+<text x="939.4" y="407.5" font-size="8.5" text-anchor="middle" fill="#202124">(id_funcionario_acao =</text>
+<text x="939.4" y="418.0" font-size="8.5" text-anchor="middle" fill="#202124">app.id_funcionario)</text>
+<line x1="1039.9" y1="424.0" x2="829.9" y2="424.0" stroke="#3C4043" stroke-width="1" marker-end="url(#setaC)"/>
+<circle cx="1039.9" cy="424.0" r="7" fill="#202124"/><text x="1039.9" y="427.0" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">10</text>
+<text x="721.0" y="439.0" font-size="8.5" text-anchor="middle" fill="#202124">INSERT item_locacao … SELECT</text>
+<text x="721.0" y="449.5" font-size="8.5" text-anchor="middle" fill="#202124">(uma instrução, uma linha por mídia)</text>
+<line x1="603.0" y1="455.5" x2="827.9" y2="455.5" stroke="#3C4043" stroke-width="1" marker-end="url(#setaC)"/>
+<circle cx="603.0" cy="455.5" r="7" fill="#202124"/><text x="603.0" y="458.5" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">11</text>
+<text x="549.3" y="489.5" font-size="8.5" text-anchor="middle" fill="#202124">erro 23505 (unique_violation), antes de qualquer trigger AFTER ROW</text>
+<line x1="828.9" y1="495.5" x2="260.7" y2="495.5" stroke="#3C4043" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#setaA)"/>
+<circle cx="828.9" cy="495.5" r="7" fill="#202124"/><text x="828.9" y="498.5" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">12</text>
+<text x="939.4" y="519.5" font-size="8.5" text-anchor="middle" fill="#202124">trg_item_locacao_status_midia</text>
+<text x="939.4" y="530.0" font-size="8.5" text-anchor="middle" fill="#202124">(AFTER INSERT, por linha)</text>
+<line x1="828.9" y1="536.0" x2="1038.9" y2="536.0" stroke="#3C4043" stroke-width="1" marker-end="url(#setaC)"/>
+<circle cx="828.9" cy="536.0" r="7" fill="#202124"/><text x="828.9" y="539.0" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">13</text>
+<text x="939.4" y="551.0" font-size="8.5" text-anchor="middle" fill="#202124">SELECT status, tipo FROM midia</text>
+<text x="939.4" y="561.5" font-size="8.5" text-anchor="middle" fill="#202124">… FOR UPDATE · verifica subtipo e licença</text>
+<line x1="1039.9" y1="567.5" x2="829.9" y2="567.5" stroke="#3C4043" stroke-width="1" marker-end="url(#setaC)"/>
+<circle cx="1039.9" cy="567.5" r="7" fill="#202124"/><text x="1039.9" y="570.5" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">14</text>
+<text x="654.8" y="601.5" font-size="8.5" text-anchor="middle" fill="#202124">RAISE EXCEPTION (SQLState P0001)</text>
+<line x1="1039.9" y1="607.5" x2="260.7" y2="607.5" stroke="#3C4043" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#setaA)"/>
+<circle cx="1039.9" cy="607.5" r="7" fill="#202124"/><text x="1039.9" y="610.5" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">15</text>
+<text x="939.4" y="631.5" font-size="8.5" text-anchor="middle" fill="#202124">UPDATE midia SET status = &#x27;ALUGADA&#x27;</text>
+<line x1="1039.9" y1="637.5" x2="829.9" y2="637.5" stroke="#3C4043" stroke-width="1" marker-end="url(#setaC)"/>
+<circle cx="1039.9" cy="637.5" r="7" fill="#202124"/><text x="1039.9" y="640.5" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">16</text>
+<text x="164.3" y="652.5" font-size="8.5" text-anchor="middle" fill="#202124">p_id_locacao (retorno do CALL,</text>
+<text x="164.3" y="663.0" font-size="8.5" text-anchor="middle" fill="#202124">devolvido pelo bloco)</text>
+<line x1="59.0" y1="669.0" x2="258.7" y2="669.0" stroke="#3C4043" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#setaA)"/>
+<circle cx="59.0" cy="669.0" r="7" fill="#202124"/><text x="59.0" y="672.0" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">17</text>
+<text x="374.7" y="684.0" font-size="8.5" text-anchor="middle" fill="#202124">commit()</text>
+<line x1="259.7" y1="690.0" x2="478.7" y2="690.0" stroke="#3C4043" stroke-width="1" marker-end="url(#setaC)"/>
+<circle cx="259.7" cy="690.0" r="7" fill="#202124"/><text x="259.7" y="693.0" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">18</text>
+<text x="374.7" y="714.0" font-size="8.5" text-anchor="middle" fill="#202124">setAutoCommit(true)</text>
+<line x1="259.7" y1="720.0" x2="478.7" y2="720.0" stroke="#3C4043" stroke-width="1" marker-end="url(#setaC)"/>
+<circle cx="259.7" cy="720.0" r="7" fill="#202124"/><text x="259.7" y="723.0" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">19</text>
+<text x="164.3" y="735.0" font-size="8.5" text-anchor="middle" fill="#202124">p_id_locacao (segue no 03)</text>
+<line x1="259.7" y1="741.0" x2="60.0" y2="741.0" stroke="#3C4043" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#setaA)"/>
+<circle cx="259.7" cy="741.0" r="7" fill="#202124"/><text x="259.7" y="744.0" font-size="8.5" text-anchor="middle" fill="white" font-weight="bold">20</text>
+</svg>

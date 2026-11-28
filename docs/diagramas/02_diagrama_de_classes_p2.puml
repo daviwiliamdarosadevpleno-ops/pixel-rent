@@ -1,0 +1,71 @@
+@startuml 02_diagrama_de_classes_p2
+' Compilado com PlantUML 1.2025.10 sem erros (etapa 4 do gerar_tudo.sh, 25/11/2026).
+' Gerado por geradores/pkg_emit.py a partir dos imports do código (mesmo conteúdo de fontes_renderizacao/02_diagrama_de_classes_p2.dot).
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 9
+skinparam shadowing false
+skinparam packageStyle folder
+title 02 — Diagrama de Classes — Visão geral por pacotes (página 2 de 2)\nDependências entre pacotes extraídas dos import · "(n)" = número de imports
+
+package "web" as web #E8F0FE {
+}
+package "service" as service #E6F4EA {
+}
+package "dao" as dao #FEF7E0 {
+}
+package "model" as model #F3E8FD {
+}
+package "security" as security #FCE8E6 {
+}
+package "db" as db #F1F3F4 {
+}
+package "config" as config #F1F3F4 {
+}
+package "exception" as exception #FFF3E0 {
+}
+package "util" as util #F1F3F4 {
+}
+package "ui (Swing, legado)" as ui #EEEEEE {
+}
+package "pacote raiz (App)" as raiz #EEEEEE {
+}
+config ..> exception : (2)
+dao ..> db : (1)
+dao ..> model : (19)
+dao ..> security : (3)
+db ..> config : (3)
+model ..> security : (1)
+raiz ..> config : (2)
+raiz ..> dao : (1)
+raiz ..> db : (1)
+raiz ..> exception : (1)
+raiz ..> security : (3)
+raiz ..> service : (1)
+raiz ..> ui : (2)
+security ..> config : (2)
+security ..> exception : (2)
+service ..> config : (1)
+service ..> dao : (11)
+service ..> db : (14)
+service ..> exception : (28)
+service ..> model : (20)
+service ..> security : (30)
+service ..> util : (2)
+ui ..> exception : (3)
+ui ..> security : (5)
+ui ..> service : (1)
+web ..> config : (2)
+web ..> dao : (10)
+web ..> db : (1)
+web ..> exception : (17)
+web ..> model : (9)
+web ..> security : (25)
+web ..> service : (24)
+note as N1
+  • web → dao, db e config: somente ConfiguracaoDependenciasWeb (monta os @Bean).
+  • model → security: Funcionario.perfil é PerfilFuncionario.
+  • ui e App (Swing) não participam do fluxo web.
+  • service → util: ClienteService e FuncionarioService validam CPF com Cpf.
+end note
+@enduml

@@ -1,0 +1,126 @@
+@startuml 02c_classes_cadastros_p2
+' Compilado com PlantUML 1.2025.10 sem erros (etapa 4 do gerar_tudo.sh, 25/11/2026).
+' Gerado do mesmo modelo usado para o PNG/SVG (fontes_renderizacao/02c_classes_cadastros_p2.dot) por geradores/class_layout.py.
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 9
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide circle
+hide empty members
+title 02c — Diagrama de Classes — Cadastros (clientes, jogos, mídias, gêneros, plataformas, funcionários) (página 2 de 4)\nPágina 2: services e DAOs de clientes, jogos, mídias e funcionários · Gênero e Plataforma na página 4 · controllers na página 1, records na página 3 · legenda na página 1
+
+package "service" as pkg_service #E6F4EA {
+  class ClienteService {
+    - connectionProvider: ConnectionProvider
+    - clienteDao: ClienteDao
+    - politicaAcesso: PoliticaAcesso
+    + listar(sessao, incluirInativos, pesquisa): List<Cliente>
+    + buscarPorId(sessao, idCliente): Optional<Cliente>
+    + cadastrar(sessao, nome, cpf, telefone, email): Cliente
+    + atualizar(sessao, idCliente, …): Optional<Cliente>
+    + alterarAtivo(sessao, idCliente, ativo): boolean
+      «exige Permissao.CLIENTES; valida CPF com Cpf»
+  }
+  class FuncionarioService {
+    - provider: ConnectionProvider
+    - dao: FuncionarioDao
+    - politica: PoliticaAcesso
+    + listar(sessao, incluirInativos, pesquisa): List<Funcionario>
+    + buscarPorId(sessao, idFuncionario)
+    + cadastrar(sessao, nome, cpf, …, senha, confirmarSenha, perfil): Funcionario
+    + atualizar(sessao, idFuncionario, …, perfil): Optional<Funcionario>
+    + alterarAtivo(sessao, idFuncionario, ativo): boolean
+      «protege o último administrador ativo; cadastrar e atualizar em Transacao.executar»
+  }
+  class JogoService {
+    - provider: ConnectionProvider
+    - dao: JogoDao
+    - politica: PoliticaAcesso
+    + listar(sessao, pesquisa): List<Jogo>
+    + buscarPorId(sessao, id): Optional<Jogo>
+    + listarGeneros(sessao) / listarPlataformas(sessao): List<RegistroCatalogo>
+    + cadastrar(sessao, titulo, ano, classificacao, idGenero, plataformas): int
+    + atualizar(sessao, id, …, plataformas): boolean  «plataformas só com JOGOS_PLATAFORMAS»
+    + excluir(sessao, id): boolean  «exige JOGOS_EXCLUIR»
+    + podeExcluir(sessao): boolean
+    + podeAlterarPlataformas(sessao): boolean
+      «exige Permissao.JOGOS; escritas em Transacao.executar»
+  }
+  class MidiaService {
+    - ESTADOS: List<String> {static}
+    - provider: ConnectionProvider
+    - dao: MidiaDao
+    - politica: PoliticaAcesso
+    + listar(sessao, pesquisa): List<Midia>
+    + buscarPorId(sessao, id): Optional<Midia>
+    + listarOpcoes(sessao): List<OpcaoJogoPlataforma>
+    + cadastrar(sessao, chaveJogoPlataforma, tipo, valorDiaria, …, validade): int
+    + atualizar(sessao, id, tipo, valorDiaria, …, validade): boolean  «só DISPONIVEL»
+    + excluir(sessao, id): boolean  «só DISPONIVEL»
+    - validar(tipo, valorDiaria, …): Dados {static}  «cria MidiaFisica ou MidiaDigital»
+      «exige Permissao.MIDIAS; cadastrar e atualizar em Transacao.executar»
+  }
+}
+package "util" as pkg_util #F1F3F4 {
+  class Cpf <<final, utilitária>> {
+    + somenteDigitos(valor: String): String {static}
+    + valido(digitos: String): boolean {static}
+    - digitoVerificador(base: String, pesoInicial: int): int {static}
+  }
+}
+package "db" as pkg_db #F1F3F4 {
+  class Transacao <<detalhada no 02b>>
+}
+package "dao" as pkg_dao #FEF7E0 {
+  class ClienteDao {
+    + listar(…): List<Cliente>
+    + buscarPorId(…)
+    + inserir(…): Cliente
+    + atualizar(…)
+    + alterarAtivo(…): boolean
+  }
+  class FuncionarioDao {
+    + listar(…)
+    + buscarPorId(…)
+    + inserir(…): Funcionario  «bcrypt via pgcrypto»
+    + atualizar(…)
+    + alterarAtivo(…): boolean
+    + bloquearEContarAdministradoresAtivos(…): long
+  }
+  class JogoDao {
+    + listar(…)
+    + buscarPorId(…)
+    + listarGeneros(…) / listarPlataformas(…)
+    + inserir(…): int
+    + atualizar(…): boolean
+    + adicionarPlataformas(…)
+    + substituirPlataformas(…)
+    + excluir(…): boolean
+  }
+  class MidiaDao {
+    + listar(…)
+    + buscarPorId(…)
+    + listarOpcoes(…)
+    + inserirBase(…): int
+    + inserirDetalhe(…, detalhe: DetalheMidia): void
+    + atualizarBaseDisponivel(…): boolean
+    + atualizarDetalhe(…, detalhe: DetalheMidia): void
+    + excluirDisponivel(…): boolean
+    - inserirFisica(…) / inserirDigital(…)
+    - atualizarFisica(…) / atualizarDigital(…)
+      «switch por tipo do DetalheMidia escolhe a tabela»
+  }
+}
+
+ClienteService --> "1" ClienteDao
+JogoService --> "1" JogoDao
+MidiaService --> "1" MidiaDao
+FuncionarioService --> "1" FuncionarioDao
+JogoService ..> Transacao : executar()
+MidiaService ..> Transacao : executar()
+FuncionarioService ..> Transacao : executar()
+ClienteService ..> Cpf : valida CPF
+FuncionarioService ..> Cpf : valida CPF
+@enduml

@@ -1,0 +1,42 @@
+%% 03a — Sequência: abrir o formulário de locação (GET /locacoes/nova). Equivalente a 03a_sequencia_formulario_locacao.puml
+sequenceDiagram
+    title 03a — Diagrama de Sequência — Abrir o formulário de locação (GET /locacoes/nova)
+    autonumber
+    actor F as Funcionário
+    participant SEC as SecurityFilterChain
+    participant CTL as LocacaoController
+    participant SVC as OperacaoService
+    participant POL as PoliticaAcesso
+    participant CP as ConnectionProvider
+    participant DAO as OperacaoDao
+    participant PG as PostgreSQL
+
+    F->>SEC: GET /locacoes/nova
+    SEC->>SEC: Sessao (principal)<br/>tem PERM_LOCACOES?
+    break sem PERM_LOCACOES
+        SEC-->>F: HTTP 403 (acesso negado)
+    end
+    SEC->>CTL: nova(sessao, model)
+    CTL->>SVC: listarClientesAtivos(sessao)
+    SVC->>POL: exigir(sessao, LOCACOES)
+    break perfil sem permissão (autorização recusada no serviço)
+        POL-->>SVC: AcessoNegadoException
+        SVC-->>F: página error/403 (TratamentoErrosWeb)
+    end
+    SVC->>CP: abrirSomenteLeitura(perfilConexao)
+    CP-->>SVC: Connection somente leitura<br/>(usuário do perfil, membro de grp_*)
+    SVC->>DAO: listarClientesAtivos(conexao)
+    DAO->>PG: SELECT id_cliente, nome<br/>FROM cliente WHERE ativo = TRUE
+    PG-->>DAO: clientes ativos
+    DAO-->>SVC: List<ClienteOpcaoLocacao>
+    SVC-->>CTL: clientes (conexão fechada)
+    CTL->>SVC: listarMidiasDisponiveis(sessao)
+    SVC->>POL: exigir(sessao, LOCACOES)<br/>(mesma verificação)
+    SVC->>CP: abrirSomenteLeitura(perfilConexao)<br/>(segunda conexão)
+    CP-->>SVC: Connection somente leitura
+    SVC->>DAO: listarMidiasDisponiveis(conexao)
+    DAO->>PG: SELECT mídias DISPONIVEL com subtipo<br/>coerente e licença não vencida
+    PG-->>DAO: mídias disponíveis
+    DAO-->>SVC: List<MidiaOpcaoLocacao>
+    SVC-->>CTL: mídias (conexão fechada)
+    CTL-->>F: página locacoes/formulario<br/>(clientes, mídias, dias = 7)

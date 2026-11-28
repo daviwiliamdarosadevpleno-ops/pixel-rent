@@ -1,0 +1,29 @@
+%% 03c — Sequência: tratamento das falhas do registro de locação (qualquer break do 03b). Equivalente a 03c_sequencia_tratamento_falhas.puml
+sequenceDiagram
+    title 03c — Diagrama de Sequência — Registrar locação: tratamento das falhas do banco
+    autonumber
+    actor F as Funcionário
+    participant ERR as TratamentoErrosWeb
+    participant CTL as LocacaoController
+    participant SVC as OperacaoService
+    participant DAO as OperacaoDao
+    participant TX as Transacao<br/>(db)
+
+    Note over F,TX: Ocorre quando um break do 03b encerra a transação (P0001 ou 23505)<br/>ou quando o banco devolve outro erro. Em todos os casos, a conexão é fechada pelo try-with-resources.
+    TX->>TX: rollback() · setAutoCommit(true)<br/>(falhas destes passos viram suprimidas)
+    TX-->>DAO: SQLException original (relançada)
+    DAO-->>SVC: SQLException (relançada)
+    SVC->>SVC: traduzir(e): SQLState<br/>e restricaoViolada(e)
+    alt 23505 em uq_midia_locacao_aberta (mídia indisponível)
+        SVC-->>CTL: DadosInvalidosException ("A mídia selecionada<br/>não está mais disponível… Atualize a lista")
+        CTL-->>F: formulário reexibido com os dados<br/>e a mensagem (sem página 500)
+    else 23505 em outra restrição
+        SVC-->>CTL: DadosInvalidosException (mensagem<br/>genérica, sem o nome da restrição)
+        CTL-->>F: formulário reexibido com os dados e a mensagem
+    else P0001, 23503 ou 23514 (regra do banco)
+        SVC-->>CTL: DadosInvalidosException (mensagem da regra)
+        CTL-->>F: formulário reexibido com os dados e a mensagem
+    else outro SQLState (falha técnica)
+        SVC-->>ERR: FalhaTecnicaException
+        ERR-->>F: página error/500 (HTTP 500)
+    end

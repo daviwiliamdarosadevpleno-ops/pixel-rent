@@ -1,0 +1,71 @@
+@startuml 05b_atividades_validacao_banco
+' Compilado com PlantUML 1.2025.10 sem erros (etapa 4 do gerar_tudo.sh, 25/11/2026).
+' A imagem 05b_atividades_validacao_banco.png/.svg foi renderizada a partir de fontes_renderizacao/05b_atividades_validacao_banco.dot (mesmo conteúdo).
+' Pixel Rent — Diagrama 05b — Validações no PostgreSQL ao registrar a locação. Página-alvo: A4 paisagem.
+' Detalha a atividade "Executar sp_realizar_locacao" do diagrama 05.
+' Fontes: sp_realizar_locacao, índice uq_midia_locacao_aberta, fn_atualizar_status_midia (trg_item_locacao_status_midia),
+'         fn_auditar_locacao (trg_auditar_locacao)
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 9
+skinparam shadowing false
+title 05b — Diagrama de Atividades — Validações no PostgreSQL ao registrar a locação\nTudo ocorre na transação aberta pela aplicação (diagrama 05).
+
+|#E6F4EA|PostgreSQL|
+start
+if (dias > 0 e lista de mídias não vazia?) then (não)
+  #FCE8E6:RAISE EXCEPTION (P0001);
+  kill
+elseif (cliente existe e está ativo?) then (não)
+  #FCE8E6:RAISE EXCEPTION (P0001);
+  kill
+elseif (funcionário existe e está ativo?) then (não)
+  #FCE8E6:RAISE EXCEPTION (P0001);
+  kill
+elseif (todas as mídias existem e não se repetem?\n(count = cardinality)) then (não)
+  #FCE8E6:RAISE EXCEPTION (P0001);
+  kill
+else (sim)
+endif
+:INSERT locacao: status ATIVA, prazo = hoje + dias,
+valor_total = Σ valor_diaria × dias
+→ trg_auditar_locacao grava a auditoria (INSERT);
+:INSERT item_locacao … SELECT
+(uma instrução, uma linha por mídia,
+valor_diaria copiado da mídia);
+if (alguma mídia já tem item_locacao aberto?\n(índice único parcial uq_midia_locacao_aberta)) then (sim)
+  #FCE8E6:erro 23505 em uq_midia_locacao_aberta
+  (antes da trigger AFTER ROW);
+  kill
+endif
+:trg_item_locacao_status_midia (AFTER INSERT, FOR EACH ROW):
+para cada linha inserida;
+repeat
+  if (mídia DISPONIVEL e com subtipo cadastrado?) then (não)
+    #FCE8E6:RAISE EXCEPTION (P0001);
+    break
+  elseif (DIGITAL com validade < hoje?) then (sim)
+    #FCE8E6:RAISE EXCEPTION (P0001);
+    break
+  else (não)
+    :UPDATE midia SET status = 'ALUGADA';
+  endif
+repeat while (há mais linhas?) is (sim) not (não)
+if (a trigger recusou alguma linha?) then (sim)
+  #FCE8E6:a instrução falha; a aplicação faz rollback
+  de toda a transação e traduz o erro (05);
+  kill
+endif
+#E6F4EA:retornar p_id_locacao → aplicação: commit (05);
+stop
+
+legend bottom
+  Encerramentos marcados com kill (×) = a instrução falha: a aplicação faz rollback de toda a transação
+  e traduz o erro (diagrama 05). break = a trigger interrompe o laço das linhas com RAISE EXCEPTION.
+  • O índice único é verificado na inserção de cada linha; as triggers AFTER ROW só rodam depois.
+    Por isso a mídia locada por outra operação gera 23505, e não a mensagem "nao esta disponivel" da trigger.
+  • A trigger bloqueia a mídia (SELECT … FOR UPDATE) antes de testar.
+  • Validade NULL é aceita pelo banco (sem expiração).
+  • Qualquer falha desfaz locação, itens, status e auditoria.
+endlegend
+@enduml

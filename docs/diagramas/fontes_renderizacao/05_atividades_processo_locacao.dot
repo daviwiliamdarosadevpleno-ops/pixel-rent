@@ -1,0 +1,75 @@
+// 05 — Atividades do processo de locação — visão do funcionário e da aplicação (equivalente a 05_atividades_processo_locacao.puml)
+// Página-alvo: A3 paisagem. O detalhe do banco está no 05b.
+digraph Atividades {
+  graph [_background="c 7 -#9AA0A6 C 7 -#FEF7E0 P 4 0 678 222 678 222 0 0 0 c 7 -#9AA0A6 C 7 -#E8F0FE P 4 228 678 842 678 842 0 228 0 c 7 -#9AA0A6 C 7 -#E6F4EA P 4 848 678 1052 678 1052 0 848 0 ", layout=neato, inputscale=72, splines=true, overlap=true, fontname="DejaVu Sans", fontsize=14, labelloc=t, pad=0.05,
+         label=<<B>05 — Diagrama de Atividades — Processo de locação (funcionário e aplicação)</B><BR/><FONT POINT-SIZE="9">Raias: quem executa cada atividade. Tracejado = caminho de falha. A atividade do PostgreSQL está detalhada no diagrama 05b.</FONT>>];
+  node [fontname="DejaVu Sans", fontsize=9, shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#1F3864", penwidth=1.1, margin="0.12,0.05"];
+  raia_t0 [shape=plaintext, style="", fontsize=11, pos="111,658!", label=<<B>Funcionário</B><BR/><FONT POINT-SIZE="8">(perfil FUNCIONARIO ou ADMINISTRADOR)</FONT>>];
+  raia_t1 [shape=plaintext, style="", fontsize=11, pos="535,658!", label=<<B>Aplicação web</B><BR/><FONT POINT-SIZE="8">Spring Security · LocacaoController · OperacaoService · OperacaoDao</FONT>>];
+  raia_t2 [shape=plaintext, style="", fontsize=11, pos="950,658!", label=<<B>PostgreSQL</B><BR/><FONT POINT-SIZE="8">detalhe no diagrama 05b</FONT>>];
+  ancora_a [shape=point, style=invis, width=0.01, pos="0,0!"];
+  ancora_b [shape=point, style=invis, width=0.01, pos="1052,678!"];
+  edge [fontname="DejaVu Sans", fontsize=8, color="#3C4043", arrowhead=vee, penwidth=1.0];
+
+    ini [pos="22,614!", shape=circle, style=filled, fillcolor="#202124", width=0.2, label="", fixedsize=true];
+    f_login [pos="120,614!", label="Autenticar-se (login)"];
+    f_abrir [pos="110,562!", label="Acessar \"Nova locação\"\n(GET /locacoes/nova)"];
+    f_sel [pos="110,447!", label="Selecionar um cliente ativo,\numa ou mais mídias e a\nquantidade de dias (padrão: 7)"];
+    f_enviar [pos="110,392!", label="Enviar o formulário\n(POST /locacoes)"];
+    f_erro [pos="110,34!", label="Ler a mensagem de erro\nno formulário reexibido\ne corrigir a seleção", fillcolor="#FCE8E6"];
+    f_ok [pos="95,224!", label="Ver \"Locação #id registrada\ncom sucesso\" na lista", fillcolor="#E6F4EA"];
+    f_403 [pos="78,504!", label="Ver página de\nacesso negado (403)", fillcolor="#FCE8E6"];
+    f_500 [pos="78,154!", label="Ver página de\nfalha técnica (500)", fillcolor="#FCE8E6"];
+    fim_ok [pos="200,188!", shape=doublecircle, style=filled, fillcolor="#202124", width=0.15, label="", fixedsize=true];
+    fim_403 [pos="182,504!", shape=doublecircle, style=filled, fillcolor="#202124", width=0.15, label="", fixedsize=true];
+    fim_500 [pos="182,154!", shape=doublecircle, style=filled, fillcolor="#202124", width=0.15, label="", fixedsize=true];
+
+    w_perm1 [pos="340,562!", shape=diamond, label="PERM_LOCACOES?", margin="0.03,0.02"];
+    w_listar [pos="470,504!", label="Listar clientes ativos e mídias disponíveis (conexões\nsomente leitura com o papel do perfil) e exibir o formulário"];
+    w_perm2 [pos="400,392!", shape=diamond, label="PERM_LOCACOES?\n(filtro + PoliticaAcesso.exigir)", margin="0.03,0.02"];
+    w_valida [pos="420,334!", shape=diamond, label="entrada válida? (cliente informado,\ndias > 0, ≥ 1 mídia, ids > 0, sem repetição)", margin="0.03,0.02"];
+    w_conexao [pos="560,280!", label="Abrir conexão (papel do perfil);\nTransacao.executar: autoCommit = false,\nset_config('app.id_funcionario', id da sessão),\nCALL sp_realizar_locacao(cliente, funcionário, ids[], dias)"];
+    w_resultado [pos="750,227!", shape=diamond, label="a procedure\nconcluiu?", margin="0.03,0.02"];
+    w_commit [pos="470,224!", label="Transacao: commit, autoCommit = true;\nredirecionar para /locacoes", fillcolor="#E6F4EA"];
+    w_rollback [pos="750,162!", label="Transacao: rollback,\nautoCommit = true;\ntraduzir a SQLException\n(OperacaoService.traduzir)", fillcolor="#FCE8E6"];
+    w_tipo [pos="470,162!", shape=diamond, label="erro de regra?\n(SQLState P0001, 23503,\n23514 ou 23505)", margin="0.03,0.02"];
+    w_unica [pos="470,100!", shape=diamond, label="23505 em\nuq_midia_locacao_aberta?", margin="0.03,0.02"];
+    w_msg_midia [pos="715,92!", label="DadosInvalidosException:\n\"A mídia selecionada não está mais disponível:\nela foi locada por outra operação.\nAtualize a lista e selecione outra mídia.\"", fillcolor="#FCE8E6"];
+    w_msg_regra [pos="715,34!", label="DadosInvalidosException com a mensagem\nda regra (outra unicidade: mensagem\ngenérica, sem o nome da restrição)", fillcolor="#FCE8E6"];
+    w_reexibe [pos="430,34!", label="DadosInvalidosException →\nreexibir o formulário com os dados\ne a mensagem (LocacaoController)", fillcolor="#FCE8E6"];
+
+    d_proc [pos="950,334!", label=<<B>Executar sp_realizar_locacao</B><BR/><FONT POINT-SIZE="8">valida parâmetros, cliente,<BR/>funcionário e mídias;<BR/>INSERT locacao (+ auditoria);<BR/>INSERT item_locacao … SELECT;<BR/>índice uq_midia_locacao_aberta;<BR/>trigger: status = 'ALUGADA'<BR/><I>detalhe: diagrama 05b</I></FONT>>];
+
+  ini -> f_login -> f_abrir -> w_perm1;
+  w_perm1 -> w_listar [label="sim"];
+  w_perm1 -> f_403 [label="não", style=dashed];
+  w_listar -> f_sel -> f_enviar -> w_perm2;
+  w_perm2 -> f_403 [label="não", style=dashed];
+  w_perm2 -> w_valida [label="sim"];
+  w_valida -> w_reexibe [taillabel="não", labeldistance=2.2, labelangle=40, style=dashed];
+  w_valida -> w_conexao [label="sim"];
+  w_conexao -> d_proc;
+  d_proc -> w_resultado;
+  w_resultado -> w_commit [label="sim"];
+  w_resultado -> w_rollback [label="não\n(SQLException)", style=dashed];
+  w_commit -> f_ok -> fim_ok;
+  w_rollback -> w_tipo [style=dashed];
+  w_tipo -> f_500 [label="não\n(FalhaTecnicaException)", style=dashed];
+  w_tipo -> w_unica [label="sim", style=dashed];
+  w_unica -> w_msg_midia [label="sim", style=dashed];
+  w_unica -> w_msg_regra [label="não", style=dashed];
+  w_msg_midia -> w_reexibe [style=dashed];
+  w_msg_regra -> w_reexibe [style=dashed];
+  w_reexibe -> f_erro [style=dashed];
+  f_erro -> f_sel [constraint=false];
+  f_403 -> fim_403;
+  f_500 -> fim_500;
+
+
+  nota [pos="955,132!", shape=note, style=filled, fillcolor="#FFFDE7", color="#B0A000", fontsize=8, label=<<TABLE BORDER="0" CELLPADDING="1"><TR><TD ALIGN="LEFT" BALIGN="LEFT"><B>Notas</B><BR/>
+• Fluxo sequencial: sem fork/join.<BR/>
+• Toda falha desfaz a transação inteira<BR/>  (locação, itens e auditoria).<BR/>
+• Mídia locada por outra operação depois de<BR/>  o formulário ser exibido: o banco recusa com<BR/>  23505 em uq_midia_locacao_aberta e o<BR/>  funcionário vê a mensagem amigável no<BR/>  formulário, sem página 500.<BR/>
+• 23505 em outra restrição também é erro de<BR/>  regra, com mensagem genérica que não<BR/>  expõe o nome da restrição.<BR/>
+• O formulário só oferece clientes ativos e<BR/>  mídias disponíveis, mas o banco valida tudo<BR/>  de novo (concorrência entre usuários).</TD></TR></TABLE>>];
+}

@@ -1,0 +1,151 @@
+@startuml 02c_classes_cadastros_p1
+' Compilado com PlantUML 1.2025.10 sem erros (etapa 4 do gerar_tudo.sh, 25/11/2026).
+' Gerado do mesmo modelo usado para o PNG/SVG (fontes_renderizacao/02c_classes_cadastros_p1.dot) por geradores/class_layout.py.
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 9
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide circle
+hide empty members
+title 02c — Diagrama de Classes — Cadastros (clientes, jogos, mídias, gêneros, plataformas, funcionários) (página 1 de 4)\nPágina 1: controllers e formulários dos cadastros · caixas tracejadas = detalhadas em outra página ou no 02a
+
+package "web" as pkg_web #E8F0FE {
+  class ClienteController <<Controller  /clientes>> {
+    - clienteService: ClienteService
+    + listar(…): String
+    + novo(…): String
+    + cadastrar(…): String
+    + editar(id, …): String
+    + atualizar(id, …): String
+    + alterarSituacao(id, sessao, ativo, redirect): String
+  }
+  class ClienteForm {
+    - nome: String
+    - cpf: String
+    - telefone: String
+    - email: String
+    + getters / setters
+  }
+  class JogoController <<Controller  /jogos>> {
+    - service: JogoService
+    + listar(…): String
+    + novo(…): String
+    + cadastrar(…): String
+    + editar(id, …): String
+    + atualizar(id, …): String
+    + excluir(id, sessao, redirect): String
+      «model recebe podeExcluir e podeAlterarPlataformas do service»
+  }
+  class JogoForm {
+    - titulo: String
+    - anoLancamento: Integer
+    - classificacaoIndicativa: String
+    - idGenero: Integer
+    - plataformas: List<Integer>
+    + getters / setters
+  }
+  class MidiaController <<Controller  /midias>> {
+    - service: MidiaService
+    + listar(…): String
+    + novo(…): String
+    + cadastrar(…): String
+    + editar(id, …): String
+    + atualizar(id, …): String
+    + excluir(id, sessao, redirect): String
+  }
+  class MidiaForm {
+    - idJogoPlataforma: String
+    - tipo: String
+    - valorDiaria: BigDecimal
+    - codigoBarras: String
+    - estadoConservacao: String
+    - codigoLicenca: String
+    - validade: LocalDate
+    + getters / setters
+  }
+  class GeneroController <<Controller  /generos>> {
+    - service: GeneroService
+    + listar(…): String
+    + novo(…): String
+    + cadastrar(…): String
+    + editar(id, …): String
+    + atualizar(id, …): String
+    + excluir(id, sessao, redirect): String
+  }
+  class NomeCadastroForm <<compartilhado por Gênero e Plataforma>> {
+    - nome: String
+    + getNome() / setNome()
+  }
+  class PlataformaController <<Controller  /plataformas>> {
+    - service: PlataformaService
+    + listar(…): String
+    + novo(…): String
+    + cadastrar(…): String
+    + editar(id, …): String
+    + atualizar(id, …): String
+    + excluir(id, sessao, redirect): String
+  }
+  class FuncionarioController <<Controller  /funcionarios>> {
+    - service: FuncionarioService
+    + listar(…): String
+    + novo(…): String
+    + cadastrar(…): String
+    + editar(id, …): String
+    + atualizar(id, …): String
+    + alterarSituacao(id, sessao, ativo, redirect): String
+  }
+  class FuncionarioForm {
+    - nome, cpf, telefone, email: String
+    - login: String
+    - senha: String
+    - confirmarSenha: String
+    - perfil: PerfilFuncionario
+    + getters / setters
+  }
+}
+package "service" as pkg_service #E6F4EA {
+  class ClienteService <<detalhada na página 2>>
+  class GeneroService <<final>> <<detalhada na página 2>>
+  class JogoService <<detalhada na página 2>>
+  class PlataformaService <<final>> <<detalhada na página 2>>
+  class MidiaService <<detalhada na página 2>>
+  class FuncionarioService <<detalhada na página 2>>
+}
+package "security" as pkg_security #FCE8E6 {
+  enum PerfilFuncionario <<detalhada no 02a>>
+}
+
+ClienteController --> "1" ClienteService
+ClienteController ..> ClienteForm
+JogoController --> "1" JogoService
+JogoController ..> JogoForm
+MidiaController --> "1" MidiaService
+MidiaController ..> MidiaForm
+FuncionarioController --> "1" FuncionarioService
+FuncionarioController ..> FuncionarioForm
+GeneroController --> "1" GeneroService
+GeneroController ..> NomeCadastroForm
+PlataformaController --> "1" PlataformaService
+PlataformaController ..> NomeCadastroForm
+FuncionarioForm --> "0..1" PerfilFuncionario : perfil
+legend bottom
+  Legenda
+  + público · - privado · {static} = membro estático
+  «record»: cada componente listado é um campo
+    privado e imutável com acessor público
+  # protegido · itálico = abstrata ou interface
+  (…) = parâmetros omitidos: nos controllers, os do
+    Spring (sessao, model, form, redirect); nos DAOs,
+    conexao: Connection seguida dos dados do service
+  a / b = dois métodos resumidos na mesma linha
+  getters / setters = acessores de todos os campos
+  «…» numa linha de método = regra aplicada
+  Seta cheia = associação (campo) · tracejada =
+    dependência · triângulo vazio = herança (linha
+    cheia) ou realização (tracejada) · losango
+    cheio = composição · caixa tracejada =
+    detalhada em outra página, no 02a ou no 02b
+endlegend
+@enduml

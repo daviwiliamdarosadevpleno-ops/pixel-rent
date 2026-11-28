@@ -1,0 +1,48 @@
+@startuml 03_sequencia_registro_locacao
+' Compilado com PlantUML 1.2025.10 sem erros (etapa 4 do gerar_tudo.sh, 25/11/2026).
+' Mesmo conteúdo de fontes_renderizacao/03_sequencia_registro_locacao.mmd (convertido mensagem a mensagem); a imagem foi
+' renderizada a partir do .mmd por geradores/seqrender.py.
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 9
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+hide footbox
+title 03 — Diagrama de Sequência — Registrar locação (POST /locacoes): caminho principal
+autonumber
+actor "Funcionário" as F
+participant "SecurityFilterChain" as SEC
+participant "LocacaoController" as CTL
+participant "OperacaoService" as SVC
+participant "PoliticaAcesso" as POL
+participant "ConnectionProvider" as CP
+participant "OperacaoDao\n(Connection JDBC)" as DAO
+participant "PostgreSQL" as PG
+F -> SEC : POST /locacoes\n(idCliente, idsMidias, dias)
+SEC -> SEC : tem PERM_LOCACOES?
+break sem PERM_LOCACOES (autorização recusada)
+SEC --> F : HTTP 403 (acesso negado)
+end
+SEC -> CTL : criar(sessao, form,\nmodel, redirect)
+CTL -> SVC : criarLocacao(sessao,\nidCliente, idsMidias, dias)
+SVC -> POL : exigir(sessao, LOCACOES)
+break perfil sem permissão (autorização recusada no serviço)
+POL --> SVC : AcessoNegadoException
+SVC --> F : página error/403 (TratamentoErrosWeb)
+end
+SVC -> SVC : valida: cliente,\ndias > 0, ≥ 1 mídia,\nids > 0, sem repetição
+break dados inválidos
+SVC --> CTL : DadosInvalidosException
+CTL --> F : formulário reexibido com os dados e a mensagem de erro
+end
+SVC -> CP : abrir(perfilConexao)
+CP --> SVC : Connection (usuário do perfil, membro de grp_*)
+SVC -> DAO : realizarLocacao(conexao, idCliente, sessao.idFuncionario(), ids, dias)
+DAO -> PG : Transacao.executar: setAutoCommit(false)\n· set_config('app.id_funcionario', id, TRUE)
+DAO -> PG : CALL sp_realizar_locacao(idCliente,\nidFuncionario, ids[], dias, NULL)\n(transação, índice e triggers: ver 03b)
+PG --> DAO : p_id_locacao
+DAO -> PG : Transacao.executar: commit() ·\nsetAutoCommit(true)
+DAO --> SVC : id da locação
+SVC --> CTL : id da locação\n(conexão fechada pelo\ntry-with-resources)
+CTL --> F : redirect:/locacoes · "Locação #id registrada com sucesso."
+@enduml

@@ -1,0 +1,29 @@
+// 02_diagrama_de_classes_p2 — gerado por geradores/pkg_emit.py a partir dos imports do código (equivalente ao .puml)
+digraph Pacotes {
+graph [layout=neato, inputscale=72, splines=true, overlap=true, pad=0.05, fontname="DejaVu Sans", fontsize=14, labelloc=t,
+ label=<<B>02 — Diagrama de Classes — Visão geral por pacotes (página 2 de 2)</B><BR/><FONT POINT-SIZE="9">Dependências entre pacotes de br.unoesc.pixelrent extraídas dos import. Setas: fluxo principal. Matriz: todas as dependências, com o número de imports.</FONT>>];
+node [shape=tab, style=filled, fontname="DejaVu Sans", fontsize=10, color="#1F3864", margin="0.15,0.06"];
+edge [fontname="DejaVu Sans", fontsize=8, color="#1F3864", fontcolor="#1F3864", style=dashed, arrowhead=vee, penwidth=1.6];
+"web" [fillcolor="#E8F0FE", label=<<B>web</B>>, pos="75,418!"];
+"raiz" [fillcolor="#EEEEEE", label=<<B>pacote raiz (App)</B>>, pos="75,322!"];
+"ui" [fillcolor="#EEEEEE", label=<<B>ui (Swing, legado)</B>>, pos="235,322!"];
+"service" [fillcolor="#E6F4EA", label=<<B>service</B>>, pos="390,370!"];
+"util" [fillcolor="#F1F3F4", label=<<B>util</B>>, pos="285,418!"];
+"dao" [fillcolor="#FEF7E0", label=<<B>dao</B>>, pos="535,418!"];
+"db" [fillcolor="#F1F3F4", label=<<B>db</B>>, pos="535,370!"];
+"security" [fillcolor="#FCE8E6", label=<<B>security</B>>, pos="535,322!"];
+"config" [fillcolor="#F1F3F4", label=<<B>config</B>>, pos="655,370!"];
+"model" [fillcolor="#F3E8FD", label=<<B>model</B>>, pos="655,418!"];
+"exception" [fillcolor="#FFF3E0", label=<<B>exception</B>>, pos="655,322!"];
+"dao" -> "model" [label="(19)"];
+"db" -> "config" [label="(3)"];
+"raiz" -> "ui" [label="(2)"];
+"service" -> "dao" [label="(11)"];
+"service" -> "db" [label="(14)"];
+"service" -> "security" [label="(30)"];
+"service" -> "util" [label="(2)"];
+"ui" -> "service" [label="(1)"];
+"web" -> "service" [label="(24)"];
+matriz [shape=plain, style="", fontsize=9, pos="300,174!", label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3" COLOR="#9AA0A6"><TR><TD BGCOLOR="#1F3864"><FONT COLOR="white"><B>importa ↓ / de →</B></FONT></TD><TD BGCOLOR="#E8F0FE"><B>web</B></TD><TD BGCOLOR="#EEEEEE"><B>raiz</B></TD><TD BGCOLOR="#EEEEEE"><B>ui</B></TD><TD BGCOLOR="#E6F4EA"><B>service</B></TD><TD BGCOLOR="#F1F3F4"><B>util</B></TD><TD BGCOLOR="#FEF7E0"><B>dao</B></TD><TD BGCOLOR="#F1F3F4"><B>db</B></TD><TD BGCOLOR="#FCE8E6"><B>security</B></TD><TD BGCOLOR="#F1F3F4"><B>config</B></TD><TD BGCOLOR="#F3E8FD"><B>model</B></TD><TD BGCOLOR="#FFF3E0"><B>exception</B></TD></TR><TR><TD BGCOLOR="#E8F0FE" ALIGN="LEFT"><B>web</B></TD><TD BGCOLOR="#DADCE0"> </TD><TD>·</TD><TD>·</TD><TD><B>24</B></TD><TD>·</TD><TD>10</TD><TD>1</TD><TD>25</TD><TD>2</TD><TD>9</TD><TD>17</TD></TR><TR><TD BGCOLOR="#EEEEEE" ALIGN="LEFT"><B>pacote raiz (App)</B></TD><TD>·</TD><TD BGCOLOR="#DADCE0"> </TD><TD><B>2</B></TD><TD>1</TD><TD>·</TD><TD>1</TD><TD>1</TD><TD>3</TD><TD>2</TD><TD>·</TD><TD>1</TD></TR><TR><TD BGCOLOR="#EEEEEE" ALIGN="LEFT"><B>ui (Swing, legado)</B></TD><TD>·</TD><TD>·</TD><TD BGCOLOR="#DADCE0"> </TD><TD><B>1</B></TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>5</TD><TD>·</TD><TD>·</TD><TD>3</TD></TR><TR><TD BGCOLOR="#E6F4EA" ALIGN="LEFT"><B>service</B></TD><TD>·</TD><TD>·</TD><TD>·</TD><TD BGCOLOR="#DADCE0"> </TD><TD><B>2</B></TD><TD><B>11</B></TD><TD><B>14</B></TD><TD><B>30</B></TD><TD>1</TD><TD>20</TD><TD>28</TD></TR><TR><TD BGCOLOR="#F1F3F4" ALIGN="LEFT"><B>util</B></TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD BGCOLOR="#DADCE0"> </TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD></TR><TR><TD BGCOLOR="#FEF7E0" ALIGN="LEFT"><B>dao</B></TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD BGCOLOR="#DADCE0"> </TD><TD>1</TD><TD>3</TD><TD>·</TD><TD><B>19</B></TD><TD>·</TD></TR><TR><TD BGCOLOR="#F1F3F4" ALIGN="LEFT"><B>db</B></TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD BGCOLOR="#DADCE0"> </TD><TD>·</TD><TD><B>3</B></TD><TD>·</TD><TD>·</TD></TR><TR><TD BGCOLOR="#FCE8E6" ALIGN="LEFT"><B>security</B></TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD BGCOLOR="#DADCE0"> </TD><TD>2</TD><TD>·</TD><TD>2</TD></TR><TR><TD BGCOLOR="#F1F3F4" ALIGN="LEFT"><B>config</B></TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD BGCOLOR="#DADCE0"> </TD><TD>·</TD><TD>2</TD></TR><TR><TD BGCOLOR="#F3E8FD" ALIGN="LEFT"><B>model</B></TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>1</TD><TD>·</TD><TD BGCOLOR="#DADCE0"> </TD><TD>·</TD></TR><TR><TD BGCOLOR="#FFF3E0" ALIGN="LEFT"><B>exception</B></TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD>·</TD><TD BGCOLOR="#DADCE0"> </TD></TR><TR><TD COLSPAN="12" ALIGN="LEFT"><FONT POINT-SIZE="8">Número de declarações import do pacote da linha para o pacote da coluna · · = nenhuma · negrito = seta no diagrama acima · 32 dependências no total</FONT></TD></TR></TABLE>>];
+nota [shape=note, fillcolor="#FFF8E1", color="#B08900", fontsize=8, label=<• web → dao, db e config: somente ConfiguracaoDependenciasWeb (monta os @Bean).<BR ALIGN="LEFT"/>• model → security: Funcionario.perfil é PerfilFuncionario.<BR ALIGN="LEFT"/>• ui e App (Swing) não participam do fluxo web.<BR ALIGN="LEFT"/>• service → util: ClienteService e FuncionarioService validam CPF com Cpf.<BR ALIGN="LEFT"/>>, pos="335,17!"];
+}

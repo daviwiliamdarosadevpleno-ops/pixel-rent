@@ -1,0 +1,155 @@
+@startuml 02b_classes_operacoes_locacao_p1
+' Compilado com PlantUML 1.2025.10 sem erros (etapa 4 do gerar_tudo.sh, 25/11/2026).
+' Gerado do mesmo modelo usado para o PNG/SVG (fontes_renderizacao/02b_classes_operacoes_locacao_p1.dot) por geradores/class_layout.py.
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 9
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide circle
+hide empty members
+title 02b — Diagrama de Classes — Operações: locação, devolução, manutenção, consultas, relatórios e auditoria (página 1 de 2)\nPágina 1: controllers e services de operação · caixas tracejadas = detalhadas na página 2 ou no 02a
+
+package "web" as pkg_web #E8F0FE {
+  class LocacaoController <<Controller  /locacoes>> {
+    - service: OperacaoService
+    + listar(sessao, model): String
+    + nova(sessao, model): String
+    + criar(sessao, form: LocacaoForm, model, redirect): String
+    - prepararFormulario(sessao, model, form, erro): void
+  }
+  class LocacaoForm {
+    - idCliente: Integer
+    - idsMidias: List<Integer>
+    - dias: Integer = 7
+    + getIdCliente() / setIdCliente()
+    + getIdsMidias() / setIdsMidias()
+    + getDias() / setDias()
+  }
+  class DevolucaoController <<Controller  /devolucoes>> {
+    - service: OperacaoService
+    + listar(sessao, model): String
+    + devolver(idLocacao, idMidia, comDefeito, sessao, redirect): String
+  }
+  class ManutencaoController <<Controller  /manutencao>> {
+    - service: OperacaoService
+    + listar(sessao, model): String
+    + liberar(idMidia, sessao, redirect): String
+  }
+  class ConsultaController <<Controller  /consultas>> {
+    - service: OperacaoService
+    + consultar(sessao, model): String
+  }
+  class AuditoriaController <<Controller  /auditoria>> {
+    - service: AuditoriaService
+    + listar(sessao, idLocacao, operacao, model): String
+  }
+  class RelatorioJogosMaisAlugadosController <<Controller>> {
+    - service: RelatorioService
+    + listar(sessao, model): String
+  }
+  class RelatorioFaturamentoMensalController <<Controller>> {
+    - service: RelatorioService
+    + listar(sessao, model): String
+  }
+}
+package "service" as pkg_service #E6F4EA {
+  class OperacaoService {
+    ~ RESTRICAO_MIDIA_LOCACAO_ABERTA: String {static}
+    ~ MENSAGEM_MIDIA_INDISPONIVEL: String {static}
+    ~ MENSAGEM_UNICIDADE_GENERICA: String {static}
+    - provider: ConnectionProvider
+    - dao: OperacaoDao
+    - politica: PoliticaAcesso
+    + listarLocacoesAtivas(sessao): List<ItemLocacaoAtiva>
+    + listarClientesAtivos(sessao): List<ClienteOpcaoLocacao>
+    + listarMidiasDisponiveis(sessao): List<MidiaOpcaoLocacao>
+    + criarLocacao(sessao, idCliente: Integer, idsMidias: List<Integer>, dias: Integer): int
+    + listarItensPendentes(sessao): List<ItemLocacaoAtiva>
+    + registrarDevolucao(sessao, idLocacao: int, idMidia: int, comDefeito: boolean): BigDecimal
+    + listarManutencao(sessao): List<MidiaManutencao>
+    + liberarManutencao(sessao, idMidia: int): boolean
+    + consultarPainel(sessao): PainelConsultas
+    - exigir(sessao, permissao: Permissao): void
+    ~ traduzir(e: SQLException, operacao: String): RuntimeException {static}
+    ~ restricaoViolada(e: SQLException): String {static}
+    - mensagemCompleta(e: SQLException): String {static}
+  }
+  class RelatorioService {
+    - provider: ConnectionProvider
+    - dao: RelatorioDao
+    - politica: PoliticaAcesso
+    + listarJogosMaisAlugados(sessao): List<JogoMaisAlugado>
+    + listarFaturamentoMensal(sessao): List<FaturamentoMensal>
+  }
+  class AuditoriaService {
+    - OPERACOES: Set<String> {static}
+    - provider: ConnectionProvider
+    - dao: AuditoriaDao
+    - politica: PoliticaAcesso
+    + listar(sessao, idLocacao: Integer, operacao: String): List<RegistroAuditoria>
+  }
+}
+package "security" as pkg_security #FCE8E6 {
+  class PoliticaAcesso <<detalhada no 02a>>
+  class Sessao <<record>> <<detalhada no 02a>>
+}
+package "db" as pkg_db #F1F3F4 {
+  class ConnectionProvider <<detalhada no 02a>>
+}
+package "dao" as pkg_dao #FEF7E0 {
+  class OperacaoDao <<detalhada na página 2>>
+  class RelatorioDao <<detalhada na página 2>>
+  class AuditoriaDao <<detalhada na página 2>>
+}
+package "model" as pkg_model #F3E8FD {
+  class PainelConsultas <<record>> <<detalhada na página 2>>
+}
+
+LocacaoController --> "1" OperacaoService
+DevolucaoController --> "1" OperacaoService
+ManutencaoController --> "1" OperacaoService
+ConsultaController --> "1" OperacaoService
+RelatorioJogosMaisAlugadosController --> "1" RelatorioService
+RelatorioFaturamentoMensalController --> "1" RelatorioService
+AuditoriaController --> "1" AuditoriaService
+LocacaoController ..> LocacaoForm : @ModelAttribute
+OperacaoService --> "1" OperacaoDao
+RelatorioService --> "1" RelatorioDao
+AuditoriaService --> "1" AuditoriaDao
+OperacaoService --> "1" PoliticaAcesso : politica
+OperacaoService --> "1" ConnectionProvider : provider
+RelatorioService --> "1" PoliticaAcesso
+RelatorioService --> "1" ConnectionProvider
+AuditoriaService --> "1" PoliticaAcesso
+AuditoriaService --> "1" ConnectionProvider
+OperacaoService ..> Sessao : parâmetro
+OperacaoService ..> PainelConsultas : cria
+note bottom of OperacaoService
+  traduzir(SQLException) converte o erro do banco:
+  • 23505 em uq_midia_locacao_aberta →
+    DadosInvalidosException ("A mídia
+    selecionada não está mais disponível…")
+  • outra 23505 → mensagem genérica,
+    sem o nome da restrição
+  • P0001, 23503, 23514 → mensagem da regra
+  • demais SQLStates → FalhaTecnicaException
+    (página 500)
+end note
+legend bottom
+  Legenda
+  + público · - privado · ~ pacote
+  {static} = membro estático
+  «vw_…» / «CALL …» = objeto SQL usado
+  «record»: cada componente listado é um campo
+    privado e imutável com acessor público
+  Parâmetros sem tipo repetem o tipo já mostrado
+    (sessao: Sessao, conexao: Connection, model: Model)
+  Linha longa continua recuada na linha seguinte
+  Seta cheia = associação (campo) · tracejada =
+    dependência · losango cheio = composição
+  Círculo na ponta (⊕) = tipo aninhado
+  Caixa tracejada = classe detalhada em outra página
+endlegend
+@enduml

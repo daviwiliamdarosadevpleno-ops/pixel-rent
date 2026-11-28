@@ -1,0 +1,173 @@
+@startuml 06_der_pixelrent
+' Compilado com PlantUML 1.2025.10 sem erros (etapa 4 do gerar_tudo.sh, 25/11/2026). Gerado por geradores/der_emit.py a partir do dump SQL
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 9
+skinparam linetype ortho
+skinparam shadowing false
+skinparam entity {
+  BackgroundColor #FFFFFF
+  BorderColor #1F3864
+}
+hide circle
+left to right direction
+title 06 — Diagrama Entidade-Relacionamento (DER) — Pixel Rent\nModelo físico do schema public (PostgreSQL) · 12 tabelas
+
+package "Catálogo de jogos" #E8F0FE {
+  entity "genero" as genero {
+    * id_genero : INTEGER (sequência) <<PK>>
+    --
+    * nome : VARCHAR(50) <<UK>>
+  }
+  entity "jogo" as jogo {
+    * id_jogo : INTEGER (sequência) <<PK>>
+    --
+    * titulo : VARCHAR(150)
+    * ano_lancamento : SMALLINT
+    * classificacao_indicativa : VARCHAR(10) = 'LIVRE'
+    * id_genero : INTEGER <<FK>>
+    ..
+    CHECK ano_lancamento >= 1970
+    AND ano_lancamento <= 2100
+  }
+  entity "jogo_plataforma" as jogo_plataforma {
+    * id_jogo : INTEGER <<PK,FK>>
+    * id_plataforma : INTEGER <<PK,FK>>
+    --
+  }
+  entity "plataforma" as plataforma {
+    * id_plataforma : INTEGER (sequência) <<PK>>
+    --
+    * nome : VARCHAR(50) <<UK>>
+  }
+}
+package "Mídias" #E6F4EA {
+  entity "midia" as midia {
+    * id_midia : INTEGER (sequência) <<PK>>
+    --
+    * id_jogo : INTEGER <<FK>>
+    * id_plataforma : INTEGER <<FK>>
+    * tipo : VARCHAR(10)
+    * status : VARCHAR(15) = 'DISPONIVEL'
+    * valor_diaria : NUMERIC(8,2)
+    ..
+    UK uq_midia_id_tipo (id_midia, tipo)
+    CHECK status ∈ (DISPONIVEL, ALUGADA, MANUTENCAO)
+    CHECK tipo ∈ (FISICA, DIGITAL)
+    CHECK valor_diaria > 0
+  }
+  entity "midia_fisica" as midia_fisica {
+    * id_midia : INTEGER <<PK,FK>>
+    --
+    * codigo_barras : VARCHAR(30) <<UK>>
+    * estado_conservacao : VARCHAR(10) = 'BOM'
+    * tipo : VARCHAR(10) = 'FISICA' <<FK>>
+    ..
+    CHECK tipo = FISICA
+    CHECK estado_conservacao ∈
+    (NOVO, BOM, REGULAR, RUIM)
+  }
+  entity "midia_digital" as midia_digital {
+    * id_midia : INTEGER <<PK,FK>>
+    --
+    * codigo_licenca : VARCHAR(40) <<UK>>
+    validade : DATE
+    * tipo : VARCHAR(10) = 'DIGITAL' <<FK>>
+    ..
+    CHECK tipo = DIGITAL
+  }
+}
+package "Pessoas" #FEF7E0 {
+  entity "cliente" as cliente {
+    * id_cliente : INTEGER (sequência) <<PK>>
+    --
+    * nome : VARCHAR(100)
+    * cpf : CHAR(11) <<UK>>
+    telefone : VARCHAR(20)
+    email : VARCHAR(100) <<UK>>
+    * ativo : BOOLEAN = true
+    * data_cadastro : DATE = CURRENT_DATE
+  }
+  entity "funcionario" as funcionario {
+    * id_funcionario : INTEGER (sequência) <<PK>>
+    --
+    * nome : VARCHAR(100)
+    * cpf : CHAR(11) <<UK>>
+    telefone : VARCHAR(20)
+    email : VARCHAR(100) <<UK>>
+    * login : VARCHAR(50) <<UK>>
+    * senha_hash : VARCHAR(255)
+    * perfil : VARCHAR(15)
+    * ativo : BOOLEAN = true
+    ..
+    CHECK perfil ∈ (ADMINISTRADOR, FUNCIONARIO)
+  }
+}
+package "Locações" #FCE8E6 {
+  entity "locacao" as locacao {
+    * id_locacao : INTEGER (sequência) <<PK>>
+    --
+    * id_cliente : INTEGER <<FK>>
+    * id_funcionario : INTEGER <<FK>>
+    * data_locacao : DATE = CURRENT_DATE
+    * prazo_devolucao : DATE
+    * status : VARCHAR(15) = 'ATIVA'
+    * valor_total : NUMERIC(10,2) = 0
+    ..
+    CHECK prazo_devolucao >= data_locacao
+    CHECK status ∈ (ATIVA, ATRASADA, CONCLUIDA)
+    CHECK valor_total >= 0
+  }
+  entity "item_locacao" as item_locacao {
+    * id_item_locacao : INTEGER (sequência) <<PK>>
+    --
+    * id_locacao : INTEGER <<FK>>
+    * id_midia : INTEGER <<FK>>
+    * valor_diaria : NUMERIC(8,2)
+    data_devolucao : DATE
+    * multa : NUMERIC(8,2) = 0
+    ..
+    UK uq_il_locacao_midia (id_locacao, id_midia)
+    UK parcial uq_midia_locacao_aberta (id_midia)
+    WHERE data_devolucao IS NULL
+    CHECK multa >= 0
+    CHECK valor_diaria > 0
+  }
+}
+package "Auditoria" #F1F3F4 {
+  entity "auditoria_locacao" as auditoria_locacao {
+    * id_auditoria : INTEGER (sequência) <<PK>>
+    --
+    * id_locacao : INTEGER
+    * operacao : VARCHAR(10)
+    * usuario_bd : VARCHAR(50) = CURRENT_USER
+    * data_hora : TIMESTAMP = CURRENT_TIMESTAMP
+    dados_antigos : JSONB
+    dados_novos : JSONB
+    id_funcionario_acao : INTEGER <<FK>>
+    ..
+    CHECK operacao ∈ (INSERT, UPDATE, DELETE)
+  }
+}
+
+funcionario |o--o{ auditoria_locacao : fk_auditoria_funcionario [on delete set null]
+locacao ||--o{ item_locacao : fk_il_locacao
+midia ||--o{ item_locacao : fk_il_midia
+genero ||--o{ jogo : fk_jogo_genero
+jogo ||--o{ jogo_plataforma : fk_jp_jogo
+plataforma ||--o{ jogo_plataforma : fk_jp_plataforma
+cliente ||--o{ locacao : fk_locacao_cliente
+funcionario ||--o{ locacao : fk_locacao_funcionario
+jogo_plataforma ||--o{ midia : fk_midia_jogo_plataforma
+midia ||--o| midia_digital : fk_md_midia_tipo [on delete cascade] (especialização disjunta)
+midia ||--o| midia_fisica : fk_mf_midia_tipo [on delete cascade] (especialização disjunta)
+locacao .. auditoria_locacao : referência lógica (sem FK)
+legend right
+  PK = chave primária · FK = chave estrangeira · UK = UNIQUE · * = NOT NULL
+  = valor = DEFAULT · (sequência) = gerado por sequence
+  ||--o{ = um para zero ou muitos · |o--o{ = zero ou um para zero ou muitos
+  ||--o| = um para zero ou um (especialização disjunta de midia)
+  sem rótulo de ação = ON DELETE NO ACTION · linha pontilhada = referência lógica sem FK
+  As 6 views não fazem parte do DER (ver 06b).
+endlegend
+@enduml

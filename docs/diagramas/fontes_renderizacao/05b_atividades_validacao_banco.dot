@@ -1,0 +1,62 @@
+// 05b — Atividades no PostgreSQL durante o registro da locação (equivalente a 05b_atividades_validacao_banco.puml)
+// Página-alvo: A4 paisagem. Detalha a atividade "Executar sp_realizar_locacao" do diagrama 05.
+digraph AtividadesBanco {
+  graph [_background="c 7 -#9AA0A6 C 7 -#E6F4EA P 4 0 442 718 442 718 0 0 0 ", layout=neato, inputscale=72, splines=true, overlap=true, fontname="DejaVu Sans", fontsize=14, labelloc=t, pad=0.05,
+         label=<<B>05b — Diagrama de Atividades — Validações no PostgreSQL ao registrar a locação</B><BR/><FONT POINT-SIZE="9">Detalhe da atividade "Executar sp_realizar_locacao" do diagrama 05. Tudo ocorre na transação aberta pela aplicação. Tracejado = caminho de falha.</FONT>>];
+  node [fontname="DejaVu Sans", fontsize=9, shape=box, style="rounded,filled", fillcolor="#FFFFFF", color="#1F3864", penwidth=1.1, margin="0.12,0.05"];
+  raia_t0 [shape=plaintext, style="", fontsize=11, pos="359,422!", label=<<B>PostgreSQL <FONT POINT-SIZE="8">· sp_realizar_locacao · uq_midia_locacao_aberta · trg_item_locacao_status_midia · trg_auditar_locacao</FONT></B>>];
+  ancora_a [shape=point, style=invis, width=0.01, pos="0,0!"];
+  ancora_b [shape=point, style=invis, width=0.01, pos="718,442!"];
+  edge [fontname="DejaVu Sans", fontsize=8, color="#3C4043", arrowhead=vee, penwidth=1.0];
+
+    ini [pos="25,376!", shape=circle, style=filled, fillcolor="#202124", width=0.2, label="", fixedsize=true];
+    d_param [pos="130,376!", shape=diamond, label="dias > 0 e lista\nde mídias não vazia?", margin="0.03,0.02"];
+    d_cliente [pos="130,319!", shape=diamond, label="cliente existe\ne está ativo?", margin="0.03,0.02"];
+    d_func [pos="130,264!", shape=diamond, label="funcionário existe\ne está ativo?", margin="0.03,0.02"];
+    d_midias [pos="130,200!", shape=diamond, label="todas as mídias existem\ne não se repetem?\n(count = cardinality)", margin="0.03,0.02"];
+    d_locacao [pos="130,122!", label="INSERT locacao: status ATIVA,\nprazo = hoje + dias,\nvalor_total = Σ valor_diaria × dias\n→ trg_auditar_locacao grava\na auditoria (INSERT)"];
+    d_itens [pos="130,52!", label="INSERT item_locacao … SELECT\n(uma instrução; uma linha por mídia;\nvalor_diaria copiado da mídia)"];
+    d_aberto [pos="368,52!", shape=diamond, label="alguma mídia já tem\nitem_locacao aberto?\n(índice único parcial\nuq_midia_locacao_aberta)", margin="0.03,0.02"];
+    d_linha [pos="368,130!", label=<<I>trg_item_locacao_status_midia</I><BR/>(AFTER INSERT, FOR EACH ROW):<BR/>para cada linha inserida>, fillcolor="#F1F3F4"];
+    d_disp [pos="368,204!", shape=diamond, label="mídia DISPONIVEL\ne com subtipo\ncadastrado?", margin="0.03,0.02"];
+    d_lic [pos="368,284!", shape=diamond, label="DIGITAL com\nvalidade < hoje?", margin="0.03,0.02"];
+    d_alugada [pos="368,364!", label="UPDATE midia\nSET status = 'ALUGADA'"];
+    d_mais [pos="540,370!", shape=diamond, label="há mais\nlinhas?", margin="0.03,0.02"];
+    d_retorno [pos="612,312!", label="retornar p_id_locacao\n→ aplicação: commit (05)", fillcolor="#E6F4EA"];
+    d_raise [pos="590,242!", label="RAISE EXCEPTION\n(SQLState P0001, mensagem da regra)", fillcolor="#FCE8E6"];
+    d_23505 [pos="590,189!", label="erro 23505 em uq_midia_locacao_aberta\n(antes da trigger AFTER ROW)", fillcolor="#FCE8E6"];
+    d_falha [pos="590,136!", label="a instrução falha; a aplicação\nfaz rollback de toda a transação\ne traduz o erro (05)", fillcolor="#FCE8E6"];
+    fim_ok [pos="703,312!", shape=doublecircle, style=filled, fillcolor="#202124", width=0.15, label="", fixedsize=true];
+    fim_falha [pos="700,136!", shape=doublecircle, style=filled, fillcolor="#202124", width=0.15, label="", fixedsize=true];
+
+    nota [pos="606,54!", shape=note, style=filled, fillcolor="#FFFDE7", color="#B0A000", fontsize=8, label=<<TABLE BORDER="0" CELLPADDING="1"><TR><TD ALIGN="LEFT" BALIGN="LEFT"><B>Notas</B><BR/>
+• O índice único é verificado na inserção de<BR/>  cada linha; as triggers AFTER ROW só rodam<BR/>  depois. Por isso a mídia locada por outra<BR/>  operação gera 23505, e não a mensagem<BR/>  "nao esta disponivel" da trigger.<BR/>
+• A trigger bloqueia a mídia (SELECT …<BR/>  FOR UPDATE) antes de testar.<BR/>
+• Validade NULL é aceita (sem expiração).<BR/>
+• Qualquer falha desfaz locação, itens,<BR/>  status e auditoria.</TD></TR></TABLE>>];
+
+  ini -> d_param;
+  d_param -> d_cliente [label="sim"];
+  d_cliente -> d_func [label="sim"];
+  d_func -> d_midias [label="sim"];
+  d_midias -> d_locacao [label="sim"];
+  d_locacao -> d_itens -> d_aberto;
+  d_aberto -> d_linha [label="não"];
+  d_aberto -> d_23505 [taillabel="sim", labeldistance=2, labelangle=25, style=dashed];
+  d_linha -> d_disp;
+  d_disp -> d_lic [label="sim"];
+  d_lic -> d_alugada [label="não"];
+  d_alugada -> d_mais;
+  d_mais -> d_disp [label="sim"];
+  d_mais -> d_retorno [label="não"];
+  d_retorno -> fim_ok;
+  d_param -> d_raise [taillabel="não", labeldistance=2, labelangle=25, style=dashed];
+  d_cliente -> d_raise [taillabel="não", labeldistance=2, labelangle=25, style=dashed];
+  d_func -> d_raise [taillabel="não", labeldistance=2, labelangle=25, style=dashed];
+  d_midias -> d_raise [taillabel="não", labeldistance=2, labelangle=25, style=dashed];
+  d_disp -> d_raise [taillabel="não", labeldistance=2, labelangle=25, style=dashed];
+  d_lic -> d_raise [taillabel="sim", labeldistance=2, labelangle=25, style=dashed];
+  d_raise -> d_falha [style=dashed];
+  d_23505 -> d_falha [style=dashed];
+  d_falha -> fim_falha;
+}

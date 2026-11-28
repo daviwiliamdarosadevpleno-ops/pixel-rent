@@ -1,0 +1,1192 @@
+RELATÓRIO DE CONFERÊNCIA — diagramas do Pixel Rent (versão 3, gerado em 25/11/2026 por geradores/gerar_tudo.sh)
+Fontes: código validado de Pixel_Rent_Validacao/pixel-rent-github (src/main/java, 90 tipos), sql/estrutura/pixelrent_estrutura_completa.sql, templates/fragments/layout.html
+Ferramentas: Python 3, Graphviz 2.43.0, PlantUML version 1.2025.10 (Tue Nov 04 14:20:49 BRT 2025)
+
+=== PARTE 1 — Consistência com o código e o SQL (geradores/conferir.py) ===
+
+== 06 DER x SQL
+OK     SQL tem 12 tabelas (12)
+OK     PUML: entidades = tabelas do SQL
+OK     DOT: nós (exceto a legenda) = tabelas do SQL
+OK     PUML: 11 FKs = constraints reais
+OK     DOT: FKs (rodapé das tabelas) = constraints reais
+OK     DOT: uma ligação por FK (11)
+OK     DER não desenha views como tabelas
+OK     DER: especialização disjunta de midia indicada nas duas FKs de subtipo
+OK     DER: .puml marcado como compilado
+OK     PUML auditoria_locacao: 8 colunas presentes
+OK     PUML cliente: 7 colunas presentes
+OK     PUML funcionario: 9 colunas presentes
+OK     PUML genero: 2 colunas presentes
+OK     PUML item_locacao: 6 colunas presentes
+OK     PUML jogo: 5 colunas presentes
+OK     PUML jogo_plataforma: 2 colunas presentes
+OK     PUML locacao: 7 colunas presentes
+OK     PUML midia: 6 colunas presentes
+OK     PUML midia_digital: 4 colunas presentes
+OK     PUML midia_fisica: 4 colunas presentes
+OK     PUML plataforma: 2 colunas presentes
+OK     06b: as 6 views documentadas
+
+== 02 classes x Java
+OK     02_diagrama_de_classes_p1: classe PixelRentWebApplication existe no código
+OK     02_diagrama_de_classes_p1: classe ConfiguracaoSegurancaWeb existe no código
+OK     02_diagrama_de_classes_p1: classe ConfiguracaoDependenciasWeb existe no código
+OK     02_diagrama_de_classes_p1: classe AutenticacaoWebProvider existe no código
+OK     02_diagrama_de_classes_p1: classe TratamentoErrosWeb existe no código
+OK     02_diagrama_de_classes_p1: classe AtributosMenuWeb existe no código
+OK     02_diagrama_de_classes_p1: classe PermissoesMenuWeb existe no código
+OK     02_diagrama_de_classes_p1: classe LoginController existe no código
+OK     02_diagrama_de_classes_p1: classe PaginaInicialController existe no código
+OK     02_diagrama_de_classes_p1: classe ClienteController existe no código
+OK     02_diagrama_de_classes_p1: classe JogoController existe no código
+OK     02_diagrama_de_classes_p1: classe GeneroController existe no código
+OK     02_diagrama_de_classes_p1: classe PlataformaController existe no código
+OK     02_diagrama_de_classes_p1: classe MidiaController existe no código
+OK     02_diagrama_de_classes_p1: classe FuncionarioController existe no código
+OK     02_diagrama_de_classes_p1: classe LocacaoController existe no código
+OK     02_diagrama_de_classes_p1: classe DevolucaoController existe no código
+OK     02_diagrama_de_classes_p1: classe ManutencaoController existe no código
+OK     02_diagrama_de_classes_p1: classe ConsultaController existe no código
+OK     02_diagrama_de_classes_p1: classe RelatorioJogosMaisAlugadosController existe no código
+OK     02_diagrama_de_classes_p1: classe RelatorioFaturamentoMensalController existe no código
+OK     02_diagrama_de_classes_p1: classe AuditoriaController existe no código
+OK     02_diagrama_de_classes_p1: classe ClienteForm existe no código
+OK     02_diagrama_de_classes_p1: classe JogoForm existe no código
+OK     02_diagrama_de_classes_p1: classe MidiaForm existe no código
+OK     02_diagrama_de_classes_p1: classe FuncionarioForm existe no código
+OK     02_diagrama_de_classes_p1: classe LocacaoForm existe no código
+OK     02_diagrama_de_classes_p1: classe NomeCadastroForm existe no código
+OK     02_diagrama_de_classes_p1: classe AutenticacaoService existe no código
+OK     02_diagrama_de_classes_p1: classe ClienteService existe no código
+OK     02_diagrama_de_classes_p1: classe JogoService existe no código
+OK     02_diagrama_de_classes_p1: classe CatalogoNomeService existe no código
+OK     02_diagrama_de_classes_p1: classe GeneroService existe no código
+OK     02_diagrama_de_classes_p1: classe PlataformaService existe no código
+OK     02_diagrama_de_classes_p1: classe MidiaService existe no código
+OK     02_diagrama_de_classes_p1: classe FuncionarioService existe no código
+OK     02_diagrama_de_classes_p1: classe OperacaoService existe no código
+OK     02_diagrama_de_classes_p1: classe RelatorioService existe no código
+OK     02_diagrama_de_classes_p1: classe AuditoriaService existe no código
+OK     02_diagrama_de_classes_p1: classe AutenticacaoDao existe no código
+OK     02_diagrama_de_classes_p1: classe ClienteDao existe no código
+OK     02_diagrama_de_classes_p1: classe JogoDao existe no código
+OK     02_diagrama_de_classes_p1: classe CatalogoNomeDao existe no código
+OK     02_diagrama_de_classes_p1: classe GeneroDao existe no código
+OK     02_diagrama_de_classes_p1: classe PlataformaDao existe no código
+OK     02_diagrama_de_classes_p1: classe MidiaDao existe no código
+OK     02_diagrama_de_classes_p1: classe FuncionarioDao existe no código
+OK     02_diagrama_de_classes_p1: classe OperacaoDao existe no código
+OK     02_diagrama_de_classes_p1: classe RelatorioDao existe no código
+OK     02_diagrama_de_classes_p1: classe AuditoriaDao existe no código
+OK     02_diagrama_de_classes_p1: classe PoliticaAcesso existe no código
+OK     02_diagrama_de_classes_p1: classe Sessao existe no código
+OK     02_diagrama_de_classes_p1: classe ContextoSessao existe no código
+OK     02_diagrama_de_classes_p1: classe PerfilFuncionario existe no código
+OK     02_diagrama_de_classes_p1: classe Permissao existe no código
+OK     02_diagrama_de_classes_p1: classe ConnectionProvider existe no código
+OK     02_diagrama_de_classes_p1: classe Transacao existe no código
+OK     02_diagrama_de_classes_p1: classe Cpf existe no código
+OK     02_diagrama_de_classes_p1: classe ConfiguracaoBanco existe no código
+OK     02_diagrama_de_classes_p1: classe ConfiguracaoLoader existe no código
+OK     02_diagrama_de_classes_p1: classe ChavesConfiguracao existe no código
+OK     02_diagrama_de_classes_p1: classe Credencial existe no código
+OK     02_diagrama_de_classes_p1: classe PerfilConexao existe no código
+OK     02_diagrama_de_classes_p1: classe Cliente existe no código
+OK     02_diagrama_de_classes_p1: classe Funcionario existe no código
+OK     02_diagrama_de_classes_p1: classe Jogo existe no código
+OK     02_diagrama_de_classes_p1: classe Midia existe no código
+OK     02_diagrama_de_classes_p1: classe RegistroCatalogo existe no código
+OK     02_diagrama_de_classes_p1: classe OpcaoJogoPlataforma existe no código
+OK     02_diagrama_de_classes_p1: classe ClienteOpcaoLocacao existe no código
+OK     02_diagrama_de_classes_p1: classe MidiaOpcaoLocacao existe no código
+OK     02_diagrama_de_classes_p1: classe ItemLocacaoAtiva existe no código
+OK     02_diagrama_de_classes_p1: classe LocacaoAtrasada existe no código
+OK     02_diagrama_de_classes_p1: classe ItemHistoricoLocacao existe no código
+OK     02_diagrama_de_classes_p1: classe MidiaManutencao existe no código
+OK     02_diagrama_de_classes_p1: classe PainelConsultas existe no código
+OK     02_diagrama_de_classes_p1: classe JogoMaisAlugado existe no código
+OK     02_diagrama_de_classes_p1: classe FaturamentoMensal existe no código
+OK     02_diagrama_de_classes_p1: classe RegistroAuditoria existe no código
+OK     02_diagrama_de_classes_p1: classe MidiaFisica existe no código
+OK     02_diagrama_de_classes_p1: classe MidiaDigital existe no código
+OK     02_diagrama_de_classes_p1: classe DetalheMidia existe no código
+OK     02_diagrama_de_classes_p1: classe PixelRentException existe no código
+OK     02_diagrama_de_classes_p1: classe AcessoNegadoException existe no código
+OK     02_diagrama_de_classes_p1: classe DadosInvalidosException existe no código
+OK     02_diagrama_de_classes_p1: classe FalhaTecnicaException existe no código
+OK     02_diagrama_de_classes_p1: classe ConfiguracaoException existe no código
+OK     02_diagrama_de_classes_p1: classe App existe no código
+OK     02_diagrama_de_classes_p1: classe JanelaPrincipal existe no código
+OK     02_diagrama_de_classes_p1: classe LoginDialog existe no código
+OK     02_diagrama_de_classes_p1: PixelRentException inh RuntimeException
+OK     02_diagrama_de_classes_p1: AcessoNegadoException inh PixelRentException
+OK     02_diagrama_de_classes_p1: DadosInvalidosException inh PixelRentException
+OK     02_diagrama_de_classes_p1: FalhaTecnicaException inh PixelRentException
+OK     02_diagrama_de_classes_p1: ConfiguracaoException inh PixelRentException
+OK     02_diagrama_de_classes_p1: AutenticacaoWebProvider impl AuthenticationProvider
+OK     02_diagrama_de_classes_p1: JanelaPrincipal inh JFrame
+OK     02_diagrama_de_classes_p1: LoginDialog inh JDialog
+OK     02_diagrama_de_classes_p1: GeneroService inh CatalogoNomeService
+OK     02_diagrama_de_classes_p1: PlataformaService inh CatalogoNomeService
+OK     02_diagrama_de_classes_p1: GeneroDao inh CatalogoNomeDao
+OK     02_diagrama_de_classes_p1: PlataformaDao inh CatalogoNomeDao
+OK     02_diagrama_de_classes_p1: MidiaFisica impl DetalheMidia
+OK     02_diagrama_de_classes_p1: MidiaDigital impl DetalheMidia
+OK     02a_classes_seguranca_infraestrutura: classe ConfiguracaoSegurancaWeb existe no código
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoSegurancaWeb.autenticacaoWebProvider (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoSegurancaWeb.filtroSeguranca() existe
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoSegurancaWeb.filtroSeguranca() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: classe AutenticacaoWebProvider existe no código
+OK     02a_classes_seguranca_infraestrutura: AutenticacaoWebProvider.autenticacaoService (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: AutenticacaoWebProvider.politicaAcesso (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: AutenticacaoWebProvider.authenticate() existe
+OK     02a_classes_seguranca_infraestrutura: AutenticacaoWebProvider.authenticate() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: AutenticacaoWebProvider.supports() existe
+OK     02a_classes_seguranca_infraestrutura: AutenticacaoWebProvider.supports() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: classe ConfiguracaoDependenciasWeb existe no código
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoDependenciasWeb.configuracaoBanco() existe
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoDependenciasWeb.configuracaoBanco() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoDependenciasWeb.connectionProvider() existe
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoDependenciasWeb.connectionProvider() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoDependenciasWeb.politicaAcesso() existe
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoDependenciasWeb.politicaAcesso() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: classe AtributosMenuWeb existe no código
+OK     02a_classes_seguranca_infraestrutura: AtributosMenuWeb.politicaAcesso (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: AtributosMenuWeb.adicionarPermissoes() existe
+OK     02a_classes_seguranca_infraestrutura: AtributosMenuWeb.adicionarPermissoes() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: classe PermissoesMenuWeb existe no código
+OK     02a_classes_seguranca_infraestrutura: PermissoesMenuWeb.politicaAcesso (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: PermissoesMenuWeb.adicionarPermissoes() existe
+OK     02a_classes_seguranca_infraestrutura: PermissoesMenuWeb.adicionarPermissoes() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: classe TratamentoErrosWeb existe no código
+OK     02a_classes_seguranca_infraestrutura: TratamentoErrosWeb.LOGGER (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: TratamentoErrosWeb.tratarAcessoNegado() existe
+OK     02a_classes_seguranca_infraestrutura: TratamentoErrosWeb.tratarAcessoNegado() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: TratamentoErrosWeb.tratarDadosInvalidos() existe
+OK     02a_classes_seguranca_infraestrutura: TratamentoErrosWeb.tratarDadosInvalidos() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: TratamentoErrosWeb.tratarFalhaTecnica() existe
+OK     02a_classes_seguranca_infraestrutura: TratamentoErrosWeb.tratarFalhaTecnica() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: TratamentoErrosWeb.tratarErroAplicacao() existe
+OK     02a_classes_seguranca_infraestrutura: TratamentoErrosWeb.tratarErroAplicacao() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: classe AutenticacaoService existe no código
+OK     02a_classes_seguranca_infraestrutura: AutenticacaoService.connectionProvider (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: AutenticacaoService.autenticacaoDao (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: AutenticacaoService.autenticar() existe
+OK     02a_classes_seguranca_infraestrutura: AutenticacaoService.autenticar() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: classe AutenticacaoDao existe no código
+OK     02a_classes_seguranca_infraestrutura: AutenticacaoDao.autenticar() existe
+OK     02a_classes_seguranca_infraestrutura: AutenticacaoDao.autenticar() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: classe PoliticaAcesso existe no código
+OK     02a_classes_seguranca_infraestrutura: PoliticaAcesso.PERMISSOES_FUNCIONARIO (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: PoliticaAcesso.PERMISSOES_ADMINISTRADOR (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: PoliticaAcesso.podeAcessar() existe
+OK     02a_classes_seguranca_infraestrutura: PoliticaAcesso.podeAcessar() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: PoliticaAcesso.permissoesPara() existe
+OK     02a_classes_seguranca_infraestrutura: PoliticaAcesso.permissoesPara() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: PoliticaAcesso.exigir() existe
+OK     02a_classes_seguranca_infraestrutura: PoliticaAcesso.exigir() declarado como public (código: ['pacote', 'public'])
+OK     02a_classes_seguranca_infraestrutura: PoliticaAcesso.exigir() existe
+OK     02a_classes_seguranca_infraestrutura: PoliticaAcesso.exigir() declarado como public (código: ['pacote', 'public'])
+OK     02a_classes_seguranca_infraestrutura: classe Sessao existe no código
+OK     02a_classes_seguranca_infraestrutura: componentes do record Sessao = ['idFuncionario', 'nome', 'perfil']
+OK     02a_classes_seguranca_infraestrutura: Sessao.idFuncionario (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: Sessao.nome (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: Sessao.perfil (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: Sessao.perfilConexao() existe
+OK     02a_classes_seguranca_infraestrutura: classe PerfilFuncionario existe no código
+OK     02a_classes_seguranca_infraestrutura: PerfilFuncionario.descricao (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: PerfilFuncionario.FUNCIONARIO (valor do enum) existe
+OK     02a_classes_seguranca_infraestrutura: PerfilFuncionario.ADMINISTRADOR (valor do enum) existe
+OK     02a_classes_seguranca_infraestrutura: PerfilFuncionario.deBanco() existe
+OK     02a_classes_seguranca_infraestrutura: PerfilFuncionario.perfilConexao() existe
+OK     02a_classes_seguranca_infraestrutura: PerfilFuncionario.descricao() existe
+OK     02a_classes_seguranca_infraestrutura: classe Permissao existe no código
+OK     02a_classes_seguranca_infraestrutura: Permissao.CLIENTES (valor do enum) existe
+OK     02a_classes_seguranca_infraestrutura: Permissao.LOCACOES (valor do enum) existe
+OK     02a_classes_seguranca_infraestrutura: Permissao.DEVOLUCOES (valor do enum) existe
+OK     02a_classes_seguranca_infraestrutura: Permissao.CONSULTAS (valor do enum) existe
+OK     02a_classes_seguranca_infraestrutura: Permissao.JOGOS (valor do enum) existe
+OK     02a_classes_seguranca_infraestrutura: Permissao.JOGOS_EXCLUIR (valor do enum) existe
+OK     02a_classes_seguranca_infraestrutura: Permissao.JOGOS_PLATAFORMAS (valor do enum) existe
+OK     02a_classes_seguranca_infraestrutura: Permissao.GENEROS (valor do enum) existe
+OK     02a_classes_seguranca_infraestrutura: Permissao.PLATAFORMAS (valor do enum) existe
+OK     02a_classes_seguranca_infraestrutura: Permissao.MIDIAS (valor do enum) existe
+OK     02a_classes_seguranca_infraestrutura: Permissao.FUNCIONARIOS (valor do enum) existe
+OK     02a_classes_seguranca_infraestrutura: Permissao.MANUTENCAO (valor do enum) existe
+OK     02a_classes_seguranca_infraestrutura: Permissao.RELATORIO_JOGOS_MAIS_ALUGADOS (valor do enum) existe
+OK     02a_classes_seguranca_infraestrutura: Permissao.RELATORIO_FATURAMENTO_MENSAL (valor do enum) existe
+OK     02a_classes_seguranca_infraestrutura: Permissao.AUDITORIA (valor do enum) existe
+OK     02a_classes_seguranca_infraestrutura: classe ContextoSessao existe no código
+OK     02a_classes_seguranca_infraestrutura: ContextoSessao.sessaoAtual (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: ContextoSessao.iniciar() existe
+OK     02a_classes_seguranca_infraestrutura: ContextoSessao.iniciar() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: ContextoSessao.sessaoAtual() existe
+OK     02a_classes_seguranca_infraestrutura: ContextoSessao.sessaoAtual() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: ContextoSessao.exigirSessao() existe
+OK     02a_classes_seguranca_infraestrutura: ContextoSessao.exigirSessao() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: ContextoSessao.encerrar() existe
+OK     02a_classes_seguranca_infraestrutura: ContextoSessao.encerrar() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: classe ConnectionProvider existe no código
+OK     02a_classes_seguranca_infraestrutura: ConnectionProvider.NOME_APLICACAO (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: ConnectionProvider.TIMEOUT_CONEXAO_SEGUNDOS (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: ConnectionProvider.OPCAO_SOMENTE_LEITURA (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: ConnectionProvider.configuracao (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: ConnectionProvider.abrir() existe
+OK     02a_classes_seguranca_infraestrutura: ConnectionProvider.abrir() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: ConnectionProvider.abrirSomenteLeitura() existe
+OK     02a_classes_seguranca_infraestrutura: ConnectionProvider.abrirSomenteLeitura() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: ConnectionProvider.montarPropriedades() existe
+OK     02a_classes_seguranca_infraestrutura: ConnectionProvider.montarPropriedades() declarado como pacote (código: ['pacote'])
+OK     02a_classes_seguranca_infraestrutura: classe ConfiguracaoBanco existe no código
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoBanco.host (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoBanco.porta (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoBanco.nomeBanco (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoBanco.credenciais (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoBanco.credencial() existe
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoBanco.credencial() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoBanco.possuiCredencial() existe
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoBanco.possuiCredencial() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoBanco.comBanco() existe
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoBanco.comBanco() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoBanco.urlJdbc() existe
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoBanco.urlJdbc() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoBanco.toString() existe
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoBanco.toString() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: classe ConfiguracaoLoader existe no código
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoLoader.HOST_PADRAO (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoLoader.PORTA_PADRAO (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoLoader.ARQUIVO_PADRAO (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoLoader.carregar() existe
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoLoader.carregar() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoLoader.carregar() existe
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoLoader.carregar() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: classe ChavesConfiguracao existe no código
+OK     02a_classes_seguranca_infraestrutura: ChavesConfiguracao.HOST (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: ChavesConfiguracao.PORTA (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: ChavesConfiguracao.BANCO (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: ChavesConfiguracao.VARIAVEL_ARQUIVO (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: ChavesConfiguracao.variavelDe() existe
+OK     02a_classes_seguranca_infraestrutura: ChavesConfiguracao.variavelDe() declarado como public (código: ['public'])
+OK     02a_classes_seguranca_infraestrutura: classe Credencial existe no código
+OK     02a_classes_seguranca_infraestrutura: componentes do record Credencial = ['usuario', 'senha']
+OK     02a_classes_seguranca_infraestrutura: Credencial.usuario (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: Credencial.senha (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: Credencial.toString() existe
+OK     02a_classes_seguranca_infraestrutura: classe PerfilConexao existe no código
+OK     02a_classes_seguranca_infraestrutura: PerfilConexao.chave (atributo) existe
+OK     02a_classes_seguranca_infraestrutura: PerfilConexao.ATENDENTE (valor do enum) existe
+OK     02a_classes_seguranca_infraestrutura: PerfilConexao.ADMINISTRADOR (valor do enum) existe
+OK     02a_classes_seguranca_infraestrutura: PerfilConexao.chaveUsuario() existe
+OK     02a_classes_seguranca_infraestrutura: PerfilConexao.chaveSenha() existe
+OK     02a_classes_seguranca_infraestrutura: classe PixelRentException existe no código
+OK     02a_classes_seguranca_infraestrutura: classe AcessoNegadoException existe no código
+OK     02a_classes_seguranca_infraestrutura: classe DadosInvalidosException existe no código
+OK     02a_classes_seguranca_infraestrutura: classe FalhaTecnicaException existe no código
+OK     02a_classes_seguranca_infraestrutura: classe ConfiguracaoException existe no código
+OK     02a_classes_seguranca_infraestrutura: AutenticacaoWebProvider impl AuthenticationProvider
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoSegurancaWeb referencia AutenticacaoWebProvider (assoc)
+OK     02a_classes_seguranca_infraestrutura: AutenticacaoWebProvider referencia AutenticacaoService (assoc)
+OK     02a_classes_seguranca_infraestrutura: AutenticacaoWebProvider referencia PoliticaAcesso (assoc)
+OK     02a_classes_seguranca_infraestrutura: AutenticacaoService referencia AutenticacaoDao (assoc)
+OK     02a_classes_seguranca_infraestrutura: AutenticacaoService referencia ConnectionProvider (assoc)
+OK     02a_classes_seguranca_infraestrutura: AtributosMenuWeb referencia PoliticaAcesso (assoc)
+OK     02a_classes_seguranca_infraestrutura: PermissoesMenuWeb referencia PoliticaAcesso (assoc)
+OK     02a_classes_seguranca_infraestrutura: Sessao referencia PerfilFuncionario (assoc)
+OK     02a_classes_seguranca_infraestrutura: ContextoSessao referencia Sessao (agg)
+OK     02a_classes_seguranca_infraestrutura: ConnectionProvider referencia ConfiguracaoBanco (assoc)
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoBanco referencia Credencial (comp)
+OK     02a_classes_seguranca_infraestrutura: PixelRentException inh RuntimeException
+OK     02a_classes_seguranca_infraestrutura: AcessoNegadoException inh PixelRentException
+OK     02a_classes_seguranca_infraestrutura: DadosInvalidosException inh PixelRentException
+OK     02a_classes_seguranca_infraestrutura: FalhaTecnicaException inh PixelRentException
+OK     02a_classes_seguranca_infraestrutura: ConfiguracaoException inh PixelRentException
+OK     02b_classes_operacoes_locacao: classe LocacaoController existe no código
+OK     02b_classes_operacoes_locacao: LocacaoController.service (atributo) existe
+OK     02b_classes_operacoes_locacao: LocacaoController.listar() existe
+OK     02b_classes_operacoes_locacao: LocacaoController.listar() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: LocacaoController.nova() existe
+OK     02b_classes_operacoes_locacao: LocacaoController.nova() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: LocacaoController.criar() existe
+OK     02b_classes_operacoes_locacao: LocacaoController.criar() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: LocacaoController.prepararFormulario() existe
+OK     02b_classes_operacoes_locacao: LocacaoController.prepararFormulario() declarado como private (código: ['pacote', 'private'])
+OK     02b_classes_operacoes_locacao: classe LocacaoForm existe no código
+OK     02b_classes_operacoes_locacao: LocacaoForm.idCliente (atributo) existe
+OK     02b_classes_operacoes_locacao: LocacaoForm.idsMidias (atributo) existe
+OK     02b_classes_operacoes_locacao: LocacaoForm.dias (atributo) existe
+OK     02b_classes_operacoes_locacao: LocacaoForm.getIdCliente() existe
+OK     02b_classes_operacoes_locacao: LocacaoForm.getIdCliente() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: LocacaoForm.setIdCliente() existe
+OK     02b_classes_operacoes_locacao: LocacaoForm.setIdCliente() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: LocacaoForm.setIdCliente() existe
+OK     02b_classes_operacoes_locacao: LocacaoForm.setIdCliente() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: LocacaoForm.getIdsMidias() existe
+OK     02b_classes_operacoes_locacao: LocacaoForm.getIdsMidias() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: LocacaoForm.setIdsMidias() existe
+OK     02b_classes_operacoes_locacao: LocacaoForm.setIdsMidias() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: LocacaoForm.setIdsMidias() existe
+OK     02b_classes_operacoes_locacao: LocacaoForm.setIdsMidias() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: LocacaoForm.getDias() existe
+OK     02b_classes_operacoes_locacao: LocacaoForm.getDias() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: LocacaoForm.setDias() existe
+OK     02b_classes_operacoes_locacao: LocacaoForm.setDias() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: LocacaoForm.setDias() existe
+OK     02b_classes_operacoes_locacao: LocacaoForm.setDias() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: classe DevolucaoController existe no código
+OK     02b_classes_operacoes_locacao: DevolucaoController.service (atributo) existe
+OK     02b_classes_operacoes_locacao: DevolucaoController.listar() existe
+OK     02b_classes_operacoes_locacao: DevolucaoController.listar() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: DevolucaoController.devolver() existe
+OK     02b_classes_operacoes_locacao: DevolucaoController.devolver() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: classe ManutencaoController existe no código
+OK     02b_classes_operacoes_locacao: ManutencaoController.service (atributo) existe
+OK     02b_classes_operacoes_locacao: ManutencaoController.listar() existe
+OK     02b_classes_operacoes_locacao: ManutencaoController.listar() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: ManutencaoController.liberar() existe
+OK     02b_classes_operacoes_locacao: ManutencaoController.liberar() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: classe ConsultaController existe no código
+OK     02b_classes_operacoes_locacao: ConsultaController.service (atributo) existe
+OK     02b_classes_operacoes_locacao: ConsultaController.consultar() existe
+OK     02b_classes_operacoes_locacao: ConsultaController.consultar() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: classe RelatorioJogosMaisAlugadosController existe no código
+OK     02b_classes_operacoes_locacao: RelatorioJogosMaisAlugadosController.service (atributo) existe
+OK     02b_classes_operacoes_locacao: RelatorioJogosMaisAlugadosController.listar() existe
+OK     02b_classes_operacoes_locacao: RelatorioJogosMaisAlugadosController.listar() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: classe RelatorioFaturamentoMensalController existe no código
+OK     02b_classes_operacoes_locacao: RelatorioFaturamentoMensalController.service (atributo) existe
+OK     02b_classes_operacoes_locacao: RelatorioFaturamentoMensalController.listar() existe
+OK     02b_classes_operacoes_locacao: RelatorioFaturamentoMensalController.listar() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: classe AuditoriaController existe no código
+OK     02b_classes_operacoes_locacao: AuditoriaController.service (atributo) existe
+OK     02b_classes_operacoes_locacao: AuditoriaController.listar() existe
+OK     02b_classes_operacoes_locacao: AuditoriaController.listar() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: classe OperacaoService existe no código
+OK     02b_classes_operacoes_locacao: OperacaoService.RESTRICAO_MIDIA_LOCACAO_ABERTA (atributo) existe
+OK     02b_classes_operacoes_locacao: OperacaoService.MENSAGEM_MIDIA_INDISPONIVEL (atributo) existe
+OK     02b_classes_operacoes_locacao: OperacaoService.MENSAGEM_UNICIDADE_GENERICA (atributo) existe
+OK     02b_classes_operacoes_locacao: OperacaoService.provider (atributo) existe
+OK     02b_classes_operacoes_locacao: OperacaoService.dao (atributo) existe
+OK     02b_classes_operacoes_locacao: OperacaoService.politica (atributo) existe
+OK     02b_classes_operacoes_locacao: OperacaoService.listarLocacoesAtivas() existe
+OK     02b_classes_operacoes_locacao: OperacaoService.listarLocacoesAtivas() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: OperacaoService.listarClientesAtivos() existe
+OK     02b_classes_operacoes_locacao: OperacaoService.listarClientesAtivos() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: OperacaoService.listarMidiasDisponiveis() existe
+OK     02b_classes_operacoes_locacao: OperacaoService.listarMidiasDisponiveis() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: OperacaoService.criarLocacao() existe
+OK     02b_classes_operacoes_locacao: OperacaoService.criarLocacao() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: OperacaoService.listarItensPendentes() existe
+OK     02b_classes_operacoes_locacao: OperacaoService.listarItensPendentes() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: OperacaoService.registrarDevolucao() existe
+OK     02b_classes_operacoes_locacao: OperacaoService.registrarDevolucao() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: OperacaoService.listarManutencao() existe
+OK     02b_classes_operacoes_locacao: OperacaoService.listarManutencao() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: OperacaoService.liberarManutencao() existe
+OK     02b_classes_operacoes_locacao: OperacaoService.liberarManutencao() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: OperacaoService.consultarPainel() existe
+OK     02b_classes_operacoes_locacao: OperacaoService.consultarPainel() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: OperacaoService.exigir() existe
+OK     02b_classes_operacoes_locacao: OperacaoService.exigir() declarado como private (código: ['pacote', 'private'])
+OK     02b_classes_operacoes_locacao: OperacaoService.traduzir() existe
+OK     02b_classes_operacoes_locacao: OperacaoService.traduzir() declarado como pacote (código: ['pacote'])
+OK     02b_classes_operacoes_locacao: OperacaoService.restricaoViolada() existe
+OK     02b_classes_operacoes_locacao: OperacaoService.restricaoViolada() declarado como pacote (código: ['pacote'])
+OK     02b_classes_operacoes_locacao: OperacaoService.mensagemCompleta() existe
+OK     02b_classes_operacoes_locacao: OperacaoService.mensagemCompleta() declarado como private (código: ['private'])
+OK     02b_classes_operacoes_locacao: classe RelatorioService existe no código
+OK     02b_classes_operacoes_locacao: RelatorioService.provider (atributo) existe
+OK     02b_classes_operacoes_locacao: RelatorioService.dao (atributo) existe
+OK     02b_classes_operacoes_locacao: RelatorioService.politica (atributo) existe
+OK     02b_classes_operacoes_locacao: RelatorioService.listarJogosMaisAlugados() existe
+OK     02b_classes_operacoes_locacao: RelatorioService.listarJogosMaisAlugados() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: RelatorioService.listarFaturamentoMensal() existe
+OK     02b_classes_operacoes_locacao: RelatorioService.listarFaturamentoMensal() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: classe AuditoriaService existe no código
+OK     02b_classes_operacoes_locacao: AuditoriaService.OPERACOES (atributo) existe
+OK     02b_classes_operacoes_locacao: AuditoriaService.provider (atributo) existe
+OK     02b_classes_operacoes_locacao: AuditoriaService.dao (atributo) existe
+OK     02b_classes_operacoes_locacao: AuditoriaService.politica (atributo) existe
+OK     02b_classes_operacoes_locacao: AuditoriaService.listar() existe
+OK     02b_classes_operacoes_locacao: AuditoriaService.listar() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: classe OperacaoDao existe no código
+OK     02b_classes_operacoes_locacao: OperacaoDao.listarClientesAtivos() existe
+OK     02b_classes_operacoes_locacao: OperacaoDao.listarClientesAtivos() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: OperacaoDao.listarMidiasDisponiveis() existe
+OK     02b_classes_operacoes_locacao: OperacaoDao.listarMidiasDisponiveis() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: OperacaoDao.realizarLocacao() existe
+OK     02b_classes_operacoes_locacao: OperacaoDao.realizarLocacao() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: OperacaoDao.listarLocacoesAtivas() existe
+OK     02b_classes_operacoes_locacao: OperacaoDao.listarLocacoesAtivas() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: OperacaoDao.listarItensPendentes() existe
+OK     02b_classes_operacoes_locacao: OperacaoDao.listarItensPendentes() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: OperacaoDao.registrarDevolucao() existe
+OK     02b_classes_operacoes_locacao: OperacaoDao.registrarDevolucao() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: OperacaoDao.listarAtrasadas() existe
+OK     02b_classes_operacoes_locacao: OperacaoDao.listarAtrasadas() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: OperacaoDao.listarHistorico() existe
+OK     02b_classes_operacoes_locacao: OperacaoDao.listarHistorico() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: OperacaoDao.listarMidiasManutencao() existe
+OK     02b_classes_operacoes_locacao: OperacaoDao.listarMidiasManutencao() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: OperacaoDao.liberarDaManutencao() existe
+OK     02b_classes_operacoes_locacao: OperacaoDao.liberarDaManutencao() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: OperacaoDao.contarMidiasDisponiveis() existe
+OK     02b_classes_operacoes_locacao: OperacaoDao.contarMidiasDisponiveis() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: OperacaoDao.executarComContextoAuditoria() existe
+OK     02b_classes_operacoes_locacao: OperacaoDao.executarComContextoAuditoria() declarado como private (código: ['private'])
+OK     02b_classes_operacoes_locacao: classe Transacao existe no código
+OK     02b_classes_operacoes_locacao: Transacao.executar() existe
+OK     02b_classes_operacoes_locacao: Transacao.executar() declarado como public (código: ['pacote', 'public'])
+OK     02b_classes_operacoes_locacao: Transacao.desfazer() existe
+OK     02b_classes_operacoes_locacao: Transacao.desfazer() declarado como private (código: ['pacote', 'private'])
+OK     02b_classes_operacoes_locacao: Transacao.restaurar() existe
+OK     02b_classes_operacoes_locacao: Transacao.restaurar() declarado como private (código: ['pacote', 'private'])
+OK     02b_classes_operacoes_locacao: classe Bloco existe no código
+OK     02b_classes_operacoes_locacao: Bloco aninhada em Transacao
+OK     02b_classes_operacoes_locacao: Bloco.executar() existe
+OK     02b_classes_operacoes_locacao: classe FuncionarioService existe no código
+OK     02b_classes_operacoes_locacao: classe JogoService existe no código
+OK     02b_classes_operacoes_locacao: classe MidiaService existe no código
+OK     02b_classes_operacoes_locacao: classe RelatorioDao existe no código
+OK     02b_classes_operacoes_locacao: RelatorioDao.listarJogosMaisAlugados() existe
+OK     02b_classes_operacoes_locacao: RelatorioDao.listarJogosMaisAlugados() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: RelatorioDao.listarFaturamentoMensal() existe
+OK     02b_classes_operacoes_locacao: RelatorioDao.listarFaturamentoMensal() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: classe AuditoriaDao existe no código
+OK     02b_classes_operacoes_locacao: AuditoriaDao.listar() existe
+OK     02b_classes_operacoes_locacao: AuditoriaDao.listar() declarado como public (código: ['public'])
+OK     02b_classes_operacoes_locacao: classe PoliticaAcesso existe no código
+OK     02b_classes_operacoes_locacao: classe Sessao existe no código
+OK     02b_classes_operacoes_locacao: classe ConnectionProvider existe no código
+OK     02b_classes_operacoes_locacao: classe ClienteOpcaoLocacao existe no código
+OK     02b_classes_operacoes_locacao: componentes do record ClienteOpcaoLocacao = ['idCliente', 'nome']
+OK     02b_classes_operacoes_locacao: ClienteOpcaoLocacao.idCliente (atributo) existe
+OK     02b_classes_operacoes_locacao: ClienteOpcaoLocacao.nome (atributo) existe
+OK     02b_classes_operacoes_locacao: classe MidiaOpcaoLocacao existe no código
+OK     02b_classes_operacoes_locacao: componentes do record MidiaOpcaoLocacao = ['idMidia', 'tituloJogo', 'genero', 'plataforma', 'tipo', 'identificador', 'valorDiaria']
+OK     02b_classes_operacoes_locacao: MidiaOpcaoLocacao.idMidia (atributo) existe
+OK     02b_classes_operacoes_locacao: MidiaOpcaoLocacao.tituloJogo (atributo) existe
+OK     02b_classes_operacoes_locacao: MidiaOpcaoLocacao.genero (atributo) existe
+OK     02b_classes_operacoes_locacao: MidiaOpcaoLocacao.plataforma (atributo) existe
+OK     02b_classes_operacoes_locacao: MidiaOpcaoLocacao.tipo (atributo) existe
+OK     02b_classes_operacoes_locacao: MidiaOpcaoLocacao.identificador (atributo) existe
+OK     02b_classes_operacoes_locacao: MidiaOpcaoLocacao.valorDiaria (atributo) existe
+OK     02b_classes_operacoes_locacao: classe ItemLocacaoAtiva existe no código
+OK     02b_classes_operacoes_locacao: componentes do record ItemLocacaoAtiva = ['idLocacao', 'idItemLocacao', 'idMidia', 'cliente', 'funcionario', 'tituloJogo', 'plataforma', 'dataLocacao', 'prazoDevolucao', 'status', 'valorDiaria']
+OK     02b_classes_operacoes_locacao: ItemLocacaoAtiva.idLocacao (atributo) existe
+OK     02b_classes_operacoes_locacao: ItemLocacaoAtiva.idItemLocacao (atributo) existe
+OK     02b_classes_operacoes_locacao: ItemLocacaoAtiva.idMidia (atributo) existe
+OK     02b_classes_operacoes_locacao: ItemLocacaoAtiva.cliente (atributo) existe
+OK     02b_classes_operacoes_locacao: ItemLocacaoAtiva.funcionario (atributo) existe
+OK     02b_classes_operacoes_locacao: ItemLocacaoAtiva.tituloJogo (atributo) existe
+OK     02b_classes_operacoes_locacao: ItemLocacaoAtiva.plataforma (atributo) existe
+OK     02b_classes_operacoes_locacao: ItemLocacaoAtiva.dataLocacao (atributo) existe
+OK     02b_classes_operacoes_locacao: ItemLocacaoAtiva.prazoDevolucao (atributo) existe
+OK     02b_classes_operacoes_locacao: ItemLocacaoAtiva.status (atributo) existe
+OK     02b_classes_operacoes_locacao: ItemLocacaoAtiva.valorDiaria (atributo) existe
+OK     02b_classes_operacoes_locacao: classe LocacaoAtrasada existe no código
+OK     02b_classes_operacoes_locacao: componentes do record LocacaoAtrasada = ['idLocacao', 'cliente', 'telefone', 'tituloJogo', 'prazoDevolucao', 'diasAtraso', 'multaEstimada']
+OK     02b_classes_operacoes_locacao: LocacaoAtrasada.idLocacao (atributo) existe
+OK     02b_classes_operacoes_locacao: LocacaoAtrasada.cliente (atributo) existe
+OK     02b_classes_operacoes_locacao: LocacaoAtrasada.telefone (atributo) existe
+OK     02b_classes_operacoes_locacao: LocacaoAtrasada.tituloJogo (atributo) existe
+OK     02b_classes_operacoes_locacao: LocacaoAtrasada.prazoDevolucao (atributo) existe
+OK     02b_classes_operacoes_locacao: LocacaoAtrasada.diasAtraso (atributo) existe
+OK     02b_classes_operacoes_locacao: LocacaoAtrasada.multaEstimada (atributo) existe
+OK     02b_classes_operacoes_locacao: classe ItemHistoricoLocacao existe no código
+OK     02b_classes_operacoes_locacao: componentes do record ItemHistoricoLocacao = ['idCliente', 'cliente', 'idLocacao', 'tituloJogo', 'plataforma', 'dataLocacao', 'dataDevolucao', 'valorDiaria', 'multa', 'status']
+OK     02b_classes_operacoes_locacao: ItemHistoricoLocacao.idCliente (atributo) existe
+OK     02b_classes_operacoes_locacao: ItemHistoricoLocacao.cliente (atributo) existe
+OK     02b_classes_operacoes_locacao: ItemHistoricoLocacao.idLocacao (atributo) existe
+OK     02b_classes_operacoes_locacao: ItemHistoricoLocacao.tituloJogo (atributo) existe
+OK     02b_classes_operacoes_locacao: ItemHistoricoLocacao.plataforma (atributo) existe
+OK     02b_classes_operacoes_locacao: ItemHistoricoLocacao.dataLocacao (atributo) existe
+OK     02b_classes_operacoes_locacao: ItemHistoricoLocacao.dataDevolucao (atributo) existe
+OK     02b_classes_operacoes_locacao: ItemHistoricoLocacao.valorDiaria (atributo) existe
+OK     02b_classes_operacoes_locacao: ItemHistoricoLocacao.multa (atributo) existe
+OK     02b_classes_operacoes_locacao: ItemHistoricoLocacao.status (atributo) existe
+OK     02b_classes_operacoes_locacao: classe MidiaManutencao existe no código
+OK     02b_classes_operacoes_locacao: componentes do record MidiaManutencao = ['idMidia', 'tituloJogo', 'plataforma', 'tipo', 'identificador', 'validadeLicenca']
+OK     02b_classes_operacoes_locacao: MidiaManutencao.idMidia (atributo) existe
+OK     02b_classes_operacoes_locacao: MidiaManutencao.tituloJogo (atributo) existe
+OK     02b_classes_operacoes_locacao: MidiaManutencao.plataforma (atributo) existe
+OK     02b_classes_operacoes_locacao: MidiaManutencao.tipo (atributo) existe
+OK     02b_classes_operacoes_locacao: MidiaManutencao.identificador (atributo) existe
+OK     02b_classes_operacoes_locacao: MidiaManutencao.validadeLicenca (atributo) existe
+OK     02b_classes_operacoes_locacao: classe PainelConsultas existe no código
+OK     02b_classes_operacoes_locacao: componentes do record PainelConsultas = ['locacoesAtivas', 'locacoesAtrasadas', 'historico', 'midiasDisponiveis']
+OK     02b_classes_operacoes_locacao: PainelConsultas.locacoesAtivas (atributo) existe
+OK     02b_classes_operacoes_locacao: PainelConsultas.locacoesAtrasadas (atributo) existe
+OK     02b_classes_operacoes_locacao: PainelConsultas.historico (atributo) existe
+OK     02b_classes_operacoes_locacao: PainelConsultas.midiasDisponiveis (atributo) existe
+OK     02b_classes_operacoes_locacao: classe JogoMaisAlugado existe no código
+OK     02b_classes_operacoes_locacao: componentes do record JogoMaisAlugado = ['titulo', 'genero', 'vezesAlugado']
+OK     02b_classes_operacoes_locacao: JogoMaisAlugado.titulo (atributo) existe
+OK     02b_classes_operacoes_locacao: JogoMaisAlugado.genero (atributo) existe
+OK     02b_classes_operacoes_locacao: JogoMaisAlugado.vezesAlugado (atributo) existe
+OK     02b_classes_operacoes_locacao: classe FaturamentoMensal existe no código
+OK     02b_classes_operacoes_locacao: componentes do record FaturamentoMensal = ['mes', 'quantidadeLocacoes', 'faturamento']
+OK     02b_classes_operacoes_locacao: FaturamentoMensal.mes (atributo) existe
+OK     02b_classes_operacoes_locacao: FaturamentoMensal.quantidadeLocacoes (atributo) existe
+OK     02b_classes_operacoes_locacao: FaturamentoMensal.faturamento (atributo) existe
+OK     02b_classes_operacoes_locacao: classe RegistroAuditoria existe no código
+OK     02b_classes_operacoes_locacao: componentes do record RegistroAuditoria = ['idAuditoria', 'idLocacao', 'operacao', 'usuarioBanco', 'dataHora', 'idFuncionarioAcao', 'nomeFuncionario', 'dadosAntigosJson', 'dadosNovosJson']
+OK     02b_classes_operacoes_locacao: RegistroAuditoria.idAuditoria (atributo) existe
+OK     02b_classes_operacoes_locacao: RegistroAuditoria.idLocacao (atributo) existe
+OK     02b_classes_operacoes_locacao: RegistroAuditoria.operacao (atributo) existe
+OK     02b_classes_operacoes_locacao: RegistroAuditoria.usuarioBanco (atributo) existe
+OK     02b_classes_operacoes_locacao: RegistroAuditoria.dataHora (atributo) existe
+OK     02b_classes_operacoes_locacao: RegistroAuditoria.idFuncionarioAcao (atributo) existe
+OK     02b_classes_operacoes_locacao: RegistroAuditoria.nomeFuncionario (atributo) existe
+OK     02b_classes_operacoes_locacao: RegistroAuditoria.dadosAntigosJson (atributo) existe
+OK     02b_classes_operacoes_locacao: RegistroAuditoria.dadosNovosJson (atributo) existe
+OK     02b_classes_operacoes_locacao: LocacaoController referencia OperacaoService (assoc)
+OK     02b_classes_operacoes_locacao: DevolucaoController referencia OperacaoService (assoc)
+OK     02b_classes_operacoes_locacao: ManutencaoController referencia OperacaoService (assoc)
+OK     02b_classes_operacoes_locacao: ConsultaController referencia OperacaoService (assoc)
+OK     02b_classes_operacoes_locacao: RelatorioJogosMaisAlugadosController referencia RelatorioService (assoc)
+OK     02b_classes_operacoes_locacao: RelatorioFaturamentoMensalController referencia RelatorioService (assoc)
+OK     02b_classes_operacoes_locacao: AuditoriaController referencia AuditoriaService (assoc)
+OK     02b_classes_operacoes_locacao: OperacaoService referencia OperacaoDao (assoc)
+OK     02b_classes_operacoes_locacao: RelatorioService referencia RelatorioDao (assoc)
+OK     02b_classes_operacoes_locacao: AuditoriaService referencia AuditoriaDao (assoc)
+OK     02b_classes_operacoes_locacao: OperacaoService referencia PoliticaAcesso (assoc)
+OK     02b_classes_operacoes_locacao: OperacaoService referencia ConnectionProvider (assoc)
+OK     02b_classes_operacoes_locacao: RelatorioService referencia PoliticaAcesso (assoc)
+OK     02b_classes_operacoes_locacao: RelatorioService referencia ConnectionProvider (assoc)
+OK     02b_classes_operacoes_locacao: AuditoriaService referencia PoliticaAcesso (assoc)
+OK     02b_classes_operacoes_locacao: AuditoriaService referencia ConnectionProvider (assoc)
+OK     02b_classes_operacoes_locacao: PainelConsultas referencia ItemLocacaoAtiva (comp)
+OK     02b_classes_operacoes_locacao: PainelConsultas referencia LocacaoAtrasada (comp)
+OK     02b_classes_operacoes_locacao: PainelConsultas referencia ItemHistoricoLocacao (comp)
+OK     02c_classes_cadastros: classe ClienteController existe no código
+OK     02c_classes_cadastros: ClienteController.clienteService (atributo) existe
+OK     02c_classes_cadastros: ClienteController.listar() existe
+OK     02c_classes_cadastros: ClienteController.listar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: ClienteController.novo() existe
+OK     02c_classes_cadastros: ClienteController.novo() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: ClienteController.cadastrar() existe
+OK     02c_classes_cadastros: ClienteController.cadastrar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: ClienteController.editar() existe
+OK     02c_classes_cadastros: ClienteController.editar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: ClienteController.atualizar() existe
+OK     02c_classes_cadastros: ClienteController.atualizar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: ClienteController.alterarSituacao() existe
+OK     02c_classes_cadastros: ClienteController.alterarSituacao() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: classe JogoController existe no código
+OK     02c_classes_cadastros: JogoController.service (atributo) existe
+OK     02c_classes_cadastros: JogoController.listar() existe
+OK     02c_classes_cadastros: JogoController.listar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoController.novo() existe
+OK     02c_classes_cadastros: JogoController.novo() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoController.cadastrar() existe
+OK     02c_classes_cadastros: JogoController.cadastrar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoController.editar() existe
+OK     02c_classes_cadastros: JogoController.editar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoController.atualizar() existe
+OK     02c_classes_cadastros: JogoController.atualizar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoController.excluir() existe
+OK     02c_classes_cadastros: JogoController.excluir() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: classe MidiaController existe no código
+OK     02c_classes_cadastros: MidiaController.service (atributo) existe
+OK     02c_classes_cadastros: MidiaController.listar() existe
+OK     02c_classes_cadastros: MidiaController.listar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: MidiaController.novo() existe
+OK     02c_classes_cadastros: MidiaController.novo() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: MidiaController.cadastrar() existe
+OK     02c_classes_cadastros: MidiaController.cadastrar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: MidiaController.editar() existe
+OK     02c_classes_cadastros: MidiaController.editar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: MidiaController.atualizar() existe
+OK     02c_classes_cadastros: MidiaController.atualizar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: MidiaController.excluir() existe
+OK     02c_classes_cadastros: MidiaController.excluir() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: classe GeneroController existe no código
+OK     02c_classes_cadastros: GeneroController.service (atributo) existe
+OK     02c_classes_cadastros: GeneroController.listar() existe
+OK     02c_classes_cadastros: GeneroController.listar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: GeneroController.novo() existe
+OK     02c_classes_cadastros: GeneroController.novo() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: GeneroController.cadastrar() existe
+OK     02c_classes_cadastros: GeneroController.cadastrar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: GeneroController.editar() existe
+OK     02c_classes_cadastros: GeneroController.editar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: GeneroController.atualizar() existe
+OK     02c_classes_cadastros: GeneroController.atualizar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: GeneroController.excluir() existe
+OK     02c_classes_cadastros: GeneroController.excluir() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: classe PlataformaController existe no código
+OK     02c_classes_cadastros: PlataformaController.service (atributo) existe
+OK     02c_classes_cadastros: PlataformaController.listar() existe
+OK     02c_classes_cadastros: PlataformaController.listar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: PlataformaController.novo() existe
+OK     02c_classes_cadastros: PlataformaController.novo() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: PlataformaController.cadastrar() existe
+OK     02c_classes_cadastros: PlataformaController.cadastrar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: PlataformaController.editar() existe
+OK     02c_classes_cadastros: PlataformaController.editar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: PlataformaController.atualizar() existe
+OK     02c_classes_cadastros: PlataformaController.atualizar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: PlataformaController.excluir() existe
+OK     02c_classes_cadastros: PlataformaController.excluir() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: classe FuncionarioController existe no código
+OK     02c_classes_cadastros: FuncionarioController.service (atributo) existe
+OK     02c_classes_cadastros: FuncionarioController.listar() existe
+OK     02c_classes_cadastros: FuncionarioController.listar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: FuncionarioController.novo() existe
+OK     02c_classes_cadastros: FuncionarioController.novo() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: FuncionarioController.cadastrar() existe
+OK     02c_classes_cadastros: FuncionarioController.cadastrar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: FuncionarioController.editar() existe
+OK     02c_classes_cadastros: FuncionarioController.editar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: FuncionarioController.atualizar() existe
+OK     02c_classes_cadastros: FuncionarioController.atualizar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: FuncionarioController.alterarSituacao() existe
+OK     02c_classes_cadastros: FuncionarioController.alterarSituacao() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: classe ClienteForm existe no código
+OK     02c_classes_cadastros: ClienteForm.nome (atributo) existe
+OK     02c_classes_cadastros: ClienteForm.cpf (atributo) existe
+OK     02c_classes_cadastros: ClienteForm.telefone (atributo) existe
+OK     02c_classes_cadastros: ClienteForm.email (atributo) existe
+OK     02c_classes_cadastros: classe JogoForm existe no código
+OK     02c_classes_cadastros: JogoForm.titulo (atributo) existe
+OK     02c_classes_cadastros: JogoForm.anoLancamento (atributo) existe
+OK     02c_classes_cadastros: JogoForm.classificacaoIndicativa (atributo) existe
+OK     02c_classes_cadastros: JogoForm.idGenero (atributo) existe
+OK     02c_classes_cadastros: JogoForm.plataformas (atributo) existe
+OK     02c_classes_cadastros: classe MidiaForm existe no código
+OK     02c_classes_cadastros: MidiaForm.idJogoPlataforma (atributo) existe
+OK     02c_classes_cadastros: MidiaForm.tipo (atributo) existe
+OK     02c_classes_cadastros: MidiaForm.valorDiaria (atributo) existe
+OK     02c_classes_cadastros: MidiaForm.codigoBarras (atributo) existe
+OK     02c_classes_cadastros: MidiaForm.estadoConservacao (atributo) existe
+OK     02c_classes_cadastros: MidiaForm.codigoLicenca (atributo) existe
+OK     02c_classes_cadastros: MidiaForm.validade (atributo) existe
+OK     02c_classes_cadastros: classe NomeCadastroForm existe no código
+OK     02c_classes_cadastros: NomeCadastroForm.nome (atributo) existe
+OK     02c_classes_cadastros: NomeCadastroForm.getNome() existe
+OK     02c_classes_cadastros: NomeCadastroForm.getNome() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: NomeCadastroForm.setNome() existe
+OK     02c_classes_cadastros: NomeCadastroForm.setNome() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: NomeCadastroForm.setNome() existe
+OK     02c_classes_cadastros: NomeCadastroForm.setNome() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: classe FuncionarioForm existe no código
+OK     02c_classes_cadastros: FuncionarioForm.nome (atributo) existe
+OK     02c_classes_cadastros: FuncionarioForm.cpf (atributo) existe
+OK     02c_classes_cadastros: FuncionarioForm.telefone (atributo) existe
+OK     02c_classes_cadastros: FuncionarioForm.email (atributo) existe
+OK     02c_classes_cadastros: FuncionarioForm.login (atributo) existe
+OK     02c_classes_cadastros: FuncionarioForm.senha (atributo) existe
+OK     02c_classes_cadastros: FuncionarioForm.confirmarSenha (atributo) existe
+OK     02c_classes_cadastros: FuncionarioForm.perfil (atributo) existe
+OK     02c_classes_cadastros: classe ClienteService existe no código
+OK     02c_classes_cadastros: ClienteService.connectionProvider (atributo) existe
+OK     02c_classes_cadastros: ClienteService.clienteDao (atributo) existe
+OK     02c_classes_cadastros: ClienteService.politicaAcesso (atributo) existe
+OK     02c_classes_cadastros: ClienteService.listar() existe
+OK     02c_classes_cadastros: ClienteService.listar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: ClienteService.buscarPorId() existe
+OK     02c_classes_cadastros: ClienteService.buscarPorId() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: ClienteService.cadastrar() existe
+OK     02c_classes_cadastros: ClienteService.cadastrar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: ClienteService.atualizar() existe
+OK     02c_classes_cadastros: ClienteService.atualizar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: ClienteService.alterarAtivo() existe
+OK     02c_classes_cadastros: ClienteService.alterarAtivo() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: classe JogoService existe no código
+OK     02c_classes_cadastros: JogoService.provider (atributo) existe
+OK     02c_classes_cadastros: JogoService.dao (atributo) existe
+OK     02c_classes_cadastros: JogoService.politica (atributo) existe
+OK     02c_classes_cadastros: JogoService.listar() existe
+OK     02c_classes_cadastros: JogoService.listar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoService.buscarPorId() existe
+OK     02c_classes_cadastros: JogoService.buscarPorId() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoService.listarGeneros() existe
+OK     02c_classes_cadastros: JogoService.listarGeneros() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoService.listarPlataformas() existe
+OK     02c_classes_cadastros: JogoService.listarPlataformas() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoService.listarPlataformas() existe
+OK     02c_classes_cadastros: JogoService.listarPlataformas() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoService.cadastrar() existe
+OK     02c_classes_cadastros: JogoService.cadastrar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoService.atualizar() existe
+OK     02c_classes_cadastros: JogoService.atualizar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoService.excluir() existe
+OK     02c_classes_cadastros: JogoService.excluir() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoService.podeExcluir() existe
+OK     02c_classes_cadastros: JogoService.podeExcluir() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoService.podeAlterarPlataformas() existe
+OK     02c_classes_cadastros: JogoService.podeAlterarPlataformas() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: classe MidiaService existe no código
+OK     02c_classes_cadastros: MidiaService.ESTADOS (atributo) existe
+OK     02c_classes_cadastros: MidiaService.provider (atributo) existe
+OK     02c_classes_cadastros: MidiaService.dao (atributo) existe
+OK     02c_classes_cadastros: MidiaService.politica (atributo) existe
+OK     02c_classes_cadastros: MidiaService.listar() existe
+OK     02c_classes_cadastros: MidiaService.listar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: MidiaService.buscarPorId() existe
+OK     02c_classes_cadastros: MidiaService.buscarPorId() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: MidiaService.listarOpcoes() existe
+OK     02c_classes_cadastros: MidiaService.listarOpcoes() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: MidiaService.cadastrar() existe
+OK     02c_classes_cadastros: MidiaService.cadastrar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: MidiaService.atualizar() existe
+OK     02c_classes_cadastros: MidiaService.atualizar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: MidiaService.excluir() existe
+OK     02c_classes_cadastros: MidiaService.excluir() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: MidiaService.validar() existe
+OK     02c_classes_cadastros: MidiaService.validar() declarado como private (código: ['private'])
+OK     02c_classes_cadastros: classe CatalogoNomeService existe no código
+OK     02c_classes_cadastros: CatalogoNomeService.TAMANHO_MAXIMO_NOME (atributo) existe
+OK     02c_classes_cadastros: CatalogoNomeService.provider (atributo) existe
+OK     02c_classes_cadastros: CatalogoNomeService.dao (atributo) existe
+OK     02c_classes_cadastros: CatalogoNomeService.politica (atributo) existe
+OK     02c_classes_cadastros: CatalogoNomeService.permissao (atributo) existe
+OK     02c_classes_cadastros: CatalogoNomeService.termo (atributo) existe
+OK     02c_classes_cadastros: CatalogoNomeService.CatalogoNomeService() existe
+OK     02c_classes_cadastros: CatalogoNomeService.CatalogoNomeService() declarado como protected (código: ['protected'])
+OK     02c_classes_cadastros: CatalogoNomeService.listar() existe
+OK     02c_classes_cadastros: CatalogoNomeService.listar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: CatalogoNomeService.buscarPorId() existe
+OK     02c_classes_cadastros: CatalogoNomeService.buscarPorId() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: CatalogoNomeService.cadastrar() existe
+OK     02c_classes_cadastros: CatalogoNomeService.cadastrar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: CatalogoNomeService.atualizar() existe
+OK     02c_classes_cadastros: CatalogoNomeService.atualizar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: CatalogoNomeService.excluir() existe
+OK     02c_classes_cadastros: CatalogoNomeService.excluir() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: classe GeneroService existe no código
+OK     02c_classes_cadastros: GeneroService.GeneroService() existe
+OK     02c_classes_cadastros: GeneroService.GeneroService() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: classe PlataformaService existe no código
+OK     02c_classes_cadastros: PlataformaService.PlataformaService() existe
+OK     02c_classes_cadastros: PlataformaService.PlataformaService() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: classe FuncionarioService existe no código
+OK     02c_classes_cadastros: FuncionarioService.provider (atributo) existe
+OK     02c_classes_cadastros: FuncionarioService.dao (atributo) existe
+OK     02c_classes_cadastros: FuncionarioService.politica (atributo) existe
+OK     02c_classes_cadastros: FuncionarioService.listar() existe
+OK     02c_classes_cadastros: FuncionarioService.listar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: FuncionarioService.buscarPorId() existe
+OK     02c_classes_cadastros: FuncionarioService.buscarPorId() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: FuncionarioService.cadastrar() existe
+OK     02c_classes_cadastros: FuncionarioService.cadastrar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: FuncionarioService.atualizar() existe
+OK     02c_classes_cadastros: FuncionarioService.atualizar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: FuncionarioService.alterarAtivo() existe
+OK     02c_classes_cadastros: FuncionarioService.alterarAtivo() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: classe ClienteDao existe no código
+OK     02c_classes_cadastros: ClienteDao.listar() existe
+OK     02c_classes_cadastros: ClienteDao.listar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: ClienteDao.buscarPorId() existe
+OK     02c_classes_cadastros: ClienteDao.buscarPorId() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: ClienteDao.inserir() existe
+OK     02c_classes_cadastros: ClienteDao.inserir() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: ClienteDao.atualizar() existe
+OK     02c_classes_cadastros: ClienteDao.atualizar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: ClienteDao.alterarAtivo() existe
+OK     02c_classes_cadastros: ClienteDao.alterarAtivo() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: classe JogoDao existe no código
+OK     02c_classes_cadastros: JogoDao.listar() existe
+OK     02c_classes_cadastros: JogoDao.listar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoDao.buscarPorId() existe
+OK     02c_classes_cadastros: JogoDao.buscarPorId() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoDao.listarGeneros() existe
+OK     02c_classes_cadastros: JogoDao.listarGeneros() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoDao.listarPlataformas() existe
+OK     02c_classes_cadastros: JogoDao.listarPlataformas() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoDao.listarPlataformas() existe
+OK     02c_classes_cadastros: JogoDao.listarPlataformas() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoDao.inserir() existe
+OK     02c_classes_cadastros: JogoDao.inserir() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoDao.atualizar() existe
+OK     02c_classes_cadastros: JogoDao.atualizar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoDao.adicionarPlataformas() existe
+OK     02c_classes_cadastros: JogoDao.adicionarPlataformas() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoDao.substituirPlataformas() existe
+OK     02c_classes_cadastros: JogoDao.substituirPlataformas() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: JogoDao.excluir() existe
+OK     02c_classes_cadastros: JogoDao.excluir() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: classe MidiaDao existe no código
+OK     02c_classes_cadastros: MidiaDao.listar() existe
+OK     02c_classes_cadastros: MidiaDao.listar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: MidiaDao.buscarPorId() existe
+OK     02c_classes_cadastros: MidiaDao.buscarPorId() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: MidiaDao.listarOpcoes() existe
+OK     02c_classes_cadastros: MidiaDao.listarOpcoes() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: MidiaDao.inserirBase() existe
+OK     02c_classes_cadastros: MidiaDao.inserirBase() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: MidiaDao.inserirDetalhe() existe
+OK     02c_classes_cadastros: MidiaDao.inserirDetalhe() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: MidiaDao.atualizarBaseDisponivel() existe
+OK     02c_classes_cadastros: MidiaDao.atualizarBaseDisponivel() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: MidiaDao.atualizarDetalhe() existe
+OK     02c_classes_cadastros: MidiaDao.atualizarDetalhe() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: MidiaDao.excluirDisponivel() existe
+OK     02c_classes_cadastros: MidiaDao.excluirDisponivel() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: MidiaDao.inserirFisica() existe
+OK     02c_classes_cadastros: MidiaDao.inserirFisica() declarado como private (código: ['private'])
+OK     02c_classes_cadastros: MidiaDao.inserirDigital() existe
+OK     02c_classes_cadastros: MidiaDao.inserirDigital() declarado como private (código: ['private'])
+OK     02c_classes_cadastros: MidiaDao.inserirDigital() existe
+OK     02c_classes_cadastros: MidiaDao.inserirDigital() declarado como private (código: ['private'])
+OK     02c_classes_cadastros: MidiaDao.atualizarFisica() existe
+OK     02c_classes_cadastros: MidiaDao.atualizarFisica() declarado como private (código: ['private'])
+OK     02c_classes_cadastros: MidiaDao.atualizarDigital() existe
+OK     02c_classes_cadastros: MidiaDao.atualizarDigital() declarado como private (código: ['private'])
+OK     02c_classes_cadastros: MidiaDao.atualizarDigital() existe
+OK     02c_classes_cadastros: MidiaDao.atualizarDigital() declarado como private (código: ['private'])
+OK     02c_classes_cadastros: classe CatalogoNomeDao existe no código
+OK     02c_classes_cadastros: CatalogoNomeDao.IDENTIFICADOR (atributo) existe
+OK     02c_classes_cadastros: CatalogoNomeDao.sqlListar (atributo) existe
+OK     02c_classes_cadastros: CatalogoNomeDao.sqlBuscar (atributo) existe
+OK     02c_classes_cadastros: CatalogoNomeDao.sqlInserir (atributo) existe
+OK     02c_classes_cadastros: CatalogoNomeDao.sqlAtualizar (atributo) existe
+OK     02c_classes_cadastros: CatalogoNomeDao.sqlExcluir (atributo) existe
+OK     02c_classes_cadastros: CatalogoNomeDao.colunaId (atributo) existe
+OK     02c_classes_cadastros: CatalogoNomeDao.registroCadastrado (atributo) existe
+OK     02c_classes_cadastros: CatalogoNomeDao.CatalogoNomeDao() existe
+OK     02c_classes_cadastros: CatalogoNomeDao.CatalogoNomeDao() declarado como protected (código: ['protected'])
+OK     02c_classes_cadastros: CatalogoNomeDao.listar() existe
+OK     02c_classes_cadastros: CatalogoNomeDao.listar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: CatalogoNomeDao.buscarPorId() existe
+OK     02c_classes_cadastros: CatalogoNomeDao.buscarPorId() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: CatalogoNomeDao.inserir() existe
+OK     02c_classes_cadastros: CatalogoNomeDao.inserir() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: CatalogoNomeDao.atualizar() existe
+OK     02c_classes_cadastros: CatalogoNomeDao.atualizar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: CatalogoNomeDao.excluir() existe
+OK     02c_classes_cadastros: CatalogoNomeDao.excluir() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: classe GeneroDao existe no código
+OK     02c_classes_cadastros: GeneroDao.GeneroDao() existe
+OK     02c_classes_cadastros: GeneroDao.GeneroDao() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: classe PlataformaDao existe no código
+OK     02c_classes_cadastros: PlataformaDao.PlataformaDao() existe
+OK     02c_classes_cadastros: PlataformaDao.PlataformaDao() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: classe FuncionarioDao existe no código
+OK     02c_classes_cadastros: FuncionarioDao.listar() existe
+OK     02c_classes_cadastros: FuncionarioDao.listar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: FuncionarioDao.buscarPorId() existe
+OK     02c_classes_cadastros: FuncionarioDao.buscarPorId() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: FuncionarioDao.inserir() existe
+OK     02c_classes_cadastros: FuncionarioDao.inserir() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: FuncionarioDao.atualizar() existe
+OK     02c_classes_cadastros: FuncionarioDao.atualizar() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: FuncionarioDao.alterarAtivo() existe
+OK     02c_classes_cadastros: FuncionarioDao.alterarAtivo() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: FuncionarioDao.bloquearEContarAdministradoresAtivos() existe
+OK     02c_classes_cadastros: FuncionarioDao.bloquearEContarAdministradoresAtivos() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: classe Cliente existe no código
+OK     02c_classes_cadastros: componentes do record Cliente = ['idCliente', 'nome', 'cpf', 'telefone', 'email', 'ativo', 'dataCadastro']
+OK     02c_classes_cadastros: Cliente.idCliente (atributo) existe
+OK     02c_classes_cadastros: Cliente.nome (atributo) existe
+OK     02c_classes_cadastros: Cliente.cpf (atributo) existe
+OK     02c_classes_cadastros: Cliente.telefone (atributo) existe
+OK     02c_classes_cadastros: Cliente.email (atributo) existe
+OK     02c_classes_cadastros: Cliente.ativo (atributo) existe
+OK     02c_classes_cadastros: Cliente.dataCadastro (atributo) existe
+OK     02c_classes_cadastros: classe Jogo existe no código
+OK     02c_classes_cadastros: componentes do record Jogo = ['idJogo', 'titulo', 'anoLancamento', 'classificacaoIndicativa', 'idGenero', 'nomeGenero', 'idsPlataformas', 'nomesPlataformas']
+OK     02c_classes_cadastros: Jogo.idJogo (atributo) existe
+OK     02c_classes_cadastros: Jogo.titulo (atributo) existe
+OK     02c_classes_cadastros: Jogo.anoLancamento (atributo) existe
+OK     02c_classes_cadastros: Jogo.classificacaoIndicativa (atributo) existe
+OK     02c_classes_cadastros: Jogo.idGenero (atributo) existe
+OK     02c_classes_cadastros: Jogo.nomeGenero (atributo) existe
+OK     02c_classes_cadastros: Jogo.idsPlataformas (atributo) existe
+OK     02c_classes_cadastros: Jogo.nomesPlataformas (atributo) existe
+OK     02c_classes_cadastros: classe Midia existe no código
+OK     02c_classes_cadastros: componentes do record Midia = ['idMidia', 'idJogo', 'tituloJogo', 'idPlataforma', 'nomePlataforma', 'status', 'valorDiaria', 'detalhe']
+OK     02c_classes_cadastros: Midia.idMidia (atributo) existe
+OK     02c_classes_cadastros: Midia.idJogo (atributo) existe
+OK     02c_classes_cadastros: Midia.tituloJogo (atributo) existe
+OK     02c_classes_cadastros: Midia.idPlataforma (atributo) existe
+OK     02c_classes_cadastros: Midia.nomePlataforma (atributo) existe
+OK     02c_classes_cadastros: Midia.status (atributo) existe
+OK     02c_classes_cadastros: Midia.valorDiaria (atributo) existe
+OK     02c_classes_cadastros: Midia.detalhe (atributo) existe
+OK     02c_classes_cadastros: Midia.tipo() existe
+OK     02c_classes_cadastros: Midia.identificacao() existe
+OK     02c_classes_cadastros: Midia.codigoBarras() existe
+OK     02c_classes_cadastros: Midia.estadoConservacao() existe
+OK     02c_classes_cadastros: Midia.estadoConservacao() existe
+OK     02c_classes_cadastros: Midia.codigoLicenca() existe
+OK     02c_classes_cadastros: Midia.validade() existe
+OK     02c_classes_cadastros: Midia.validade() existe
+OK     02c_classes_cadastros: classe DetalheMidia existe no código
+OK     02c_classes_cadastros: DetalheMidia.tipo() existe
+OK     02c_classes_cadastros: DetalheMidia.identificacao() existe
+OK     02c_classes_cadastros: classe MidiaFisica existe no código
+OK     02c_classes_cadastros: componentes do record MidiaFisica = ['codigoBarras', 'estadoConservacao']
+OK     02c_classes_cadastros: MidiaFisica.TIPO (atributo) existe
+OK     02c_classes_cadastros: MidiaFisica.codigoBarras (atributo) existe
+OK     02c_classes_cadastros: MidiaFisica.estadoConservacao (atributo) existe
+OK     02c_classes_cadastros: MidiaFisica.tipo() existe
+OK     02c_classes_cadastros: MidiaFisica.identificacao() existe
+OK     02c_classes_cadastros: classe MidiaDigital existe no código
+OK     02c_classes_cadastros: componentes do record MidiaDigital = ['codigoLicenca', 'validade']
+OK     02c_classes_cadastros: MidiaDigital.TIPO (atributo) existe
+OK     02c_classes_cadastros: MidiaDigital.codigoLicenca (atributo) existe
+OK     02c_classes_cadastros: MidiaDigital.validade (atributo) existe
+OK     02c_classes_cadastros: MidiaDigital.tipo() existe
+OK     02c_classes_cadastros: MidiaDigital.identificacao() existe
+OK     02c_classes_cadastros: classe OpcaoJogoPlataforma existe no código
+OK     02c_classes_cadastros: componentes do record OpcaoJogoPlataforma = ['idJogo', 'tituloJogo', 'idPlataforma', 'nomePlataforma']
+OK     02c_classes_cadastros: OpcaoJogoPlataforma.idJogo (atributo) existe
+OK     02c_classes_cadastros: OpcaoJogoPlataforma.tituloJogo (atributo) existe
+OK     02c_classes_cadastros: OpcaoJogoPlataforma.idPlataforma (atributo) existe
+OK     02c_classes_cadastros: OpcaoJogoPlataforma.nomePlataforma (atributo) existe
+OK     02c_classes_cadastros: classe RegistroCatalogo existe no código
+OK     02c_classes_cadastros: componentes do record RegistroCatalogo = ['id', 'nome']
+OK     02c_classes_cadastros: RegistroCatalogo.id (atributo) existe
+OK     02c_classes_cadastros: RegistroCatalogo.nome (atributo) existe
+OK     02c_classes_cadastros: classe Funcionario existe no código
+OK     02c_classes_cadastros: componentes do record Funcionario = ['idFuncionario', 'nome', 'cpf', 'telefone', 'email', 'login', 'perfil', 'ativo']
+OK     02c_classes_cadastros: Funcionario.idFuncionario (atributo) existe
+OK     02c_classes_cadastros: Funcionario.nome (atributo) existe
+OK     02c_classes_cadastros: Funcionario.cpf (atributo) existe
+OK     02c_classes_cadastros: Funcionario.telefone (atributo) existe
+OK     02c_classes_cadastros: Funcionario.email (atributo) existe
+OK     02c_classes_cadastros: Funcionario.login (atributo) existe
+OK     02c_classes_cadastros: Funcionario.perfil (atributo) existe
+OK     02c_classes_cadastros: Funcionario.ativo (atributo) existe
+OK     02c_classes_cadastros: classe PerfilFuncionario existe no código
+OK     02c_classes_cadastros: classe Transacao existe no código
+OK     02c_classes_cadastros: classe Cpf existe no código
+OK     02c_classes_cadastros: Cpf.somenteDigitos() existe
+OK     02c_classes_cadastros: Cpf.somenteDigitos() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: Cpf.valido() existe
+OK     02c_classes_cadastros: Cpf.valido() declarado como public (código: ['public'])
+OK     02c_classes_cadastros: Cpf.digitoVerificador() existe
+OK     02c_classes_cadastros: Cpf.digitoVerificador() declarado como private (código: ['private'])
+OK     02c_classes_cadastros: ClienteController referencia ClienteService (assoc)
+OK     02c_classes_cadastros: ClienteService referencia ClienteDao (assoc)
+OK     02c_classes_cadastros: JogoController referencia JogoService (assoc)
+OK     02c_classes_cadastros: JogoService referencia JogoDao (assoc)
+OK     02c_classes_cadastros: MidiaController referencia MidiaService (assoc)
+OK     02c_classes_cadastros: MidiaService referencia MidiaDao (assoc)
+OK     02c_classes_cadastros: FuncionarioController referencia FuncionarioService (assoc)
+OK     02c_classes_cadastros: FuncionarioService referencia FuncionarioDao (assoc)
+OK     02c_classes_cadastros: GeneroController referencia GeneroService (assoc)
+OK     02c_classes_cadastros: GeneroService inh CatalogoNomeService
+OK     02c_classes_cadastros: GeneroDao inh CatalogoNomeDao
+OK     02c_classes_cadastros: PlataformaController referencia PlataformaService (assoc)
+OK     02c_classes_cadastros: PlataformaService inh CatalogoNomeService
+OK     02c_classes_cadastros: PlataformaDao inh CatalogoNomeDao
+OK     02c_classes_cadastros: CatalogoNomeService referencia CatalogoNomeDao (assoc)
+OK     02c_classes_cadastros: Midia referencia DetalheMidia (comp)
+OK     02c_classes_cadastros: MidiaFisica impl DetalheMidia
+OK     02c_classes_cadastros: MidiaDigital impl DetalheMidia
+OK     02c_classes_cadastros: Funcionario referencia PerfilFuncionario (assoc)
+OK     02c_classes_cadastros: FuncionarioForm referencia PerfilFuncionario (assoc)
+
+== 02 páginas: .dot x .puml (mesmas classes e relações)
+OK     02_diagrama_de_classes_p1: mesmas 94 classes no .dot e no .puml
+OK     02_diagrama_de_classes_p1: mesmo número de relações no .dot e no .puml (14 = 14)
+OK     02_diagrama_de_classes_p2: mesmos 11 pacotes no .dot e no .puml
+OK     02_diagrama_de_classes_p2: 32 dependências no .puml = 32 células numéricas da matriz
+OK     02a_classes_seguranca_infraestrutura_p1: mesmas 16 classes no .dot e no .puml
+OK     02a_classes_seguranca_infraestrutura_p1: mesmo número de relações no .dot e no .puml (19 = 19)
+OK     02a_classes_seguranca_infraestrutura_p2: mesmas 17 classes no .dot e no .puml
+OK     02a_classes_seguranca_infraestrutura_p2: mesmo número de relações no .dot e no .puml (19 = 19)
+OK     02b_classes_operacoes_locacao_p1: mesmas 18 classes no .dot e no .puml
+OK     02b_classes_operacoes_locacao_p1: mesmo número de relações no .dot e no .puml (19 = 19)
+OK     02b_classes_operacoes_locacao_p2: mesmas 18 classes no .dot e no .puml
+OK     02b_classes_operacoes_locacao_p2: mesmo número de relações no .dot e no .puml (17 = 17)
+OK     02c_classes_cadastros_p1: mesmas 18 classes no .dot e no .puml
+OK     02c_classes_cadastros_p1: mesmo número de relações no .dot e no .puml (13 = 13)
+OK     02c_classes_cadastros_p2: mesmas 10 classes no .dot e no .puml
+OK     02c_classes_cadastros_p2: mesmo número de relações no .dot e no .puml (9 = 9)
+OK     02c_classes_cadastros_p3: mesmas 15 classes no .dot e no .puml
+OK     02c_classes_cadastros_p3: mesmo número de relações no .dot e no .puml (12 = 12)
+OK     02c_classes_cadastros_p4: mesmas 9 classes no .dot e no .puml
+OK     02c_classes_cadastros_p4: mesmo número de relações no .dot e no .puml (10 = 10)
+
+== 01 casos de uso x PoliticaAcesso
+OK     permissões do Funcionário: ['CLIENTES', 'CONSULTAS', 'DEVOLUCOES', 'JOGOS', 'LOCACOES', 'RELATORIO_JOGOS_MAIS_ALUGADOS']
+OK     permissões só do Administrador: ['AUDITORIA', 'FUNCIONARIOS', 'GENEROS', 'JOGOS_EXCLUIR', 'JOGOS_PLATAFORMAS', 'MANUTENCAO', 'MIDIAS', 'PLATAFORMAS', 'RELATORIO_FATURAMENTO_MENSAL']
+OK     02a: enum Permissao com os 15 valores, na ordem do código
+OK     01: 9 associações do Administrador iguais no PUML e no DOT
+OK     01: 8 associações do Funcionário iguais no PUML e no DOT
+OK     01: mesmos casos de uso no PUML e no DOT
+OK     01: ponto de extensão "mídia com defeito" declarado no PUML e no DOT
+OK     01: ator pai genérico "Funcionário" (P-03)
+OK     01: "Excluir jogo" restrito ao Administrador (JogoService exige JOGOS_EXCLUIR)
+OK     01: "Alterar plataformas de jogo existente" só para Administrador (JOGOS_PLATAFORMAS)
+OK     01: JogoService/JogoController sem checagem direta de perfil (tudo pela PoliticaAcesso)
+OK     01: logout existe na interface
+
+== 03 sequência x código/SQL
+OK     03: LocacaoController.nova usado no diagrama e existe (método ou componente de record)
+OK     03: LocacaoController.criar usado no diagrama e existe (método ou componente de record)
+OK     03: OperacaoService.listarClientesAtivos usado no diagrama e existe (método ou componente de record)
+OK     03: OperacaoService.listarMidiasDisponiveis usado no diagrama e existe (método ou componente de record)
+OK     03: OperacaoService.criarLocacao usado no diagrama e existe (método ou componente de record)
+OK     03: PoliticaAcesso.exigir usado no diagrama e existe (método ou componente de record)
+OK     03: ConnectionProvider.abrirSomenteLeitura usado no diagrama e existe (método ou componente de record)
+OK     03: ConnectionProvider.abrir usado no diagrama e existe (método ou componente de record)
+OK     03: OperacaoDao.realizarLocacao usado no diagrama e existe (método ou componente de record)
+OK     03: Sessao.idFuncionario usado no diagrama e existe (método ou componente de record)
+OK     03: OperacaoService.traduzir usado no diagrama e existe (método ou componente de record)
+OK     03: OperacaoService.restricaoViolada usado no diagrama e existe (método ou componente de record)
+OK     03: sp_realizar_locacao existe no SQL
+OK     03: trg_auditar_locacao existe no SQL
+OK     03: trg_item_locacao_status_midia existe no SQL
+OK     03: auditoria_locacao existe no SQL
+OK     03: item_locacao existe no SQL
+OK     03: uq_midia_locacao_aberta existe no SQL
+OK     03: set_config no OperacaoDao
+OK     03: CALL sp_realizar_locacao no OperacaoDao
+OK     03a_sequencia_formulario_locacao: mesmo número de mensagens no .mmd e no .puml (25 = 25)
+OK     03a_sequencia_formulario_locacao: mesmos 2 fragmentos break no .mmd e no .puml (2 = 2)
+OK     03_sequencia_registro_locacao: mesmo número de mensagens no .mmd e no .puml (21 = 21)
+OK     03_sequencia_registro_locacao: mesmos 3 fragmentos break no .mmd e no .puml (3 = 3)
+OK     03b_sequencia_execucao_banco: mesmo número de mensagens no .mmd e no .puml (20 = 20)
+OK     03b_sequencia_execucao_banco: mesmos 3 fragmentos break no .mmd e no .puml (3 = 3)
+OK     03c_sequencia_tratamento_falhas: mesmo número de mensagens no .mmd e no .puml (12 = 12)
+OK     03c_sequencia_tratamento_falhas: mesmos 0 fragmentos break no .mmd e no .puml (0 = 0)
+OK     03a: break na autorização recusada (filtro e serviço)
+OK     03: break em autorização recusada (2) e dados inválidos (1)
+OK     03b: break da mídia indisponível (uq_midia_locacao_aberta) com 23505
+OK     03b: índice único verificado antes da trigger AFTER ROW
+OK     03b: um único INSERT … SELECT (sem laço de INSERTs)
+OK     03b: a procedure usa um único INSERT … SELECT
+OK     03c: mensagem da mídia indisponível presente
+OK     03c: a mensagem existe em OperacaoService
+OK     03c: nenhuma mensagem depois do alt (cada ramo termina com a sua resposta)
+OK     03c: TratamentoErrosWeb como participante na falha técnica
+OK     03: ContextoSessao (Swing) não aparece no fluxo web
+
+== Transacao x código e diagramas
+OK     Transacao.executar(conexao, bloco) é public static <T>
+OK     Transacao: desliga autoCommit, commit, rollback e religa autoCommit (sucesso e erro)
+OK     Transacao.executar usado por ['FuncionarioService', 'JogoService', 'MidiaService', 'OperacaoDao']
+OK     código: OperacaoTransacional não existe mais
+OK     diagramas: nenhuma menção a OperacaoTransacional
+OK     02b: dependências para Transacao = usos reais ['FuncionarioService', 'JogoService', 'MidiaService', 'OperacaoDao']
+OK     03b: set_config('app.id_funcionario'
+OK     03b: setAutoCommit(false)
+OK     03b: commit()
+OK     03b: setAutoCommit(true)
+OK     03b: participant TX as Transacao
+OK     03b: ordem autoCommit off → set_config → CALL → commit → autoCommit on
+OK     03c: rollback e religação feitos por Transacao
+OK     03: transação atribuída a Transacao.executar
+OK     05: commit e rollback atribuídos a Transacao
+
+== 02c herança e polimorfismo x código
+OK     CatalogoNomeDao e CatalogoNomeService são abstratas
+OK     DetalheMidia é sealed e permite MidiaFisica e MidiaDigital
+OK     02c: abstratas e interface com o tipo certo no modelo
+OK     02c: nota antiga "Não há superclasse comum" removida
+OK     02c .puml: GeneroDao --|> CatalogoNomeDao
+OK     02c .puml: PlataformaDao --|> CatalogoNomeDao
+OK     02c .puml: GeneroService --|> CatalogoNomeService
+OK     02c .puml: PlataformaService --|> CatalogoNomeService
+OK     02c .puml: MidiaFisica ..|> DetalheMidia
+OK     02c .puml: MidiaDigital ..|> DetalheMidia
+OK     02c .puml: Midia *-- "1" DetalheMidia : detalhe
+
+== 04 estados x CHECK/trigger/procedure
+OK     04: CHECK define ['ALUGADA', 'DISPONIVEL', 'MANUTENCAO']
+OK     04: DOT desenha exatamente os estados do CHECK
+OK     04: PUML desenha exatamente os estados do CHECK
+OK     04: licença não é estado nem região paralela
+OK     04: licença aparece como guarda de DISPONIVEL → ALUGADA (PUML e DOT)
+OK     04: nota "licença vencida não muda o estado"
+OK     04: mesmas 6 transições de status no DOT e no PUML
+OK     04: transições ALUGADA/DISPONIVEL/MANUTENCAO existem no SQL
+OK     04: liberar manutenção existe no OperacaoDao
+OK     04: exclusão só com DISPONIVEL no MidiaDao
+OK     04: guarda de licença vencida existe na trigger
+OK     04: nenhuma transição DISPONIVEL → MANUTENCAO inventada
+
+== 05 atividades x código/SQL
+OK     05: validação "cliente inativo" existe na fonte real
+OK     05: validação "funcionário inativo" existe na fonte real
+OK     05: validação "mídias inexistentes/repetidas" existe na fonte real
+OK     05: validação "dias inválidos" existe na fonte real
+OK     05: validação "licença vencida" existe na fonte real
+OK     05: validação "mídia indisponível" existe na fonte real
+OK     05: validação "repetição (Java)" existe na fonte real
+OK     05: caminho do 23505 (mídia locada por outra operação) no DOT e no PUML
+OK     05: 23505 tratado como erro de regra (não página 500)
+OK     05b: decisão do índice único antes da trigger (DOT e PUML)
+OK     05b: índice único declarado antes da trigger
+OK     05: mesmas 6 decisões no DOT e no PUML (6 = 6)
+INFO   05b: 8 decisões no DOT; 9 no PUML (if/elseif + repeat while; o PUML acrescenta a junção "a trigger recusou alguma linha?" exigida pela sintaxe de break)
+OK     05/05b: sem barras de sincronização (fluxo sequencial)
+
+TOTAL DE FALHAS: 0
+
+=== PARTE 2 — Legibilidade na página-alvo (margens de 2 cm; mínimo 8 pt impresso) ===
+OK    01_casos_de_uso                            A3 paisagem  natural  32.0x 25.4 cm  menor fonte  8.0 pt  escala 1.00  efetivo  8.0 pt
+OK    02_diagrama_de_classes_p1                  A3 paisagem  natural  37.5x 25.5 cm  menor fonte  8.0 pt  escala 1.00  efetivo  8.0 pt
+OK    02_diagrama_de_classes_p2                  A4 paisagem  natural  25.5x 16.9 cm  menor fonte  8.0 pt  escala 1.00  efetivo  8.0 pt
+OK    02a_classes_seguranca_infraestrutura_p1    A3 paisagem  natural  38.0x 25.6 cm  menor fonte  8.0 pt  escala 1.00  efetivo  8.0 pt
+OK    02a_classes_seguranca_infraestrutura_p2    A3 paisagem  natural  37.1x 24.0 cm  menor fonte  8.0 pt  escala 1.00  efetivo  8.0 pt
+OK    02b_classes_operacoes_locacao_p1           A3 paisagem  natural  35.9x 24.3 cm  menor fonte  8.0 pt  escala 1.00  efetivo  8.0 pt
+OK    02b_classes_operacoes_locacao_p2           A3 paisagem  natural  35.2x 25.2 cm  menor fonte  8.0 pt  escala 1.00  efetivo  8.0 pt
+OK    02c_classes_cadastros_p1                   A3 paisagem  natural  34.3x 20.3 cm  menor fonte  8.0 pt  escala 1.00  efetivo  8.0 pt
+OK    02c_classes_cadastros_p2                   A3 paisagem  natural  36.5x 25.6 cm  menor fonte  8.0 pt  escala 1.00  efetivo  8.0 pt
+OK    02c_classes_cadastros_p3                   A3 paisagem  natural  36.5x 20.8 cm  menor fonte  8.0 pt  escala 1.00  efetivo  8.0 pt
+OK    02c_classes_cadastros_p4                   A3 paisagem  natural  37.8x 15.6 cm  menor fonte  8.0 pt  escala 1.00  efetivo  8.0 pt
+OK    03_sequencia_registro_locacao              A3 paisagem  natural  39.6x 27.2 cm  menor fonte  8.5 pt  escala 0.95  efetivo  8.0 pt
+OK    03a_sequencia_formulario_locacao           A3 paisagem  natural  39.7x 27.3 cm  menor fonte  8.5 pt  escala 0.94  efetivo  8.0 pt
+OK    03b_sequencia_execucao_banco               A3 paisagem  natural  38.4x 26.9 cm  menor fonte  8.5 pt  escala 0.96  efetivo  8.1 pt
+OK    03c_sequencia_tratamento_falhas            A3 paisagem  natural  38.3x 19.6 cm  menor fonte  8.5 pt  escala 0.99  efetivo  8.4 pt
+OK    04_estados_ciclo_midia                     A4 paisagem  natural  25.2x 16.8 cm  menor fonte  8.0 pt  escala 1.00  efetivo  8.0 pt
+OK    05_atividades_processo_locacao             A3 paisagem  natural  37.7x 25.3 cm  menor fonte  8.0 pt  escala 1.00  efetivo  8.0 pt
+OK    05b_atividades_validacao_banco             A4 paisagem  natural  25.6x 17.0 cm  menor fonte  8.0 pt  escala 1.00  efetivo  8.0 pt
+OK    06_der_pixelrent                           A3 paisagem  natural  37.7x 25.4 cm  menor fonte  8.0 pt  escala 1.00  efetivo  8.0 pt
+OK    06b_views_dependencias                     A4 paisagem  natural  24.0x 12.9 cm  menor fonte  8.0 pt  escala 1.00  efetivo  8.0 pt
+
+Diagramas: 20 | abaixo de 8 pt: 0
+
+=== PARTE 3 — Compilação real dos .puml com PlantUML ===
+Comando: java -jar plantuml.jar -checkonly <arquivo>.puml  e  -tsvg (imagens de conferência em plantuml_render/)
+
+Linha de base (pacote reauditoria v2, antes desta revisão):
+  OK    01_casos_de_uso.puml
+  OK    02_diagrama_de_classes_p1.puml
+  OK    02_diagrama_de_classes_p2.puml
+  OK    02a_classes_seguranca_infraestrutura_p1.puml
+  OK    02a_classes_seguranca_infraestrutura_p2.puml
+  OK    02b_classes_operacoes_locacao_p1.puml
+  OK    02b_classes_operacoes_locacao_p2.puml
+  OK    02c_classes_cadastros_p1.puml
+  OK    02c_classes_cadastros_p2.puml
+  OK    02c_classes_cadastros_p3.puml
+  OK    03_sequencia_registro_locacao.puml
+  OK    03a_sequencia_formulario_locacao.puml
+  OK    03b_sequencia_execucao_banco.puml
+  OK    03c_sequencia_tratamento_falhas.puml
+  OK    04_estados_ciclo_midia.puml
+  ERRO  05_atividades_processo_locacao.puml: linha 31 — Syntax Error (condição de if quebrada em várias linhas; também havia ";" dentro do texto de ações e "repeat :" com rótulo em várias linhas)
+  ERRO  05b_atividades_validacao_banco.puml: linha 35 — Syntax Error (condição de if quebrada em várias linhas; também havia ";" dentro do texto de uma ação)
+  OK    06_der_pixelrent.puml
+  OK    06b_views_dependencias.puml
+
+Versão 3 (esta entrega):
+  OK    01_casos_de_uso.puml  (tipo: DESCRIPTION)
+  OK    02_diagrama_de_classes_p1.puml  (tipo: CLASS)
+  OK    02_diagrama_de_classes_p2.puml  (tipo: CLASS)
+  OK    02a_classes_seguranca_infraestrutura_p1.puml  (tipo: CLASS)
+  OK    02a_classes_seguranca_infraestrutura_p2.puml  (tipo: CLASS)
+  OK    02b_classes_operacoes_locacao_p1.puml  (tipo: CLASS)
+  OK    02b_classes_operacoes_locacao_p2.puml  (tipo: CLASS)
+  OK    02c_classes_cadastros_p1.puml  (tipo: CLASS)
+  OK    02c_classes_cadastros_p2.puml  (tipo: CLASS)
+  OK    02c_classes_cadastros_p3.puml  (tipo: CLASS)
+  OK    02c_classes_cadastros_p4.puml  (tipo: CLASS)
+  OK    03_sequencia_registro_locacao.puml  (tipo: SEQUENCE)
+  OK    03a_sequencia_formulario_locacao.puml  (tipo: SEQUENCE)
+  OK    03b_sequencia_execucao_banco.puml  (tipo: SEQUENCE)
+  OK    03c_sequencia_tratamento_falhas.puml  (tipo: SEQUENCE)
+  OK    04_estados_ciclo_midia.puml  (tipo: STATE)
+  OK    05_atividades_processo_locacao.puml  (tipo: ACTIVITY)
+  OK    05b_atividades_validacao_banco.puml  (tipo: ACTIVITY)
+  OK    06_der_pixelrent.puml  (tipo: CLASS)
+  OK    06b_views_dependencias.puml  (tipo: CLASS)
+
+Resultado: 20 arquivos .puml, 0 com erro. Imagens de conferência geradas pelo PlantUML: 20 em plantuml_render/ (nenhuma contém 'Syntax Error').

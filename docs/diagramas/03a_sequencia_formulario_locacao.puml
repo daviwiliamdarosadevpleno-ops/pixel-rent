@@ -1,0 +1,50 @@
+@startuml 03a_sequencia_formulario_locacao
+' Compilado com PlantUML 1.2025.10 sem erros (etapa 4 do gerar_tudo.sh, 25/11/2026).
+' Mesmo conteúdo de fontes_renderizacao/03a_sequencia_formulario_locacao.mmd (convertido mensagem a mensagem); a imagem foi
+' renderizada a partir do .mmd por geradores/seqrender.py.
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 9
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+hide footbox
+title 03a — Diagrama de Sequência — Abrir o formulário de locação (GET /locacoes/nova)
+autonumber
+actor "Funcionário" as F
+participant "SecurityFilterChain" as SEC
+participant "LocacaoController" as CTL
+participant "OperacaoService" as SVC
+participant "PoliticaAcesso" as POL
+participant "ConnectionProvider" as CP
+participant "OperacaoDao" as DAO
+participant "PostgreSQL" as PG
+F -> SEC : GET /locacoes/nova
+SEC -> SEC : Sessao (principal)\ntem PERM_LOCACOES?
+break sem PERM_LOCACOES
+SEC --> F : HTTP 403 (acesso negado)
+end
+SEC -> CTL : nova(sessao, model)
+CTL -> SVC : listarClientesAtivos(sessao)
+SVC -> POL : exigir(sessao, LOCACOES)
+break perfil sem permissão (autorização recusada no serviço)
+POL --> SVC : AcessoNegadoException
+SVC --> F : página error/403 (TratamentoErrosWeb)
+end
+SVC -> CP : abrirSomenteLeitura(perfilConexao)
+CP --> SVC : Connection somente leitura\n(usuário do perfil, membro de grp_*)
+SVC -> DAO : listarClientesAtivos(conexao)
+DAO -> PG : SELECT id_cliente, nome\nFROM cliente WHERE ativo = TRUE
+PG --> DAO : clientes ativos
+DAO --> SVC : List<ClienteOpcaoLocacao>
+SVC --> CTL : clientes (conexão fechada)
+CTL -> SVC : listarMidiasDisponiveis(sessao)
+SVC -> POL : exigir(sessao, LOCACOES)\n(mesma verificação)
+SVC -> CP : abrirSomenteLeitura(perfilConexao)\n(segunda conexão)
+CP --> SVC : Connection somente leitura
+SVC -> DAO : listarMidiasDisponiveis(conexao)
+DAO -> PG : SELECT mídias DISPONIVEL com subtipo\ncoerente e licença não vencida
+PG --> DAO : mídias disponíveis
+DAO --> SVC : List<MidiaOpcaoLocacao>
+SVC --> CTL : mídias (conexão fechada)
+CTL --> F : página locacoes/formulario\n(clientes, mídias, dias = 7)
+@enduml

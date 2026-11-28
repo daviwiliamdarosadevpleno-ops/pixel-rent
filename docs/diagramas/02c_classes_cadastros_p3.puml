@@ -1,0 +1,118 @@
+@startuml 02c_classes_cadastros_p3
+' Compilado com PlantUML 1.2025.10 sem erros (etapa 4 do gerar_tudo.sh, 25/11/2026).
+' Gerado do mesmo modelo usado para o PNG/SVG (fontes_renderizacao/02c_classes_cadastros_p3.dot) por geradores/class_layout.py.
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 9
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide circle
+hide empty members
+title 02c — Diagrama de Classes — Cadastros (clientes, jogos, mídias, gêneros, plataformas, funcionários) (página 3 de 4)\nPágina 3: records dos cadastros, a hierarquia de mídia (DetalheMidia) e os DAOs que os criam · caixas tracejadas = detalhadas nas páginas 2 e 4 ou no 02a · legenda na página 1
+
+package "dao" as pkg_dao #FEF7E0 {
+  class ClienteDao <<detalhada na página 2>>
+  abstract class CatalogoNomeDao <<detalhada na página 4>>
+  class JogoDao <<detalhada na página 2>>
+  class FuncionarioDao <<detalhada na página 2>>
+  class MidiaDao <<detalhada na página 2>>
+}
+package "model" as pkg_model #F3E8FD {
+  class Cliente <<record>> {
+    + idCliente: int
+    + nome: String
+    + cpf: String
+    + telefone: String
+    + email: String
+    + ativo: boolean
+    + dataCadastro: LocalDate
+  }
+  class Jogo <<record>> {
+    + idJogo: int
+    + titulo: String
+    + anoLancamento: int
+    + classificacaoIndicativa: String
+    + idGenero: int
+    + nomeGenero: String
+    + idsPlataformas: List<Integer>
+    + nomesPlataformas: String
+  }
+  class OpcaoJogoPlataforma <<record>> {
+    + idJogo: int
+    + tituloJogo: String
+    + idPlataforma: int
+    + nomePlataforma: String
+  }
+  class RegistroCatalogo <<record>> <<Gênero e Plataforma>> {
+    + id: int
+    + nome: String
+  }
+  class Funcionario <<record>> {
+    + idFuncionario: int
+    + nome: String
+    + cpf: String
+    + telefone: String
+    + email: String
+    + login: String
+    + perfil: PerfilFuncionario
+    + ativo: boolean
+  }
+  class Midia <<record>> {
+    + idMidia: int
+    + idJogo: int
+    + tituloJogo: String
+    + idPlataforma: int
+    + nomePlataforma: String
+    + status: String
+    + valorDiaria: BigDecimal
+    + detalhe: DetalheMidia
+    + tipo(): String
+    + identificacao(): String
+    + codigoBarras() / estadoConservacao(): String
+    + codigoLicenca(): String / validade(): LocalDate
+      «delegam ao detalhe; null quando não se aplicam»
+  }
+  interface DetalheMidia <<sealed>> {
+    + tipo(): String
+    + identificacao(): String
+      «permits MidiaFisica, MidiaDigital»
+  }
+  class MidiaFisica <<record>> {
+    + TIPO: String = "FISICA" {static}
+    + codigoBarras: String
+    + estadoConservacao: String
+    + tipo(): String
+    + identificacao(): String  «codigoBarras»
+  }
+  class MidiaDigital <<record>> {
+    + TIPO: String = "DIGITAL" {static}
+    + codigoLicenca: String
+    + validade: LocalDate
+    + tipo(): String
+    + identificacao(): String  «codigoLicenca»
+  }
+}
+package "security" as pkg_security #FCE8E6 {
+  enum PerfilFuncionario <<detalhada no 02a>>
+}
+
+ClienteDao ..> Cliente : cria
+JogoDao ..> Jogo : cria
+MidiaDao ..> Midia : cria
+FuncionarioDao ..> Funcionario : cria
+CatalogoNomeDao ..> RegistroCatalogo : cria
+Midia *-- "1" DetalheMidia : detalhe
+MidiaFisica ..|> DetalheMidia
+MidiaDigital ..|> DetalheMidia
+MidiaDao ..> DetalheMidia : switch
+JogoDao ..> RegistroCatalogo : cria
+MidiaDao ..> OpcaoJogoPlataforma : cria
+Funcionario --> "1" PerfilFuncionario : perfil
+note bottom of DetalheMidia
+  Polimorfismo na mídia: Midia contém um DetalheMidia
+  (interface selada) que é MidiaFisica ou MidiaDigital.
+  tipo() e identificacao() são respondidos pelo detalhe;
+  o MidiaDao escolhe a tabela com switch por tipo.
+end note
+@enduml

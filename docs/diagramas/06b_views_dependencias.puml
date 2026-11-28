@@ -1,0 +1,125 @@
+@startuml 06b_views_dependencias
+' Compilado com PlantUML 1.2025.10 sem erros (etapa 4 do gerar_tudo.sh, 25/11/2026). Gerado por geradores/views_emit.py a partir do dump SQL
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 9
+skinparam shadowing false
+hide circle
+hide empty methods
+title 06b — Views do Pixel Rent e tabelas de que dependem\nViews não são tabelas físicas. Seta tracejada = dependência «lê» (view → tabela).
+
+package "Views" {
+  entity "vw_catalogo_disponivel" as vw_catalogo_disponivel <<view>> #F3E8FD {
+    id_midia
+    titulo
+    genero
+    plataforma
+    tipo
+    valor_diaria
+    identificador
+    ..
+    SELECT: grp_admin
+    filtro WHERE
+  }
+  entity "vw_faturamento_mensal" as vw_faturamento_mensal <<view>> #F3E8FD {
+    mes
+    qtd_locacoes
+    faturamento
+    ..
+    SELECT: grp_admin
+    filtro WHERE · agregação GROUP BY
+  }
+  entity "vw_historico_cliente" as vw_historico_cliente <<view>> #F3E8FD {
+    id_cliente
+    cliente
+    id_locacao
+    titulo
+    plataforma
+    data_locacao
+    data_devolucao
+    valor_diaria
+    multa
+    status
+    ..
+    SELECT: grp_admin, grp_atendente
+    sem filtro
+  }
+  entity "vw_jogos_mais_alugados" as vw_jogos_mais_alugados <<view>> #F3E8FD {
+    titulo
+    genero
+    vezes_alugado
+    ..
+    SELECT: grp_admin, grp_atendente
+    agregação GROUP BY
+  }
+  entity "vw_locacoes_ativas" as vw_locacoes_ativas <<view>> #F3E8FD {
+    id_locacao
+    cliente
+    funcionario
+    titulo
+    plataforma
+    data_locacao
+    prazo_devolucao
+    status
+    id_item_locacao
+    id_midia
+    valor_diaria
+    ..
+    SELECT: grp_admin, grp_atendente
+    filtro WHERE
+  }
+  entity "vw_locacoes_atrasadas" as vw_locacoes_atrasadas <<view>> #F3E8FD {
+    id_locacao
+    cliente
+    telefone
+    titulo
+    prazo_devolucao
+    dias_atraso
+    multa_estimada
+    ..
+    SELECT: grp_admin, grp_atendente
+    filtro WHERE
+  }
+}
+package "Tabelas de origem" {
+  entity "midia_fisica" as midia_fisica <<tabela>>
+  entity "midia_digital" as midia_digital <<tabela>>
+  entity "genero" as genero <<tabela>>
+  entity "plataforma" as plataforma <<tabela>>
+  entity "jogo" as jogo <<tabela>>
+  entity "midia" as midia <<tabela>>
+  entity "cliente" as cliente <<tabela>>
+  entity "funcionario" as funcionario <<tabela>>
+  entity "item_locacao" as item_locacao <<tabela>>
+  entity "locacao" as locacao <<tabela>>
+}
+vw_catalogo_disponivel ..> midia : lê
+vw_catalogo_disponivel ..> jogo : lê
+vw_catalogo_disponivel ..> genero : lê
+vw_catalogo_disponivel ..> plataforma : lê
+vw_catalogo_disponivel ..> midia_fisica : lê
+vw_catalogo_disponivel ..> midia_digital : lê
+vw_faturamento_mensal ..> locacao : lê
+vw_historico_cliente ..> cliente : lê
+vw_historico_cliente ..> locacao : lê
+vw_historico_cliente ..> item_locacao : lê
+vw_historico_cliente ..> midia : lê
+vw_historico_cliente ..> jogo : lê
+vw_historico_cliente ..> plataforma : lê
+vw_jogos_mais_alugados ..> item_locacao : lê
+vw_jogos_mais_alugados ..> midia : lê
+vw_jogos_mais_alugados ..> jogo : lê
+vw_jogos_mais_alugados ..> genero : lê
+vw_locacoes_ativas ..> locacao : lê
+vw_locacoes_ativas ..> cliente : lê
+vw_locacoes_ativas ..> funcionario : lê
+vw_locacoes_ativas ..> item_locacao : lê
+vw_locacoes_ativas ..> midia : lê
+vw_locacoes_ativas ..> jogo : lê
+vw_locacoes_ativas ..> plataforma : lê
+vw_locacoes_atrasadas ..> locacao : lê
+vw_locacoes_atrasadas ..> cliente : lê
+vw_locacoes_atrasadas ..> item_locacao : lê
+vw_locacoes_atrasadas ..> midia : lê
+vw_locacoes_atrasadas ..> jogo : lê
+@enduml

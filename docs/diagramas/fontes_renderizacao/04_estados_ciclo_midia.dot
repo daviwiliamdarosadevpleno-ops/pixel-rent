@@ -1,0 +1,45 @@
+// 04 — Estados do ciclo de vida da mídia (fonte de renderização Graphviz, equivalente a 04_estados_ciclo_midia.puml)
+// Página-alvo: A4 paisagem. A validade da licença é CONDIÇÃO (guarda) da transição DISPONIVEL → ALUGADA, não um estado.
+digraph Estados {
+  graph [rankdir=LR, nodesep=0.35, ranksep=0.3, newrank=true, fontname="DejaVu Sans", fontsize=14, labelloc=t, pad=0.15
+         label=<<B>04 — Diagrama de Estados — Ciclo de vida da mídia</B><BR/><FONT POINT-SIZE="9">Estados = valores de midia.status (CHECK midia_status_check). Transições = procedures, trigger fn_atualizar_status_midia e operações da aplicação.<BR/>Notação: evento [guarda] / ação</FONT>>];
+  node [fontname="DejaVu Sans", fontsize=10];
+  edge [fontname="DejaVu Sans", fontsize=8, color="#3C4043", fontcolor="#202124", penwidth=1.2, arrowhead=vee];
+
+  subgraph cluster_estados {
+  color=white; labelloc=b; labeljust=c; fontsize=8;
+  label=<<TABLE BORDER="1" COLOR="#B0A000" BGCOLOR="#FFFDE7" CELLPADDING="6" CELLSPACING="0"><TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="8"><B>Licença da mídia digital (condição, não estado)</B><BR/>
+• A licença vencida <B>impede uma nova locação</B> (a guarda de DISPONIVEL → ALUGADA falha;<BR/>  a trigger recusa com "Licenca da midia … esta vencida") e tira a mídia do catálogo e do formulário.<BR/>
+• Ela <B>não modifica automaticamente o estado</B>: midia.status continua DISPONIVEL.<BR/>
+• Uma licença que vence durante a locação não impede a devolução.<BR/>
+• O banco aceita validade NULL (sem expiração); a aplicação exige a data no cadastro.<BR/>
+<BR/><B>Outras observações</B><BR/>
+• Mídia já alugada: o INSERT em item_locacao viola uq_midia_locacao_aberta (SQLState 23505)<BR/>  antes da trigger; a aplicação mostra "mídia não está mais disponível".<BR/>
+• Na devolução com defeito, a trigger grava DISPONIVEL e a procedure grava MANUTENCAO<BR/>  na mesma transação; só o estado final fica visível.<BR/>
+• Não existe transição DISPONIVEL → MANUTENCAO na aplicação.<BR/>
+• Exclusão: fk_il_midia (NO ACTION) impede apagar mídia com histórico de locação.<BR/>
+• midia_fisica.estado_conservacao é atributo editável, não estado: a devolução com defeito não o altera.</FONT></TD></TR></TABLE>>;
+  ini [shape=circle, style=filled, fillcolor="#202124", width=0.2, label="", fixedsize=true];
+  fim [shape=doublecircle, style=filled, fillcolor="#202124", width=0.14, label="", fixedsize=true, color="#202124"];
+  DISPONIVEL [shape=plain, label=<<TABLE BORDER="2" STYLE="ROUNDED" COLOR="#137333" BGCOLOR="#E6F4EA" CELLBORDER="0" CELLPADDING="4">
+    <TR><TD><B>DISPONIVEL</B></TD></TR><HR/>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="8">sem item_locacao aberto<BR/>aparece no catálogo e<BR/>no formulário de locação<BR/>somente se o subtipo existir<BR/>e a licença for válida</FONT></TD></TR><HR/>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="8"><I>transição interna:</I><BR/>editar mídia / UPDATE dados<BR/>(atualizarBaseDisponivel exige<BR/>status DISPONIVEL; pode alterar<BR/>a validade da licença)</FONT></TD></TR></TABLE>>];
+  ALUGADA [shape=plain, label=<<TABLE BORDER="2" STYLE="ROUNDED" COLOR="#1A73E8" BGCOLOR="#E8F0FE" CELLBORDER="0" CELLPADDING="4">
+    <TR><TD><B>ALUGADA</B></TD></TR><HR/>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="8">existe item_locacao com<BR/>data_devolucao NULL (no máximo um:<BR/>índice uq_midia_locacao_aberta)</FONT></TD></TR></TABLE>>];
+  MANUTENCAO [shape=plain, label=<<TABLE BORDER="2" STYLE="ROUNDED" COLOR="#A50E0E" BGCOLOR="#FCE8E6" CELLBORDER="0" CELLPADDING="4">
+    <TR><TD><B>MANUTENCAO</B></TD></TR><HR/>
+    <TR><TD ALIGN="LEFT" BALIGN="LEFT"><FONT POINT-SIZE="8">fora do catálogo;<BR/>listada em /manutencao</FONT></TD></TR></TABLE>>];
+
+  ini -> DISPONIVEL [label="cadastrar mídia\l/ INSERT midia\l  (status 'DISPONIVEL')\l  + INSERT subtipo\l"];
+  DISPONIVEL -> ALUGADA [label="registrar locação\l[status = DISPONIVEL\l ∧ sem item aberto\l ∧ subtipo cadastrado\l ∧ (FISICA ∨ validade IS NULL\l     ∨ validade ≥ hoje)]\l/ INSERT item_locacao;\l  trigger: UPDATE status\l  = 'ALUGADA'\l"];
+  ALUGADA -> DISPONIVEL [label="registrar devolução [sem defeito]\l/ UPDATE item_locacao\l  .data_devolucao; trigger:\l  UPDATE status = 'DISPONIVEL'\l"];
+  ALUGADA -> MANUTENCAO [label="registrar devolução\l[com defeito]\l/ UPDATE item_locacao\l  .data_devolucao;\l  procedure: UPDATE status\l  = 'MANUTENCAO'\l"];
+  MANUTENCAO -> DISPONIVEL [label="liberar da manutenção (Administrador)\l/ UPDATE midia\l  SET status = 'DISPONIVEL'\l  WHERE status = 'MANUTENCAO'\l"];
+  DISPONIVEL -> fim [label="excluir mídia (Administrador)\l[sem histórico em item_locacao]\l/ DELETE midia\l  WHERE status = 'DISPONIVEL'\l"];
+
+  {rank=same; ALUGADA; MANUTENCAO;}
+  {rank=same; DISPONIVEL; fim;}
+  }
+}

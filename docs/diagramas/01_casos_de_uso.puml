@@ -1,0 +1,91 @@
+@startuml 01_casos_de_uso
+' Compilado com PlantUML 1.2025.10 sem erros (etapa 4 do gerar_tudo.sh, 25/11/2026).
+' A imagem 01_casos_de_uso.png/.svg foi renderizada a partir de fontes_renderizacao/01_casos_de_uso.dot (gerado por geradores/uc_emit.py). Página-alvo: A3 paisagem.
+' Pixel Rent — Diagrama 01 — Casos de Uso
+' Fontes: security/PoliticaAcesso.java, security/Permissao.java, web/ConfiguracaoSegurancaWeb.java,
+'         web/*Controller.java, service/*Service.java, sql/estrutura/pixelrent_estrutura_completa.sql
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam shadowing false
+skinparam defaultFontSize 9
+skinparam packageStyle rectangle
+skinparam usecase {
+  BackgroundColor #E8F0FE
+  BorderColor #2E5496
+}
+skinparam actorStyle default
+left to right direction
+
+title 01 — Diagrama de Casos de Uso — Pixel Rent\nAtores = perfis da aplicação (funcionario.perfil). Permissões conforme PoliticaAcesso e ConfiguracaoSegurancaWeb.
+
+actor "Funcionário\n(qualquer funcionário autenticado)" as Funcionario
+actor "Administrador\n(perfil ADMINISTRADOR)" as Administrador
+Administrador -|> Funcionario : generalização
+
+rectangle "Pixel Rent — aplicação web" {
+  package "Funcionário e Administrador" {
+    usecase "Autenticar-se\n(login / logout)" as uc_login
+    usecase "Manter clientes\n(cadastrar, editar,\nativar/inativar, pesquisar)" as uc_clientes
+    usecase "Manter jogos\n(cadastrar com plataformas,\neditar dados, pesquisar)" as uc_jogos
+    usecase "Registrar locação\n(1 ou mais mídias)" as uc_locacao
+    usecase "Listar locações ativas" as uc_lista_loc
+    usecase "Registrar devolução\nde mídia\n--\nponto de extensão:\nmídia com defeito" as uc_devolucao
+    usecase "Consultar painel operacional\n(ativas, atrasadas, histórico,\nmídias disponíveis)" as uc_consultas
+    usecase "Emitir relatório de\njogos mais alugados" as uc_rel_jogos
+    usecase "Validar cliente e\ndisponibilidade das mídias" as uc_validar #F1F3F4
+    usecase "Calcular multa\npor atraso" as uc_multa #F1F3F4
+    usecase "Encaminhar mídia\npara manutenção" as uc_manut_enc #F1F3F4
+  }
+  package "Somente Administrador" {
+    usecase "Alterar plataformas\nde jogo existente" as uc_jogo_plat #FCE8E6
+    usecase "Excluir jogo" as uc_jogo_exc #FCE8E6
+    usecase "Manter gêneros" as uc_generos #FCE8E6
+    usecase "Manter plataformas" as uc_plataformas #FCE8E6
+    usecase "Manter mídias físicas\ne digitais" as uc_midias #FCE8E6
+    usecase "Manter funcionários\n(cadastrar, editar,\nativar/inativar)" as uc_funcs #FCE8E6
+    usecase "Liberar mídia\nda manutenção" as uc_liberar #FCE8E6
+    usecase "Emitir relatório de\nfaturamento mensal" as uc_faturam #FCE8E6
+    usecase "Consultar auditoria\nde locações" as uc_auditoria #FCE8E6
+  }
+}
+
+' Associações do Funcionário (herdadas pelo Administrador)
+Funcionario --> uc_login
+Funcionario --> uc_clientes
+Funcionario --> uc_jogos
+Funcionario --> uc_locacao
+Funcionario --> uc_lista_loc
+Funcionario --> uc_devolucao
+Funcionario --> uc_consultas
+Funcionario --> uc_rel_jogos
+
+' Associações exclusivas do Administrador
+Administrador --> uc_jogo_plat
+Administrador --> uc_jogo_exc
+Administrador --> uc_generos
+Administrador --> uc_plataformas
+Administrador --> uc_midias
+Administrador --> uc_funcs
+Administrador --> uc_liberar
+Administrador --> uc_faturam
+Administrador --> uc_auditoria
+
+' include / extend
+uc_locacao .> uc_validar : <<include>>
+uc_devolucao .> uc_multa : <<include>>
+uc_manut_enc .> uc_devolucao : <<extend>>\n[mídia com defeito]
+
+note bottom of Administrador
+  "Funcionário" é o ator pai: qualquer funcionário autenticado. O perfil FUNCIONARIO
+  tem só as permissões desse ator; o Administrador herda todas e tem as exclusivas.
+  Os papéis de conexão do PostgreSQL (grp_admin, grp_atendente,
+  usr_admin_teste, usr_atendente_teste) NÃO são atores: a aplicação
+  escolhe o papel conforme o perfil (PerfilFuncionario.perfilConexao()).
+  «include» Validar cliente e mídias: sp_realizar_locacao +
+  trigger trg_item_locacao_status_midia (sempre executados).
+  «include» Calcular multa: sp_registrar_devolucao
+  (dias de atraso × valor_diaria do item).
+  Edição e exclusão de mídia só com status DISPONIVEL.
+  Não é possível inativar o último administrador ativo.
+end note
+@enduml

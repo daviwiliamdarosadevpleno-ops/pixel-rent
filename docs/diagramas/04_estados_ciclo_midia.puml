@@ -1,0 +1,57 @@
+@startuml 04_estados_ciclo_midia
+' Compilado com PlantUML 1.2025.10 sem erros (etapa 4 do gerar_tudo.sh, 25/11/2026).
+' A imagem 04_estados_ciclo_midia.png/.svg foi renderizada a partir de fontes_renderizacao/04_estados_ciclo_midia.dot (mesmo conteúdo).
+' Pixel Rent — Diagrama 04 — Estados do ciclo de vida da mídia (página-alvo: A4 paisagem)
+' Fontes: CHECK midia_status_check, trigger fn_atualizar_status_midia, procedures sp_realizar_locacao e
+'         sp_registrar_devolucao, OperacaoDao.liberarDaManutencao, MidiaDao.atualizarBaseDisponivel/excluirDisponivel,
+'         índice uq_midia_locacao_aberta, view vw_catalogo_disponivel
+' A validade da licença é CONDIÇÃO (guarda) da transição DISPONIVEL -> ALUGADA, e não um estado nem uma região paralela.
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 9
+skinparam shadowing false
+skinparam state {
+  BorderColor #1F3864
+}
+title 04 — Diagrama de Estados — Ciclo de vida da mídia\nEstados = valores de midia.status (CHECK midia_status_check). Notação: evento [guarda] / ação
+
+state DISPONIVEL #E6F4EA
+DISPONIVEL : sem item_locacao aberto
+DISPONIVEL : aparece no catálogo e no formulário de locação
+DISPONIVEL : somente se o subtipo existir e a licença for válida
+DISPONIVEL : transição interna: editar mídia / UPDATE dados
+DISPONIVEL : (atualizarBaseDisponivel exige status DISPONIVEL;
+DISPONIVEL : pode alterar a validade da licença)
+
+state ALUGADA #E8F0FE
+ALUGADA : existe item_locacao com data_devolucao NULL
+ALUGADA : (no máximo um: índice uq_midia_locacao_aberta)
+
+state MANUTENCAO #FCE8E6
+MANUTENCAO : fora do catálogo; listada em /manutencao
+
+[*] --> DISPONIVEL : cadastrar mídia\n/ INSERT midia (status 'DISPONIVEL')\n  + INSERT midia_fisica ou midia_digital
+DISPONIVEL --> ALUGADA : registrar locação\n[status = DISPONIVEL ∧ sem item aberto\n ∧ subtipo cadastrado\n ∧ (FISICA ∨ validade IS NULL ∨ validade ≥ hoje)]\n/ INSERT item_locacao; trigger: UPDATE status = 'ALUGADA'
+ALUGADA --> DISPONIVEL : registrar devolução [sem defeito]\n/ UPDATE item_locacao.data_devolucao;\n  trigger: UPDATE status = 'DISPONIVEL'
+ALUGADA --> MANUTENCAO : registrar devolução [com defeito]\n/ UPDATE item_locacao.data_devolucao;\n  procedure: UPDATE status = 'MANUTENCAO'
+MANUTENCAO --> DISPONIVEL : liberar da manutenção (Administrador)\n/ UPDATE midia SET status = 'DISPONIVEL'\n  WHERE status = 'MANUTENCAO'
+DISPONIVEL --> [*] : excluir mídia (Administrador)\n[sem histórico em item_locacao]\n/ DELETE midia WHERE status = 'DISPONIVEL'
+
+legend bottom
+  **Licença da mídia digital (condição, não estado)**
+  • A licença vencida **impede uma nova locação** (a guarda de DISPONIVEL → ALUGADA falha;
+    a trigger recusa com "Licenca da midia … esta vencida") e tira a mídia do catálogo e do formulário.
+  • Ela **não modifica automaticamente o estado**: midia.status continua DISPONIVEL.
+  • Uma licença que vence durante a locação não impede a devolução.
+  • O banco aceita validade NULL (sem expiração); a aplicação exige a data no cadastro.
+
+  **Outras observações**
+  • Mídia já alugada: o INSERT em item_locacao viola uq_midia_locacao_aberta (SQLState 23505)
+    antes da trigger; a aplicação mostra "mídia não está mais disponível".
+  • Na devolução com defeito, a trigger grava DISPONIVEL e a procedure grava MANUTENCAO
+    na mesma transação; só o estado final fica visível.
+  • Não existe transição DISPONIVEL → MANUTENCAO na aplicação.
+  • Exclusão: fk_il_midia (NO ACTION) impede apagar mídia com histórico de locação.
+  • midia_fisica.estado_conservacao é atributo editável, não estado: a devolução com defeito não o altera.
+endlegend
+@enduml

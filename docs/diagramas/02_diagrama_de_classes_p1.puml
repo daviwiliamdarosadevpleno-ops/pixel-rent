@@ -1,0 +1,244 @@
+@startuml 02_diagrama_de_classes_p1
+' Compilado com PlantUML 1.2025.10 sem erros (etapa 4 do gerar_tudo.sh, 25/11/2026).
+' Gerado do mesmo modelo usado para o PNG/SVG (fontes_renderizacao/02_diagrama_de_classes_p1.dot) por geradores/class_layout.py.
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 9
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+hide circle
+hide empty members
+hide members
+title 02 — Diagrama de Classes — Visão geral por pacotes (página 1 de 2)\nbr.unoesc.pixelrent · 90 tipos e 4 tipos externos · dependências entre pacotes na página 2 · membros detalhados em 02a, 02b e 02c
+
+package "web — controllers, formulários, segurança e configuração Spring" as pkg_web #E8F0FE {
+  class PixelRentWebApplication {
+  }
+  class ConfiguracaoSegurancaWeb {
+  }
+  class ConfiguracaoDependenciasWeb {
+  }
+  class AutenticacaoWebProvider {
+  }
+  class TratamentoErrosWeb {
+  }
+  class AtributosMenuWeb {
+  }
+  class PermissoesMenuWeb {
+  }
+  class LoginController {
+  }
+  class PaginaInicialController {
+  }
+  class ClienteController {
+  }
+  class JogoController {
+  }
+  class GeneroController {
+  }
+  class PlataformaController {
+  }
+  class MidiaController {
+  }
+  class FuncionarioController {
+  }
+  class LocacaoController {
+  }
+  class DevolucaoController {
+  }
+  class ManutencaoController {
+  }
+  class ConsultaController {
+  }
+  class RelatorioJogosMaisAlugadosController {
+  }
+  class RelatorioFaturamentoMensalController {
+  }
+  class AuditoriaController {
+  }
+  class NomeCadastroForm {
+  }
+  class ClienteForm {
+  }
+  class JogoForm {
+  }
+  class MidiaForm {
+  }
+  class FuncionarioForm {
+  }
+  class LocacaoForm {
+  }
+}
+package "util — utilitários" as pkg_util #F1F3F4 {
+  class Cpf {
+  }
+}
+package "security — perfis, permissões e sessão" as pkg_security #FCE8E6 {
+  class PoliticaAcesso {
+  }
+  class Sessao <<record>> {
+  }
+  class ContextoSessao <<usado só pelo Swing>> {
+  }
+  enum PerfilFuncionario {
+  }
+  enum Permissao {
+  }
+}
+package "service — regras de negócio e transações" as pkg_service #E6F4EA {
+  class AutenticacaoService {
+  }
+  class ClienteService {
+  }
+  class JogoService {
+  }
+  abstract class CatalogoNomeService {
+  }
+  class GeneroService {
+  }
+  class PlataformaService {
+  }
+  class MidiaService {
+  }
+  class FuncionarioService {
+  }
+  class OperacaoService {
+  }
+  class RelatorioService {
+  }
+  class AuditoriaService {
+  }
+}
+package "dao — acesso JDBC ao PostgreSQL" as pkg_dao #FEF7E0 {
+  class AutenticacaoDao {
+  }
+  class ClienteDao {
+  }
+  class JogoDao {
+  }
+  abstract class CatalogoNomeDao {
+  }
+  class GeneroDao {
+  }
+  class PlataformaDao {
+  }
+  class MidiaDao {
+  }
+  class FuncionarioDao {
+  }
+  class OperacaoDao {
+  }
+  class RelatorioDao {
+  }
+  class AuditoriaDao {
+  }
+}
+package "db — conexões e transações" as pkg_db #F1F3F4 {
+  class ConnectionProvider {
+  }
+  class Transacao {
+  }
+}
+package "config — configuração do banco" as pkg_config #F1F3F4 {
+  class ConfiguracaoBanco {
+  }
+  class ConfiguracaoLoader {
+  }
+  class ChavesConfiguracao {
+  }
+  class Credencial <<record>> {
+  }
+  enum PerfilConexao {
+  }
+}
+package "exception — exceções da aplicação" as pkg_exception #FFF3E0 {
+  class PixelRentException {
+  }
+  class AcessoNegadoException {
+  }
+  class DadosInvalidosException {
+  }
+  class FalhaTecnicaException {
+  }
+  class ConfiguracaoException {
+  }
+}
+package "model — records de dados" as pkg_model #F3E8FD {
+  class Cliente <<record>> {
+  }
+  class Funcionario <<record>> {
+  }
+  class Jogo <<record>> {
+  }
+  class Midia <<record>> {
+  }
+  class RegistroCatalogo <<record>> {
+  }
+  class OpcaoJogoPlataforma <<record>> {
+  }
+  class ClienteOpcaoLocacao <<record>> {
+  }
+  class MidiaOpcaoLocacao <<record>> {
+  }
+  class ItemLocacaoAtiva <<record>> {
+  }
+  class LocacaoAtrasada <<record>> {
+  }
+  class ItemHistoricoLocacao <<record>> {
+  }
+  class MidiaManutencao <<record>> {
+  }
+  class PainelConsultas <<record>> {
+  }
+  class JogoMaisAlugado <<record>> {
+  }
+  class FaturamentoMensal <<record>> {
+  }
+  class RegistroAuditoria <<record>> {
+  }
+  interface DetalheMidia <<sealed>> {
+  }
+  class MidiaFisica <<record>> {
+  }
+  class MidiaDigital <<record>> {
+  }
+}
+package "ui — interface Swing (legado, fora do fluxo web)" as pkg_ui #EEEEEE {
+  class JanelaPrincipal <<legado>> {
+  }
+  class LoginDialog <<legado>> {
+  }
+}
+package "br.unoesc.pixelrent (pacote raiz)" as pkg_raiz #EEEEEE {
+  class App <<legado: main Swing>> {
+  }
+}
+interface AuthenticationProvider <<interface Spring Security>> {
+}
+class RuntimeException <<java.lang>> {
+}
+class JFrame <<javax.swing>> {
+}
+class JDialog <<javax.swing>> {
+}
+
+PixelRentException --|> RuntimeException
+AcessoNegadoException --|> PixelRentException
+DadosInvalidosException --|> PixelRentException
+FalhaTecnicaException --|> PixelRentException
+ConfiguracaoException --|> PixelRentException
+AutenticacaoWebProvider ..|> AuthenticationProvider
+JanelaPrincipal --|> JFrame
+LoginDialog --|> JDialog
+GeneroService --|> CatalogoNomeService
+PlataformaService --|> CatalogoNomeService
+GeneroDao --|> CatalogoNomeDao
+PlataformaDao --|> CatalogoNomeDao
+MidiaFisica ..|> DetalheMidia
+MidiaDigital ..|> DetalheMidia
+legend bottom
+  Legenda: triângulo vazio = herança (linha cheia) ou realização (tracejada) · caixa tracejada = tipo externo (biblioteca Java/Spring), desenhado junto de quem o usa, mas fora dos pacotes do projeto
+  Só nesta visão geral (triviais ou legado Swing): LoginController, PaginaInicialController, PixelRentWebApplication, App, JanelaPrincipal e LoginDialog
+endlegend
+@enduml

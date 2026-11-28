@@ -1,0 +1,99 @@
+@startuml 05_atividades_processo_locacao
+' Compilado com PlantUML 1.2025.10 sem erros (etapa 4 do gerar_tudo.sh, 25/11/2026).
+' A imagem 05_atividades_processo_locacao.png/.svg foi renderizada a partir de fontes_renderizacao/05_atividades_processo_locacao.dot (mesmo conteúdo).
+' Pixel Rent — Diagrama 05 — Atividades do processo de locação (funcionário e aplicação). Página-alvo: A3 paisagem.
+' A atividade do PostgreSQL está detalhada no diagrama 05b.
+' Fontes: LocacaoController, OperacaoService.criarLocacao/traduzir/restricaoViolada, OperacaoDao.realizarLocacao/
+'         executarComContextoAuditoria, Transacao.executar, ConfiguracaoSegurancaWeb, PoliticaAcesso, TratamentoErrosWeb
+!theme plain
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 9
+skinparam shadowing false
+skinparam swimlaneWidth same
+title 05 — Diagrama de Atividades — Processo de locação (funcionário e aplicação)\nRaias: quem executa cada atividade. A atividade do PostgreSQL está detalhada no diagrama 05b.
+
+|#FEF7E0|Funcionário|
+start
+:Autenticar-se (login);
+:Acessar "Nova locação"
+(GET /locacoes/nova);
+|#E8F0FE|Aplicação web|
+if (PERM_LOCACOES?) then (não)
+  |Funcionário|
+  #FCE8E6:Ver página de acesso negado (403);
+  stop
+endif
+|Aplicação web|
+:Listar clientes ativos e mídias disponíveis
+(conexões somente leitura com o papel do perfil)
+e exibir o formulário;
+|Funcionário|
+repeat :Selecionar um cliente ativo, uma ou mais mídias\ne a quantidade de dias (padrão: 7);
+  :Enviar o formulário
+  (POST /locacoes);
+  |Aplicação web|
+  if (PERM_LOCACOES?\n(filtro + PoliticaAcesso.exigir)) then (não)
+    |Funcionário|
+    #FCE8E6:Ver página de acesso negado (403);
+    stop
+  endif
+  |Aplicação web|
+  if (entrada válida? (cliente informado, dias > 0,\n≥ 1 mídia, ids > 0, sem repetição)) then (sim)
+    :Abrir conexão (papel do perfil),
+    Transacao.executar: autoCommit = false,
+    set_config('app.id_funcionario', id da sessão),
+    CALL sp_realizar_locacao(cliente, funcionário, ids[], dias);
+    |#E6F4EA|PostgreSQL|
+    :Executar sp_realizar_locacao
+    (detalhe: diagrama 05b);
+    |Aplicação web|
+    if (a procedure concluiu?) then (sim)
+      #E6F4EA:Transacao: commit, autoCommit = true,
+      redirecionar para /locacoes;
+      |Funcionário|
+      #E6F4EA:Ver "Locação #id registrada com sucesso" na lista;
+      stop
+    endif
+    |Aplicação web|
+    #FCE8E6:Transacao: rollback,
+    autoCommit = true,
+    traduzir a SQLException
+    (OperacaoService.traduzir);
+    if (erro de regra?\n(SQLState P0001, 23503, 23514 ou 23505)) then (não)
+      |Funcionário|
+      #FCE8E6:Ver página de falha técnica (500);
+      stop
+    endif
+    |Aplicação web|
+    if (23505 em uq_midia_locacao_aberta?) then (sim)
+      #FCE8E6:DadosInvalidosException:
+      "A mídia selecionada não está mais disponível:
+      ela foi locada por outra operação.
+      Atualize a lista e selecione outra mídia.";
+    else (não)
+      #FCE8E6:DadosInvalidosException com a mensagem da regra
+      (outra unicidade: mensagem genérica,
+      sem o nome da restrição);
+    endif
+  else (não)
+  endif
+  |Aplicação web|
+  #FCE8E6:DadosInvalidosException → reexibir o formulário
+  com os dados e a mensagem (LocacaoController);
+  |Funcionário|
+  #FCE8E6:Ler a mensagem de erro no formulário reexibido
+  e corrigir a seleção;
+repeat while (nova tentativa)
+
+floating note right
+  • Fluxo sequencial: sem fork/join.
+  • Toda falha desfaz a transação inteira (locação, itens e auditoria).
+  • Mídia locada por outra operação depois de o formulário ser exibido:
+    o banco recusa com 23505 em uq_midia_locacao_aberta e o funcionário
+    vê a mensagem amigável no formulário, sem página 500.
+  • 23505 em outra restrição também é erro de regra, com mensagem
+    genérica que não expõe o nome da restrição.
+  • O formulário só oferece clientes ativos e mídias disponíveis,
+    mas o banco valida tudo de novo (concorrência entre usuários).
+end note
+@enduml

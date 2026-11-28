@@ -1,0 +1,40 @@
+%% 03 — Sequência: registrar a locação (POST /locacoes), caminho principal. Equivalente a 03_sequencia_registro_locacao.puml
+sequenceDiagram
+    title 03 — Diagrama de Sequência — Registrar locação (POST /locacoes): caminho principal
+    autonumber
+    actor F as Funcionário
+    participant SEC as SecurityFilterChain
+    participant CTL as LocacaoController
+    participant SVC as OperacaoService
+    participant POL as PoliticaAcesso
+    participant CP as ConnectionProvider
+    participant DAO as OperacaoDao<br/>(Connection JDBC)
+    participant PG as PostgreSQL
+
+    F->>SEC: POST /locacoes<br/>(idCliente, idsMidias, dias)
+    SEC->>SEC: tem PERM_LOCACOES?
+    break sem PERM_LOCACOES (autorização recusada)
+        SEC-->>F: HTTP 403 (acesso negado)
+    end
+    SEC->>CTL: criar(sessao, form,<br/>model, redirect)
+    CTL->>SVC: criarLocacao(sessao,<br/>idCliente, idsMidias, dias)
+    SVC->>POL: exigir(sessao, LOCACOES)
+    break perfil sem permissão (autorização recusada no serviço)
+        POL-->>SVC: AcessoNegadoException
+        SVC-->>F: página error/403 (TratamentoErrosWeb)
+    end
+    SVC->>SVC: valida: cliente,<br/>dias > 0, ≥ 1 mídia,<br/>ids > 0, sem repetição
+    break dados inválidos
+        SVC-->>CTL: DadosInvalidosException
+        CTL-->>F: formulário reexibido com os dados e a mensagem de erro
+    end
+    SVC->>CP: abrir(perfilConexao)
+    CP-->>SVC: Connection (usuário do perfil, membro de grp_*)
+    SVC->>DAO: realizarLocacao(conexao, idCliente, sessao.idFuncionario(), ids, dias)
+    DAO->>PG: Transacao.executar: setAutoCommit(false)<br/>· set_config('app.id_funcionario', id, TRUE)
+    DAO->>PG: CALL sp_realizar_locacao(idCliente,<br/>idFuncionario, ids[], dias, NULL)<br/>(transação, índice e triggers: ver 03b)
+    PG-->>DAO: p_id_locacao
+    DAO->>PG: Transacao.executar: commit() ·<br/>setAutoCommit(true)
+    DAO-->>SVC: id da locação
+    SVC-->>CTL: id da locação<br/>(conexão fechada pelo<br/>try-with-resources)
+    CTL-->>F: redirect:/locacoes · "Locação #id registrada com sucesso."
