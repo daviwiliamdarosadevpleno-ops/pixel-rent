@@ -601,7 +601,18 @@ quem configura o sistema operacional com menos movimento (`prefers-reduced-motio
 
 ## 13. Conclusões
 
-`[PENDENTE: conclusões escritas pela equipe — o que foi alcançado, dificuldades reais e o que ficaria para uma próxima versão.]`
+O desenvolvimento do Pixel Rent permitiu integrar, num único sistema, os conhecimentos de Programação II, Engenharia de Software I e
+Banco de Dados II. A construção do banco de dados, com as regras críticas em procedures e triggers, e a sua integração com a aplicação
+Java foram as partes centrais do projeto. A migração da primeira versão, em Swing, para uma aplicação web ampliou as funcionalidades e
+facilitou o acesso ao sistema, com telas separadas por perfil de funcionário.
+
+Durante o desenvolvimento, a equipe enfrentou desafios na integração dos módulos, na implementação das regras de negócio, no controle
+das permissões de acesso, tanto na aplicação quanto no banco, e na organização do código. Os testes automatizados e as validações
+feitas no banco foram importantes para encontrar problemas e aumentar a confiabilidade do sistema: ao final, 135 testes unitários e de
+integração passam sobre um banco criado do zero a partir dos scripts do repositório.
+
+Além do resultado técnico, o projeto proporcionou aprendizado sobre desenvolvimento de sistemas, trabalho em equipe, modelagem e
+programação de banco de dados, testes e documentação.
 
 ### 13.1 Trabalhos futuros
 
@@ -661,17 +672,16 @@ PLANTUML. **PlantUML language reference guide**. [*S. l.*], 2025. Disponível em
 
 Conforme o modelo de artigo da UNOESC.
 
-`[PENDENTE: a equipe deve marcar as IAs e os usos de fato realizados durante todo o trabalho. Abaixo já está registrado o uso
-conhecido na revisão final.]`
+Informado pela equipe.
 
 **1. IAs utilizadas**
 
 - [ ] Gemini
 - [ ] DeepSeek
-- [x] Claude (revisão final do projeto)
+- [x] Claude
 - [ ] Grok
-- [ ] ChatGPT
-- [ ] Outras (qual/quais): `[PENDENTE]`
+- [x] ChatGPT
+- [ ] Outras
 
 **2. Usos de IA**
 
@@ -682,8 +692,8 @@ conhecido na revisão final.]`
 |[ ]|Levantamento bibliográfico|Identificar referências, autores ou obras|
 |[ ]|Síntese de literatura|Resumir ou sintetizar textos|
 |[ ]|Fichamento/análise de textos|Analisar ou extrair informações de obras lidas|
-|[x]|Escrita e redação|Redação de partes do texto na revisão final (resumo, introdução, abstract e descrição das correções)|
+|[x]|Escrita e redação|Elaboração e revisão de documentos, documentação técnica do banco e organização da documentação retrospectiva|
 |[x]|Revisão gramatical ou de estilo|Revisão do texto do README|
 |[x]|Tradução|Abstract|
 |[x]|Formatação e normas|Adequação do README à estrutura do modelo de artigo e correção da formatação Markdown|
-|[x]|Outro uso|Revisão do código e do banco, criação de testes automatizados, do script de backup e da proposta de permissões, conferidos pela execução automática dos testes|
+|[x]|Outro uso|**ChatGPT:** apoio na análise e resolução de problemas técnicos, consultas SQL, banco de dados, código Java, testes, diagramas e documentação. **Claude:** revisão e correção do código, análise dos diagramas UML, documentação técnica do banco, preparação de pacotes de atualização e, na revisão final, testes automatizados, script de backup, proposta de permissões e camada visual, conferidos pela execução automática dos testes|

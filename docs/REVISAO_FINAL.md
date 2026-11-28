@@ -34,6 +34,7 @@ novos são do `RotasPorPerfilIT` (seção 3). O JavaDoc também é gerado a cada
 | 12 | Arquivo `config/pixelrent.properties` com as senhas reais dentro do zip enviado | **Não** foi para o GitHub (o `.gitignore` já o protegia). Recomendação: trocar essas senhas no PostgreSQL local e não enviar o projeto zipado com esse arquivo |
 | 13 | Valores aparecendo como "¤9.00" em vez de "R$ 9,00" quando o computador que roda o sistema não está em português | `application.properties` fixa o idioma em português do Brasil; conferido com a JVM em inglês |
 | 14 | Título "Bem-vindo,Nome" sem espaço (o layout flex do Tabler descartava o espaço) e menu sem indicar a tela atual | Camada visual em `pixelrent.css` e `pixelrent.js`, sem mudar a estrutura (ver seção 2.1) |
+| 15 | Listas com cara de planilha | Linhas viram cartões flutuantes, busca com lupa e ações mais leves (só CSS) |
 
 ### 2.1 Camada visual
 
@@ -123,9 +124,8 @@ Nada foi enviado ao repositório oficial: isso depende da autorização da equip
 
 | Pendência | Por quê |
 |---|---|
-| Seção 9.6 (planejamento e organização) | Precisa do relato da equipe e do pacote `pixelrent_quadro_retrospectivo_v13.zip`, que não foi recebido. Não se pode inventar como a equipe trabalhou |
-| Seção 13 (conclusões) | Precisa das dificuldades reais e da avaliação da equipe |
-| Anexo A (uso de IA) | Só a equipe sabe quais IAs usou e para quê; está registrado apenas o uso na revisão final |
+| Seção 9.6 (planejamento e organização) | Precisa do arquivo `pixelrent_quadro_retrospectivo_v13.zip` (a equipe descreveu o conteúdo, mas o arquivo não chegou). Não se pode inventar como a equipe trabalhou |
+| Conclusões e Anexo A | **Concluídos** com o texto e as informações enviados pela equipe em 28/11/2026 |
 | Aplicar a proposta de permissões | Depende de autorização; não se altera o banco original por iniciativa própria |
 | Testar o backup com o PostgreSQL real | A lógica foi testada com comandos simulados; falta rodar uma vez no computador da demonstração |
 | Pasta `docs/Evidencias/Engenharia_de_Software/` vazia | Depende do material de planejamento da equipe |
