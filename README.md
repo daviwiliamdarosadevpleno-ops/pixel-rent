@@ -482,7 +482,7 @@ partir de `PixelRentException` (`AcessoNegadoException`, `DadosInvalidosExceptio
 implementando `AuthenticationProvider` do Spring Security.
 
 * **Recursos adicionais:** interface web com perfis de acesso, auditoria consultável, relatórios, tela de manutenção, tratamento amigável de
-conflitos de concorrência e testes automatizados.
+conflitos de concorrência, testes automatizados e, na revisão final, uma camada visual com transições suaves (seção 11.6).
 
 * **JavaDoc:** os **356** itens públicos têm comentário JavaDoc. Os 20 que faltavam, todos métodos de fábrica `@Bean` de `ConfiguracaoDependenciasWeb`, foram documentados na revisão final. Os **57** getters e setters triviais dos formulários não entram nessa contagem. O HTML é gerado com `mvn javadoc:javadoc`, também executado a cada envio ao GitHub (seção 7).
 
@@ -562,11 +562,32 @@ As capturas a seguir apresentam as principais funcionalidades implementadas na i
 
 *Figura 16 – Classificação dos jogos mais alugados.*
 
-### 11.6 Tratamento de falhas
+### 11.5 Tratamento de falhas
 
 ![Tratamento do erro 23505](docs/telas/Tratamento%2023505.png)
 
 *Figura 17 – Tratamento de conflito de locação duplicada (SQLSTATE 23505).*
+
+### 11.6 Visual final (revisão)
+
+Na revisão final o visual recebeu uma camada de CSS por cima do Tabler, **sem mudar a estrutura das páginas**: mesmo menu, mesmas
+telas e mesmos lugares. Fundo claro, menu lateral e barra do topo em vidro fosco, item da tela atual destacado no menu, títulos
+maiores, cartões arredondados, tabelas mais limpas e botões em formato de pílula. O movimento inclui transição suave entre as telas
+(View Transitions do navegador), entrada dos cartões em sequência e efeito de mola ao passar o mouse ou clicar; tudo é desligado para
+quem configura o sistema operacional com menos movimento (`prefers-reduced-motion`). Os arquivos são
+`src/main/resources/static/css/pixelrent.css` e `src/main/resources/static/js/pixelrent.js`. As capturas abaixo usam dados fictícios.
+
+![Painel principal com o visual final](docs/telas/15_visual_final_painel.png)
+
+*Figura 18 – Painel principal do administrador com o visual final.*
+
+![Consultas com o visual final](docs/telas/16_visual_final_consultas.png)
+
+*Figura 19 – Consultas com indicadores, locações atrasadas e histórico.*
+
+![Login com o visual final](docs/telas/17_visual_final_login.png)
+
+*Figura 20 – Tela de login.*
 
 ## 12. Evidências
 

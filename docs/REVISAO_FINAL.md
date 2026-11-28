@@ -31,7 +31,18 @@ novos são do `RotasPorPerfilIT` (seção 3). O JavaDoc também é gerado a cada
 | 9 | Backup sem automação nem retenção (a documentação dizia "não implantada") | Novo `scripts/backup/backup_pixelrent.cmd` (seção 8.7 do README) |
 | 10 | `grp_admin` com `TRUNCATE` nas tabelas, que apaga locações sem passar pela auditoria | **Proposta** em `sql/migracao/03_proposta_permissoes_admin.sql`, validada no CI, **não aplicada** aos bancos da equipe |
 | 11 | Notas de pacotes de atualização e revisões antigas soltas na raiz e em `docs/diagramas`; diagramas antigos duplicados em `docs/` | Movidos para `docs/historico/`; as cópias duplicadas foram removidas (o original continua em `docs/historico/diagramas_anteriores/`) |
+| 13 | Valores aparecendo como "¤9.00" em vez de "R$ 9,00" quando o computador que roda o sistema não está em português | `application.properties` fixa o idioma em português do Brasil; conferido com a JVM em inglês |
+| 14 | Título "Bem-vindo,Nome" sem espaço (o layout flex do Tabler descartava o espaço) e menu sem indicar a tela atual | Camada visual em `pixelrent.css` e `pixelrent.js`, sem mudar a estrutura (ver seção 2.1) |
 | 12 | Arquivo `config/pixelrent.properties` com as senhas reais dentro do zip enviado | **Não** foi para o GitHub (o `.gitignore` já o protegia). Recomendação: trocar essas senhas no PostgreSQL local e não enviar o projeto zipado com esse arquivo |
+
+### 2.1 Camada visual
+
+Por cima do Tabler, sem mudar a estrutura das páginas: fundo claro, menu e barra do topo em vidro fosco, item da tela atual destacado,
+títulos maiores, cartões arredondados, tabelas limpas, botões em pílula, transição suave entre telas, entrada dos cartões em sequência
+e efeito de mola ao passar o mouse, tudo desligado com `prefers-reduced-motion`. As telas reais foram geradas no GitHub Actions com
+dados fictícios (branch `ferramentas/telas`), a proposta foi medida (nenhum texto abaixo de 12 px, nenhum contraste abaixo do mínimo,
+alvos de toque de 44 px no celular) e as telas aplicadas foram comparadas com a proposta: 0 pixels diferentes nas 5 capturas. Os 135
+testes continuaram passando.
 
 ## 3. O que os testes novos verificam
 
@@ -82,6 +93,12 @@ credenciais fora do código.
 | Alterado | `docs/diagramas/INVENTARIO_E_RASTREABILIDADE.md` e `docs/diagramas/REVISAO_FINAL_DIAGRAMAS.md` (só os caminhos dos arquivos movidos) |
 | Alterado | `src/main/java/br/unoesc/pixelrent/web/ConfiguracaoDependenciasWeb.java` (só JavaDoc) |
 | Alterado | `src/main/resources/templates/midias/lista.html` (só o texto do aviso) |
+| Alterado | `src/main/resources/static/css/pixelrent.css` (camada visual) |
+| Alterado | `src/main/resources/templates/fragments/layout.html` (uma linha: carrega o `pixelrent.js`) |
+| Alterado | `src/main/resources/templates/login.html` (uma linha: carrega o `pixelrent.css`) |
+| Adicionado | `src/main/resources/static/js/pixelrent.js` (destaca no menu a tela atual) |
+| Adicionado | `src/main/resources/application.properties` (idioma fixo em português do Brasil) |
+| Adicionado | `docs/telas/15_visual_final_painel.png`, `16_visual_final_consultas.png`, `17_visual_final_login.png` |
 | Movido | `INSTRUCOES_APLICAR_ETAPA2.txt` → `docs/historico/` |
 | Movido | `README-INSTALACAO.md` → `docs/historico/NOTA_PACOTE_BLOCO_OPERACIONAL.md` |
 | Movido | `docs/diagramas/REVISAO_FINAL_DIAGRAMAS_v1.md` e `_v2.md` → `docs/historico/` |
