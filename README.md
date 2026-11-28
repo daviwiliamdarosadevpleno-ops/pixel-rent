@@ -149,10 +149,14 @@ Somente o que está implementado na versão web.
 pixel-rent-github/
 ├── README.md
 ├── pom.xml
+├── .github/workflows/testes.yml          # testes automáticos no GitHub Actions (seção 7)
 ├── config/
 │   └── pixelrent.properties.example     # modelo de configuração (sem senhas)
-├── scripts/instalacao/
-│   └── CriarAdministradorInicial.java   # cria o primeiro administrador (seção 6.4)
+├── scripts/
+│   ├── instalacao/
+│   │   └── CriarAdministradorInicial.java   # cria o primeiro administrador (seção 6.4)
+│   └── backup/
+│       └── backup_pixelrent.cmd         # backup automático com retenção (seção 8.7)
 ├── sql/
 │   ├── instalacao/
 │   │   ├── 00_roles_usuarios.sql        # grupos e usuários
@@ -165,13 +169,16 @@ pixel-rent-github/
 │   ├── testes/
 │   │   ├── teste_funcional_pixelrent_revisado_restore_e_principal.sql
 │   │   └── auditoria_integridade_pixel_rent.sql
-│   └── migracao/                         # ajustes aplicados ao banco original (não usar em instalação nova)
+│   └── migracao/                         # ajustes já aplicados ao banco original e a proposta 03 (seção 8.6)
 ├── docs/
+│   ├── REVISAO_FINAL.md                  # problemas, correções e pendências da revisão final
 │   ├── dicionario-de-dados.md
 │   ├── politicas-de-acesso.md
 │   ├── backup-restore.md
 │   ├── ETAPA_2_AUTENTICACAO.md
 │   ├── diagramas/                        # .puml (fonte), .png e .svg
+│   ├── telas/                            # capturas das telas (seção 11)
+│   ├── historico/                        # diagramas e notas de etapas anteriores
 │   └── Evidencias/                       # capturas e registros por disciplina
 └── src/
     ├── main/java/br/unoesc/pixelrent/
