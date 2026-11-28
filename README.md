@@ -8,7 +8,7 @@
 **Equipe:** Erro404 — Davi Wiliam Da Rosa, João Carlos Andreolla, Luís Felipe Schuck Klunk e Tainá Regina da Rocha Fraga  
 **Repositório:** [Pixel Rent — GitHub](https://github.com/daviwiliamdarosadevpleno-ops/pixel-rent)
 
-\---
+---
 
 ## Sumário
 
@@ -26,9 +26,9 @@
 12. [Evidências](#12-evidências)
 13. [Conclusões](#13-conclusões)
 
-\---
+---
 
-## 1\. Apresentação
+## 1. Apresentação
 
 O Pixel Rent é uma aplicação web para gerenciar uma locadora de jogos com mídias **físicas** (discos e cartuchos) e **digitais**
 (licenças com validade). Ele cadastra clientes, jogos, plataformas e mídias, registra locações com uma ou mais mídias, controla as
@@ -37,7 +37,7 @@ devoluções com cálculo de multa por atraso, encaminha mídias defeituosas par
 A aplicação foi escrita em Java com Spring Boot e acessa o PostgreSQL por JDBC. As regras críticas da locação ficam no banco, em
 procedures e triggers, e a aplicação as chama em vez de reimplementá-las.
 
-## 2\. Modelo de negócio
+## 2. Modelo de negócio
 
 A locadora aluga jogos por diária. Cada jogo do catálogo pode existir em várias plataformas, e cada combinação jogo + plataforma pode
 ter várias **mídias**, que são as unidades efetivamente alugadas: um exemplar físico, identificado pelo código de barras e pelo estado
@@ -59,7 +59,7 @@ Há dois perfis de funcionário: o **atendente** (`FUNCIONARIO`), que atende cli
 informações operacionais, e o **administrador**, que também mantém os cadastros de apoio, funcionários e mídias, libera a manutenção e
 acessa o faturamento e a auditoria.
 
-## 3\. Requisitos
+## 3. Requisitos
 
 ### 3.1 Requisitos funcionais
 
@@ -89,12 +89,12 @@ Somente o que está implementado na versão web.
 |RNF01|Controle de acesso por perfil|Permissões na aplicação (`PoliticaAcesso` + Spring Security) e grupos com privilégios distintos no PostgreSQL|
 |RNF02|Senhas protegidas|bcrypt com custo 12 (`pgcrypto`); a senha e o hash nunca são enviados à interface|
 |RNF03|Integridade dos dados|PK, FK, UNIQUE, CHECK, índice único parcial, procedures e triggers|
-|RNF04|Credenciais fora do código|`config/pixelrent.properties` (ignorado pelo Git) ou variáveis `PIXELRENT\\\_\\\*`|
+|RNF04|Credenciais fora do código|`config/pixelrent.properties` (ignorado pelo Git) ou variáveis `PIXELRENT_*`|
 |RNF05|Mensagens claras ao usuário|Exceções da aplicação traduzidas para mensagens; erros de banco (como o 23505 de locação simultânea) viram avisos na tela|
 |RNF06|Código documentado e testado|JavaDoc em 336 de 356 itens públicos (ver seção 10); testes unitários (JUnit 5) e de integração com o banco|
 |RNF07|Recuperação do banco|Backup e restauração validados (ver [docs/backup-restore.md](docs/backup-restore.md))|
 
-## 4\. Tecnologias
+## 4. Tecnologias
 
 |Tecnologia|Versão|Uso|
 |-|-|-|
@@ -109,7 +109,7 @@ Somente o que está implementado na versão web.
 |Maven|3.x (a equipe usou 3.10.2)|Build, testes e JavaDoc|
 |PlantUML|1.2025.10|Diagramas UML e relacional|
 
-## 5\. Estrutura do repositório
+## 5. Estrutura do repositório
 
 ```text
 pixel-rent-github/
@@ -118,26 +118,25 @@ pixel-rent-github/
 ├── config/
 │   └── pixelrent.properties.example     # modelo de configuração (sem senhas)
 ├── scripts/instalacao/
-     CriarAdministradorInicial localhost 5432 pixelrent postgres
-```
+│   └── CriarAdministradorInicial.java   # cria o primeiro administrador (seção 6.4)
 ├── sql/
 │   ├── instalacao/
-│   │   ├── 00\\\_roles\\\_usuarios.sql        # grupos e usuários
-│   │   ├── 03\\\_grants\\\_views.sql          # política de acesso das views
-│   │   └── 04\\\_dados\\\_iniciais.sql        # gêneros e plataformas
+│   │   ├── 00_roles_usuarios.sql        # grupos e usuários
+│   │   ├── 03_grants_views.sql          # política de acesso das views
+│   │   └── 04_dados_iniciais.sql        # gêneros e plataformas
 │   ├── estrutura/
-│   │   └── pixelrent\\\_estrutura\\\_completa.sql   # tabelas, índices, views, funções, procedures, triggers e GRANTs
+│   │   └── pixelrent_estrutura_completa.sql   # tabelas, índices, views, funções, procedures, triggers e GRANTs
 │   ├── relatorios/
-│   │   └── consultas\\\_relatorios.sql     # SELECTs dos relatórios
+│   │   └── consultas_relatorios.sql     # SELECTs dos relatórios
 │   ├── testes/
-│   │   ├── teste\\\_funcional\\\_pixelrent\\\_revisado\\\_restore\\\_e\\\_principal.sql
-│   │   └── auditoria\\\_integridade\\\_pixel\\\_rent.sql
+│   │   ├── teste_funcional_pixelrent_revisado_restore_e_principal.sql
+│   │   └── auditoria_integridade_pixel_rent.sql
 │   └── migracao/                         # ajustes aplicados ao banco original (não usar em instalação nova)
 ├── docs/
 │   ├── dicionario-de-dados.md
 │   ├── politicas-de-acesso.md
 │   ├── backup-restore.md
-│   ├── ETAPA\\\_2\\\_AUTENTICACAO.md
+│   ├── ETAPA_2_AUTENTICACAO.md
 │   ├── diagramas/                        # .puml (fonte), .png e .svg
 │   └── Evidencias/                       # capturas e registros por disciplina
 └── src/
@@ -155,10 +154,10 @@ pixel-rent-github/
     ├── main/resources/
     │   ├── templates/   # páginas Thymeleaf
     │   └── static/      # CSS, JS e Tabler
-    └── test/java/br/unoesc/pixelrent/   # testes unitários (\\\*Test) e de integração (\\\*IT)
+    └── test/java/br/unoesc/pixelrent/   # testes unitários (*Test) e de integração (*IT)
 ```
 
-## 6\. Instalação
+## 6. Instalação
 
 ### 6.1 Pré-requisitos
 
@@ -173,34 +172,34 @@ O projeto usa até três bancos com a mesma estrutura. Cada um tem uma finalidad
 |Banco|Finalidade|Usado por|
 |-|-|-|
 |`pixelrent`|Banco principal, para a demonstração|Aplicação (`db.name=pixelrent`)|
-|`pixelrent\\\_restore`|Desenvolvimento e testes de integração **de leitura**|Aplicação durante o desenvolvimento e todos os `\\\*IT` de leitura (o nome é fixo nos testes)|
-|`pixelrent\\\_web\\\_test`|Testes de integração **de escrita** (criam e apagam os próprios registros)|`\\\*IT` de escrita, só quando habilitados (seção 7)|
+|`pixelrent_restore`|Desenvolvimento e testes de integração **de leitura**|Aplicação durante o desenvolvimento e todos os `*IT` de leitura (o nome é fixo nos testes)|
+|`pixelrent_web_test`|Testes de integração **de escrita** (criam e apagam os próprios registros)|`*IT` de escrita, só quando habilitados (seção 7)|
 
 Os papéis (passos 1 e 2) são do servidor e são criados uma vez só. Os passos 3 a 5 são executados **para cada banco** que for usar; o
-exemplo abaixo mostra `pixelrent`. A equipe obteve o `pixelrent\\\_restore` restaurando um backup do banco original
+exemplo abaixo mostra `pixelrent`. A equipe obteve o `pixelrent_restore` restaurando um backup do banco original
 ([docs/backup-restore.md](docs/backup-restore.md)); numa instalação nova ele pode ser criado com os mesmos passos 3 a 5.
 
 ```bash
 # 1. Grupos e usuários (não define senhas)
-psql -h localhost -p 5432 -U postgres -f sql/instalacao/00\\\_roles\\\_usuarios.sql
+psql -h localhost -p 5432 -U postgres -f sql/instalacao/00_roles_usuarios.sql
 
 # 2. Senhas dos usuários de conexão — abra o psql e defina as suas (o comando pede a senha sem mostrá-la)
 psql -h localhost -p 5432 -U postgres
-#    postgres=# \\\\password usr\\\_admin\\\_teste
-#    postgres=# \\\\password usr\\\_atendente\\\_teste
-#    postgres=# \\\\q
+#    postgres=# \password usr_admin_teste
+#    postgres=# \password usr_atendente_teste
+#    postgres=# \q
 
 # 3. Banco e estrutura completa
 createdb -h localhost -p 5432 -U postgres pixelrent
-psql -h localhost -p 5432 -U postgres -d pixelrent -f sql/estrutura/pixelrent\\\_estrutura\\\_completa.sql
+psql -h localhost -p 5432 -U postgres -d pixelrent -f sql/estrutura/pixelrent_estrutura_completa.sql
 
 # 4. Política de acesso das views
-psql -h localhost -p 5432 -U postgres -d pixelrent -f sql/instalacao/03\\\_grants\\\_views.sql
+psql -h localhost -p 5432 -U postgres -d pixelrent -f sql/instalacao/03_grants_views.sql
 
 # 5. Dados iniciais (gêneros e plataformas)
-psql -h localhost -p 5432 -U postgres -d pixelrent -f sql/instalacao/04\\\_dados\\\_iniciais.sql
+psql -h localhost -p 5432 -U postgres -d pixelrent -f sql/instalacao/04_dados_iniciais.sql
 
-# Repita os passos 3 a 5 trocando "pixelrent" por "pixelrent\\\_restore" e por "pixelrent\\\_web\\\_test",
+# Repita os passos 3 a 5 trocando "pixelrent" por "pixelrent_restore" e por "pixelrent_web_test",
 # conforme os testes que for executar.
 ```
 
@@ -212,36 +211,30 @@ completa já inclui essas correções.
 1. Copie `config/pixelrent.properties.example` para `config/pixelrent.properties` (este arquivo é ignorado pelo Git).
 2. Preencha `db.name`, `db.atendente.user`, `db.atendente.password`, `db.admin.user` e `db.admin.password`.
 `db.host` e `db.port` têm como padrão `localhost` e `5432`.
-3. Qualquer chave pode ser definida por variável de ambiente, que tem prioridade sobre o arquivo: prefixo `PIXELRENT\\\_`, letras
-maiúsculas e `.` trocado por `\\\_` (por exemplo, `PIXELRENT\\\_DB\\\_NAME`). Para usar outro arquivo, defina `PIXELRENT\\\_CONFIG` com o caminho.
+3. Qualquer chave pode ser definida por variável de ambiente, que tem prioridade sobre o arquivo: prefixo `PIXELRENT_`, letras
+maiúsculas e `.` trocado por `_` (por exemplo, `PIXELRENT_DB_NAME`). Para usar outro arquivo, defina `PIXELRENT_CONFIG` com o caminho.
 
-**6.4 Primeiro administrador**
+### 6.4 Primeiro administrador
 
-No Windows, execute o comando abaixo no Prompt de Comando (cmd), a partir da raiz do repositório.
+O banco é instalado sem funcionários. Para criar o primeiro administrador, execute o utilitário
+`scripts/instalacao/CriarAdministradorInicial.java` num terminal interativo. Ele pede os dados e a senha sem mostrá-la na tela e
+grava a senha com bcrypt. O Java 21 executa o arquivo `.java` diretamente, sem compilar antes; só é preciso o driver do PostgreSQL,
+que o Maven baixa no primeiro build.
 
-
-
-O banco é instalado sem funcionários. Para criar o primeiro administrador, execute o utilitário num terminal interativo, com o driver PostgreSQL no classpath; ele pede os dados e a senha sem mostrá-la na tela e grava a senha com bcrypt:
-
-
+No Windows, no Prompt de Comando (cmd), a partir da raiz do repositório:
 
 ```cmd
-
-REM O caminho do .jar é o do repositório local do Maven (gerado pelo primeiro build).
-
-
-
-java -cp "scripts\\instalacao;%USERPROFILE%\\.m2\\repository\\org\\postgresql\\postgresql\\42.7.14\\postgresql-42.7.14.jar" ^
-     CriarAdministradorInicial localhost 5432 pixelrent postgres
+java -cp "%USERPROFILE%\.m2\repository\org\postgresql\postgresql\42.7.14\postgresql-42.7.14.jar" ^
+     scripts\instalacao\CriarAdministradorInicial.java localhost 5432 pixelrent postgres
 ```
 
+No Linux/macOS, troque o caminho do `.jar` por `~/.m2/repository/org/postgresql/postgresql/42.7.14/postgresql-42.7.14.jar` e as
+barras por `/`. Os demais funcionários são cadastrados pela própria aplicação, na tela de funcionários.
 
-
-No Linux/macOS, use `:` como separador do classpath e `\~/.m2/...` como caminho. Os demais funcionários são cadastrados pela própria aplicação, na tela de funcionários.
-## 7\\. Execução e testes
+## 7. Execução e testes
 
 ```bash
-# Compilar e rodar os testes unitários e os de integração de leitura (precisa de pixelrent\\\_restore)
+# Compilar e rodar os testes unitários e os de integração de leitura (precisa de pixelrent_restore)
 mvn clean verify
 
 # Iniciar a aplicação
@@ -254,33 +247,33 @@ Abra `http://localhost:8080/` e entre com um funcionário cadastrado.
 
 |Comando|Bancos necessários|O que roda|
 |-|-|-|
-|`mvn clean verify` (padrão)|`pixelrent\\\_restore`|Testes unitários (`\\\*Test`, Surefire) e testes de integração de leitura (`\\\*IT`, Failsafe). Os testes de escrita aparecem como **ignorados**|
-|`mvn clean verify -Dpixelrent.testes.escrita=true -Dpixelrent.testes.escrita.banco=pixelrent\\\_web\\\_test`|`pixelrent\\\_restore` e `pixelrent\\\_web\\\_test`|Tudo do comando padrão **mais** os testes de escrita (locação, devolução, manutenção) em `pixelrent\\\_web\\\_test`|
+|`mvn clean verify` (padrão)|`pixelrent_restore`|Testes unitários (`*Test`, Surefire) e testes de integração de leitura (`*IT`, Failsafe). Os testes de escrita aparecem como **ignorados**|
+|`mvn clean verify -Dpixelrent.testes.escrita=true -Dpixelrent.testes.escrita.banco=pixelrent_web_test`|`pixelrent_restore` e `pixelrent_web_test`|Tudo do comando padrão **mais** os testes de escrita (locação, devolução, manutenção) em `pixelrent_web_test`|
 
-* Os testes de leitura conectam somente em `pixelrent\\\_restore`, em modo somente leitura, e abortam se estiverem em outro banco.
+* Os testes de leitura conectam somente em `pixelrent_restore`, em modo somente leitura, e abortam se estiverem em outro banco.
 * Os testes de escrita só rodam com a opção acima. O nome do banco precisa conter `test` e nunca pode ser `pixelrent` nem
-`pixelrent\\\_restore`; nesses casos o teste falha de propósito. A configuração precisa ter as credenciais do perfil administrador.
+`pixelrent_restore`; nesses casos o teste falha de propósito. A configuração precisa ter as credenciais do perfil administrador.
 
 **Resultados registrados** (`docs/Evidencias/Programação II/`):
 
 * **121 testes aprovados** (92 unitários e 29 de integração, 0 falhas, BUILD SUCCESS em 25/11/2026 às 23:14) com o comando **que
-habilita os testes de escrita** e usa `pixelrent\\\_web\\\_test` (`Evidencia\\\_Build\\\_Maven\\\_Repositorio\\\_Oficial.pdf`).
+habilita os testes de escrita** e usa `pixelrent_web_test` (`Evidencia_Build_Maven_Repositorio_Oficial.pdf`).
 * Com o comando padrão, na execução de 25/11/2026 às 19:11, os 29 testes de integração foram listados e 7 deles (os de escrita) ficaram
-ignorados (`Evidencia\\\_Build\\\_Maven\\\_Testes\\\_Unitarios\\\_e\\\_Integracao\\\_Leitura.pdf`).
+ignorados (`Evidencia_Build_Maven_Testes_Unitarios_e_Integracao_Leitura.pdf`).
 
 **JavaDoc.** A documentação HTML foi gerada no repositório oficial com `mvn javadoc:javadoc`, com resultado `BUILD SUCCESS` em 27/11/2026 às 17:09. O Maven gerou os arquivos em `target/reports/apidocs/`; foram identificados 227 arquivos HTML. As evidências da execução e dos arquivos gerados estão em `docs/Evidencias/Programação II/` (`Evidencia_Geracao_JavaDoc.txt` e `Evidencia_Arquivos_JavaDoc_Gerados.jpeg`). A cobertura dos comentários JavaDoc no código-fonte está descrita na seção 10.
 
-## 8\. Banco de Dados II
+## 8. Banco de Dados II
 
 ### 8.1 Modelo relacional
 
-!\[Diagrama relacional do Pixel Rent](docs/diagramas/06\_der\_pixelrent.png)
+![Diagrama relacional do Pixel Rent](docs/diagramas/06_der_pixelrent.png)
 
-*Fonte: `docs/diagramas/06\\\_der\\\_pixelrent.puml`.*
+*Fonte: `docs/diagramas/06_der_pixelrent.puml`.*
 
-O modelo tem 12 tabelas. Os pontos centrais são a **especialização de mídia** (`midia` com `midia\\\_fisica` e `midia\\\_digital`, ligadas por
-chave estrangeira composta com o discriminador `tipo`), a associação N:N `jogo\\\_plataforma`, que toda mídia precisa referenciar, e a
-separação entre `locacao` (cabeçalho) e `item\\\_locacao` (mídias). As redundâncias existentes são intencionais e estão justificadas no
+O modelo tem 12 tabelas. Os pontos centrais são a **especialização de mídia** (`midia` com `midia_fisica` e `midia_digital`, ligadas por
+chave estrangeira composta com o discriminador `tipo`), a associação N:N `jogo_plataforma`, que toda mídia precisa referenciar, e a
+separação entre `locacao` (cabeçalho) e `item_locacao` (mídias). As redundâncias existentes são intencionais e estão justificadas no
 dicionário de dados.
 
 ### 8.2 Dicionário de dados
@@ -291,59 +284,59 @@ Tabelas, colunas, tipos, restrições, índices, views e decisões de modelagem:
 
 |Script|Conteúdo|
 |-|-|
-|[`sql/estrutura/pixelrent\\\_estrutura\\\_completa.sql`](sql/estrutura/pixelrent_estrutura_completa.sql)|12 tabelas, 12 PK, 11 FK, 11 UNIQUE, 14 CHECK, 12 índices, 6 views, 3 funções, 2 procedures, 2 triggers e os GRANTs|
-|[`sql/instalacao/00\\\_roles\\\_usuarios.sql`](sql/instalacao/00_roles_usuarios.sql)|Grupos `grp\\\_admin` e `grp\\\_atendente` e os usuários de conexão|
-|[`sql/instalacao/03\\\_grants\\\_views.sql`](sql/instalacao/03_grants_views.sql)|Política de acesso das views|
-|[`sql/instalacao/04\\\_dados\\\_iniciais.sql`](sql/instalacao/04_dados_iniciais.sql)|Gêneros e plataformas iniciais|
+|[`sql/estrutura/pixelrent_estrutura_completa.sql`](sql/estrutura/pixelrent_estrutura_completa.sql)|12 tabelas, 12 PK, 11 FK, 11 UNIQUE, 14 CHECK, 12 índices, 6 views, 3 funções, 2 procedures, 2 triggers e os GRANTs|
+|[`sql/instalacao/00_roles_usuarios.sql`](sql/instalacao/00_roles_usuarios.sql)|Grupos `grp_admin` e `grp_atendente` e os usuários de conexão|
+|[`sql/instalacao/03_grants_views.sql`](sql/instalacao/03_grants_views.sql)|Política de acesso das views|
+|[`sql/instalacao/04_dados_iniciais.sql`](sql/instalacao/04_dados_iniciais.sql)|Gêneros e plataformas iniciais|
 
 ### 8.4 Views e relatórios
 
 |View|Finalidade|Acesso|
 |-|-|-|
-|`vw\\\_catalogo\\\_disponivel`|Mídias que podem ser locadas agora|Administrador|
-|`vw\\\_locacoes\\\_ativas`|Itens ainda não devolvidos|Ambos|
-|`vw\\\_locacoes\\\_atrasadas`|Itens vencidos, dias de atraso e multa estimada|Ambos|
-|`vw\\\_historico\\\_cliente`|Histórico de locações por cliente|Ambos|
-|`vw\\\_jogos\\\_mais\\\_alugados`|Quantidade de locações por jogo|Ambos|
-|`vw\\\_faturamento\\\_mensal`|Faturamento das locações concluídas por mês|Administrador|
+|`vw_catalogo_disponivel`|Mídias que podem ser locadas agora|Administrador|
+|`vw_locacoes_ativas`|Itens ainda não devolvidos|Ambos|
+|`vw_locacoes_atrasadas`|Itens vencidos, dias de atraso e multa estimada|Ambos|
+|`vw_historico_cliente`|Histórico de locações por cliente|Ambos|
+|`vw_jogos_mais_alugados`|Quantidade de locações por jogo|Ambos|
+|`vw_faturamento_mensal`|Faturamento das locações concluídas por mês|Administrador|
 
-Os SELECTs dos relatórios estão em [`sql/relatorios/consultas\\\_relatorios.sql`](sql/relatorios/consultas_relatorios.sql). As junções ficam
+Os SELECTs dos relatórios estão em [`sql/relatorios/consultas_relatorios.sql`](sql/relatorios/consultas_relatorios.sql). As junções ficam
 dentro das views; o relatório 7 usa junção e agregação diretamente:
 
 ```sql
 -- 1 a 6: relatórios sobre as views
-SELECT \\\* FROM public.vw\\\_catalogo\\\_disponivel;
-SELECT \\\* FROM public.vw\\\_locacoes\\\_ativas;
-SELECT \\\* FROM public.vw\\\_locacoes\\\_atrasadas;
-SELECT \\\* FROM public.vw\\\_historico\\\_cliente;
-SELECT \\\* FROM public.vw\\\_jogos\\\_mais\\\_alugados;
-SELECT \\\* FROM public.vw\\\_faturamento\\\_mensal;
+SELECT * FROM public.vw_catalogo_disponivel;
+SELECT * FROM public.vw_locacoes_ativas;
+SELECT * FROM public.vw_locacoes_atrasadas;
+SELECT * FROM public.vw_historico_cliente;
+SELECT * FROM public.vw_jogos_mais_alugados;
+SELECT * FROM public.vw_faturamento_mensal;
 
 -- 7. Locações por cliente (JOIN e agregação)
-SELECT c.id\\\_cliente,
+SELECT c.id_cliente,
        c.nome AS cliente,
-       COUNT(DISTINCT l.id\\\_locacao)      AS total\\\_locacoes,
-       COALESCE(SUM(l.valor\\\_total), 0)   AS valor\\\_total\\\_locado
+       COUNT(DISTINCT l.id_locacao)      AS total_locacoes,
+       COALESCE(SUM(l.valor_total), 0)   AS valor_total_locado
   FROM public.cliente c
-  LEFT JOIN public.locacao l ON l.id\\\_cliente = c.id\\\_cliente
- GROUP BY c.id\\\_cliente, c.nome
- ORDER BY total\\\_locacoes DESC, cliente;
+  LEFT JOIN public.locacao l ON l.id_cliente = c.id_cliente
+ GROUP BY c.id_cliente, c.nome
+ ORDER BY total_locacoes DESC, cliente;
 ```
 
 O arquivo original também traz o `ORDER BY` de cada view. As dependências entre views e tabelas estão em
-`docs/diagramas/06b\\\_views\\\_dependencias.png`.
+`docs/diagramas/06b_views_dependencias.png`.
 
 ### 8.5 Procedures e triggers
 
 |Objeto|Tipo|Regra|
 |-|-|-|
-|`sp\\\_realizar\\\_locacao`|Procedure|Valida cliente ativo e mídias, cria a locação e os itens, calcula prazo e valor|
-|`sp\\\_registrar\\\_devolucao`|Procedure|Registra a devolução de um item, calcula a multa, envia para manutenção quando há defeito e conclui a locação|
-|`trg\\\_item\\\_locacao\\\_status\\\_midia` → `fn\\\_atualizar\\\_status\\\_midia`|Trigger|Recusa mídia indisponível ou licença vencida e alterna o status da mídia entre `ALUGADA` e `DISPONIVEL`|
-|`trg\\\_auditar\\\_locacao` → `fn\\\_auditar\\\_locacao`|Trigger|Grava INSERT, UPDATE e DELETE de `locacao` em `auditoria\\\_locacao`|
-|`fn\\\_autenticar\\\_funcionario`|Função|Confere login e senha (bcrypt) de funcionário ativo|
+|`sp_realizar_locacao`|Procedure|Valida cliente ativo e mídias, cria a locação e os itens, calcula prazo e valor|
+|`sp_registrar_devolucao`|Procedure|Registra a devolução de um item, calcula a multa, envia para manutenção quando há defeito e conclui a locação|
+|`trg_item_locacao_status_midia` → `fn_atualizar_status_midia`|Trigger|Recusa mídia indisponível ou licença vencida e alterna o status da mídia entre `ALUGADA` e `DISPONIVEL`|
+|`trg_auditar_locacao` → `fn_auditar_locacao`|Trigger|Grava INSERT, UPDATE e DELETE de `locacao` em `auditoria_locacao`|
+|`fn_autenticar_funcionario`|Função|Confere login e senha (bcrypt) de funcionário ativo|
 
-O roteiro [`sql/testes/teste\\\_funcional\\\_pixelrent\\\_revisado\\\_restore\\\_e\\\_principal.sql`](sql/testes/teste_funcional_pixelrent_revisado_restore_e_principal.sql)
+O roteiro [`sql/testes/teste_funcional_pixelrent_revisado_restore_e_principal.sql`](sql/testes/teste_funcional_pixelrent_revisado_restore_e_principal.sql)
 exercita essas regras em 9 etapas e termina com `ROLLBACK`.
 
 ### 8.6 Políticas de acesso
@@ -355,52 +348,52 @@ Grupos, usuários, matriz de privilégios e permissões da aplicação: [**docs/
 Procedimentos executados pela equipe, passo a passo e política recomendada (não implantada):
 [**docs/backup-restore.md**](docs/backup-restore.md).
 
-## 9\. Engenharia de Software I
+## 9. Engenharia de Software I
 
 Os diagramas foram feitos em PlantUML; cada um tem o arquivo-fonte `.puml` e as imagens `.png` e `.svg` em `docs/diagramas/`. Os
-diagramas grandes foram divididos em partes (`\\\_p1`, `\\\_p2`…) para manter a leitura.
+diagramas grandes foram divididos em partes (`_p1`, `_p2`…) para manter a leitura.
 
 |Diagrama|Arquivos|
 |-|-|
-|Casos de uso|[01\_casos\_de\_uso](docs/diagramas/01_casos_de_uso.png)|
+|Casos de uso|[01_casos_de_uso](docs/diagramas/01_casos_de_uso.png)|
 |Classes — visão geral|[02 p1](docs/diagramas/02_diagrama_de_classes_p1.png), [02 p2](docs/diagramas/02_diagrama_de_classes_p2.png)|
 |Classes — segurança e infraestrutura|[02a p1](docs/diagramas/02a_classes_seguranca_infraestrutura_p1.png), [02a p2](docs/diagramas/02a_classes_seguranca_infraestrutura_p2.png)|
 |Classes — operações de locação|[02b p1](docs/diagramas/02b_classes_operacoes_locacao_p1.png), [02b p2](docs/diagramas/02b_classes_operacoes_locacao_p2.png)|
 |Classes — cadastros|[02c p1](docs/diagramas/02c_classes_cadastros_p1.png) a [02c p4](docs/diagramas/02c_classes_cadastros_p4.png)|
 |Sequência — registro de locação|[03](docs/diagramas/03_sequencia_registro_locacao.png), [03a formulário](docs/diagramas/03a_sequencia_formulario_locacao.png), [03b banco](docs/diagramas/03b_sequencia_execucao_banco.png), [03c falhas](docs/diagramas/03c_sequencia_tratamento_falhas.png)|
-|Estados — ciclo da mídia|[04\_estados\_ciclo\_midia](docs/diagramas/04_estados_ciclo_midia.png)|
+|Estados — ciclo da mídia|[04_estados_ciclo_midia](docs/diagramas/04_estados_ciclo_midia.png)|
 |Atividades — processo de locação|[05](docs/diagramas/05_atividades_processo_locacao.png), [05b validação no banco](docs/diagramas/05b_atividades_validacao_banco.png)|
 |Relacional e views|[06](docs/diagramas/06_der_pixelrent.png), [06b](docs/diagramas/06b_views_dependencias.png)|
 
 ### 9.1 Casos de uso
 
-!\[Casos de uso](docs/diagramas/01\_casos\_de\_uso.png)
+![Casos de uso](docs/diagramas/01_casos_de_uso.png)
 
 ### 9.2 Sequência — registro de locação
 
-!\[Sequência do registro de locação](docs/diagramas/03\_sequencia\_registro\_locacao.png)
+![Sequência do registro de locação](docs/diagramas/03_sequencia_registro_locacao.png)
 
 ### 9.3 Estados — ciclo de vida da mídia
 
-!\[Estados da mídia](docs/diagramas/04\_estados\_ciclo\_midia.png)
+![Estados da mídia](docs/diagramas/04_estados_ciclo_midia.png)
 
 ### 9.4 Atividades — processo de locação
 
-!\[Atividades da locação](docs/diagramas/05\_atividades\_processo\_locacao.png)
+![Atividades da locação](docs/diagramas/05_atividades_processo_locacao.png)
 
 ### 9.5 Classes
 
-!\[Diagrama de classes, parte 1](docs/diagramas/02\_diagrama\_de\_classes\_p1.png)
+![Diagrama de classes, parte 1](docs/diagramas/02_diagrama_de_classes_p1.png)
 
-!\[Diagrama de classes, parte 2](docs/diagramas/02\_diagrama\_de\_classes\_p2.png)
+![Diagrama de classes, parte 2](docs/diagramas/02_diagrama_de_classes_p2.png)
 
 ### 9.6 Planejamento e versionamento
 
-`\\\[PENDENTE: descrever como a equipe realmente organizou o trabalho — divisão inicial das tarefas, mudanças e reorganização durante o projeto. Não usar quadro Kanban, sprints ou reuniões que não tenham ocorrido.]`
+`[PENDENTE: descrever como a equipe realmente organizou o trabalho — divisão inicial das tarefas, mudanças e reorganização durante o projeto. Não usar quadro Kanban, sprints ou reuniões que não tenham ocorrido.]`
 
-O código é versionado no GitHub (`\\\[PENDENTE: URL]`); a evidência de build de 25/11/2026 registra a branch `feature/migracao-web`.
+O código é versionado no GitHub (`[PENDENTE: URL]`); a evidência de build de 25/11/2026 registra a branch `feature/migracao-web`.
 
-## 10\. Programação II
+## 10. Programação II
 
 * **Persistência:** JDBC puro sobre PostgreSQL, com DAOs por entidade, transações explícitas e as operações de locação delegadas às
 procedures.
@@ -499,15 +492,15 @@ As capturas a seguir apresentam as principais funcionalidades implementadas na i
 
 *Figura 17 – Tratamento de conflito de locação duplicada (SQLSTATE 23505).*
 
-## 12\. Evidências
+## 12. Evidências
 
 |Pasta|Conteúdo|
 |-|-|
 |`docs/Evidencias/Programação II/`|Builds Maven, geração JavaDoc, tratamento do erro 23505 e telas do sistema|
-|`docs/Evidencias/Banco\\\_de\\\_Dados\\\_II/`|Consultas dos relatórios, triggers, procedures, permissões, teste funcional, backup e restauração|
-|`docs/Evidencias/Validacao\\\_notebook/`|Instalação e testes em outra máquina|
+|`docs/Evidencias/Banco_de_Dados_II/`|Consultas dos relatórios, triggers, procedures, permissões, teste funcional, backup e restauração|
+|`docs/Evidencias/Validacao_notebook/`|Instalação e testes em outra máquina|
 
-## 13\. Conclusões
+## 13. Conclusões
 
-`\\\[PENDENTE: conclusões escritas pela equipe — o que foi alcançado, dificuldades reais e o que ficaria para uma próxima versão.]`
+`[PENDENTE: conclusões escritas pela equipe — o que foi alcançado, dificuldades reais e o que ficaria para uma próxima versão.]`
 
