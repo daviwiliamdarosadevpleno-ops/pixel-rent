@@ -342,7 +342,7 @@ Grupos, usuários, matriz de privilégios e permissões da aplicação: [**docs/
 
 ### 8.7 Backup e restauração
 
-Procedimentos executados pela equipe, passo a passo e política recomendada (não implantada):
+Procedimentos executados pela equipe, passo a passo e política de backup (script automático em `scripts/backup/` e recomendações ainda não implantadas):
 [**docs/backup-restore.md**](docs/backup-restore.md).
 
 ## 9. Engenharia de Software I
