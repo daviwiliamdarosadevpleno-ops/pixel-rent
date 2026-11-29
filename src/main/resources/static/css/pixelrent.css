@@ -1,29 +1,221 @@
-/* Ajustes próprios do Pixel Rent sobre o Tabler. Evita regras globais que sobrescrevam o tema. */
+/* ==========================================================================
+   Pixel Rent - ajustes visuais sobre o Tabler.
+   Só CSS por cima do tema: nenhum HTML, menu, rota ou texto muda de lugar.
+   Regras de acessibilidade: texto com no mínimo 12 px, contraste mínimo de
+   4,5:1 e alvos de toque com 44 px no celular. Quem pede menos movimento no
+   sistema operacional não vê animações (seção 13).
+   ========================================================================== */
 :root {
     --pixelrent-navy: #172554;
     --pixelrent-blue: #2563eb;
+
+    --pr-azul: #2563eb;
+    --pr-azul-escuro: #1d4fd8;
+    --pr-fundo: #f5f5f7;
+    --pr-superficie: #ffffff;
+    --pr-texto: #1d1d1f;
+    --pr-texto-2: #5f5f64;
+    --pr-linha: rgba(0, 0, 0, .08);
+    --pr-vidro: rgba(255, 255, 255, .72);
+    --pr-sombra: 0 1px 1px rgba(0, 0, 0, .02), 0 4px 16px rgba(0, 0, 0, .05);
+    --pr-sombra-alta: 0 20px 44px -14px rgba(0, 0, 0, .22);
+    --pr-raio: 18px;
+    /* Curvas de movimento: "mola" passa um pouco do ponto e volta; "suave" desacelera. */
+    --pr-mola: cubic-bezier(.34, 1.56, .64, 1);
+    --pr-suave: cubic-bezier(.22, 1, .36, 1);
 }
 
+/* 1. Base: fundo cinza-claro e texto mais definido */
+body {
+    background: var(--pr-fundo);
+    color: var(--pr-texto);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* 2. Marca "PR" do menu */
 .pixelrent-brand-mark {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     width: 2rem;
     height: 2rem;
-    border-radius: .55rem;
-    background: var(--pixelrent-blue);
+    border-radius: 10px;
+    background: linear-gradient(145deg, #4f8bff, var(--pr-azul));
     color: #fff;
     font-size: .85rem;
     font-weight: 800;
     letter-spacing: -.04em;
+    box-shadow: 0 6px 14px -4px rgba(37, 99, 235, .55);
 }
 
-.page-wrapper > .navbar .navbar-text {
+/* 3. Menu lateral em vidro fosco; o item da tela aberta fica em pílula azul
+      (a classe pr-atual é colocada pelo js/pixelrent.js) */
+.navbar-vertical {
+    background: var(--pr-vidro) !important;
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-right: 1px solid var(--pr-linha);
+    box-shadow: none;
+}
+.navbar-vertical .navbar-brand,
+.navbar-vertical .navbar-brand a { color: var(--pr-texto) !important; }
+.navbar-vertical .nav-link {
+    color: var(--pr-texto) !important;
+    font-weight: 500;
+    border-radius: 10px;
+    margin: 1px 10px;
+    padding: .5rem .8rem;
+    transition: background-color .25s var(--pr-suave), transform .35s var(--pr-mola);
+}
+.navbar-vertical .nav-link:hover { background: rgba(0, 0, 0, .05); transform: translateX(3px); }
+.navbar-vertical .nav-link.disabled { color: var(--pr-texto-2) !important; font-size: .75rem; letter-spacing: .06em; }
+.navbar-vertical .nav-link.pr-atual {
+    color: #fff !important;
+    background: var(--pr-azul);
     font-weight: 600;
+    box-shadow: 0 6px 16px -6px rgba(37, 99, 235, .6);
 }
+.navbar-vertical .nav-link.pr-atual:hover { transform: none; }
+.navbar-vertical .navbar-toggler { color: var(--pr-texto); }
 
+/* 4. Barra do topo em vidro fosco, presa ao rolar a página */
+.page-wrapper > .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    background: var(--pr-vidro);
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    border-bottom: 1px solid var(--pr-linha);
+    box-shadow: none;
+}
+.page-wrapper > .navbar .navbar-text { color: var(--pr-texto) !important; font-weight: 600; }
+
+/* 5. Títulos maiores.
+      display: block corrige o "Bem-vindo,Nome" sem espaço: o .page-title do Tabler é flex,
+      e um contêiner flex descarta o espaço entre o texto e o <span> do nome. */
+.page-pretitle { color: var(--pr-azul); font-weight: 600; letter-spacing: .06em; }
+.page-title {
+    display: block;
+    font-size: 2.1rem;
+    font-weight: 700;
+    letter-spacing: -.022em;
+    line-height: 1.15;
+    color: var(--pr-texto);
+}
+.page-header .text-secondary { color: var(--pr-texto-2) !important; font-size: 1rem; }
+
+/* 6. Cartões brancos com cantos de 18 px e sombra leve; os atalhos do painel sobem com mola */
+.card { border: 0; border-radius: var(--pr-raio); background: var(--pr-superficie); box-shadow: var(--pr-sombra); }
+.card-header { border-bottom: 1px solid var(--pr-linha); background: transparent; }
+.card-header .card-title { font-weight: 600; color: var(--pr-texto); }
+.card-link { transition: transform .45s var(--pr-mola), box-shadow .45s var(--pr-suave); }
+.card-link:hover,
+.card-link:focus-visible { transform: translateY(-4px); box-shadow: var(--pr-sombra-alta); }
+.card-link .avatar { border-radius: 12px; font-weight: 700; transition: transform .45s var(--pr-mola); }
+.card-link:hover .avatar { transform: scale(1.08) rotate(-3deg); }
+.badge { border-radius: 999px; font-weight: 600; }
+
+/* 7. Botões em pílula com a cor de destaque; campos com anel de foco azul */
+.btn { transition: transform .35s var(--pr-mola), box-shadow .3s var(--pr-suave), background-color .2s; }
+.btn:active { transform: scale(.96); }
+.btn-primary {
+    border-radius: 999px;
+    background: var(--pr-azul);
+    border-color: var(--pr-azul);
+    padding-inline: 1.25rem;
+}
+.btn-primary:hover { background: var(--pr-azul-escuro); border-color: var(--pr-azul-escuro); transform: translateY(-1px); }
+.btn-outline-secondary,
+.btn-outline-danger { border-radius: 999px; }
+.form-control,
+.form-select { border-radius: 12px; transition: border-color .2s, box-shadow .3s var(--pr-suave); }
+.form-control:focus,
+.form-select:focus { border-color: var(--pr-azul); box-shadow: 0 0 0 4px rgba(37, 99, 235, .16); }
+.alert { border-radius: 14px; border: 0; box-shadow: var(--pr-sombra); }
+
+/* 8. Transição entre telas: o navegador funde a página antiga na nova.
+      O menu e a barra do topo têm nome próprio e ficam parados; só o conteúdo troca. */
+@view-transition { navigation: auto; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: .3s; animation-timing-function: var(--pr-suave); }
+.navbar-vertical { view-transition-name: pr-menu; }
+.page-wrapper > .navbar { view-transition-name: pr-topo; }
+
+/* 9. Entrada das telas: o título sobe e os cartões aparecem em sequência */
+@keyframes pr-surgir { from { opacity: 0; transform: translateY(14px); } }
+.page-header,
+.alert { animation: pr-surgir .5s var(--pr-suave) backwards; }
+.page-body .row-cards > * { animation: pr-surgir .6s var(--pr-suave) backwards; }
+.page-body .row-cards > :nth-child(2) { animation-delay: .04s; }
+.page-body .row-cards > :nth-child(3) { animation-delay: .08s; }
+.page-body .row-cards > :nth-child(4) { animation-delay: .12s; }
+.page-body .row-cards > :nth-child(5) { animation-delay: .16s; }
+.page-body .row-cards > :nth-child(n+6) { animation-delay: .2s; }
+
+/* 10. Listas: cada linha da tabela vira um cartão separado, sem mudar o HTML.
+       O cartão em volta da tabela fica transparente (:has) e as linhas ganham fundo,
+       cantos e sombra (border-collapse: separate + border-spacing). */
+.card:has(> .table-responsive > .card-table) { background: transparent; box-shadow: none; }
+.card:has(> .table-responsive > .card-table) > .card-header { border-bottom: 0; padding-inline: .25rem; }
+.card-table { border-collapse: separate; border-spacing: 0 8px; margin-top: -8px; }
+.card-table thead th {
+    background: transparent;
+    border: 0;
+    color: var(--pr-texto-2);
+    font-size: .75rem;
+    font-weight: 600;
+    text-transform: none;
+    letter-spacing: 0;
+}
+.card-table tbody td { background: var(--pr-superficie); border: 0; padding-block: 1rem; }
+.card-table tbody td:first-child { border-radius: 14px 0 0 14px; }
+.card-table tbody td:last-child { border-radius: 0 14px 14px 0; }
+.card-table tbody tr {
+    box-shadow: var(--pr-sombra);
+    border-radius: 14px;
+    transition: transform .4s var(--pr-mola), box-shadow .35s var(--pr-suave);
+}
+.card-table tbody tr:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -16px rgba(0, 0, 0, .25); }
+.card-table tbody tr:hover > * { background: var(--pr-superficie); }
+
+/* 11. Busca com lupa e botões Editar/Excluir em pílula suave
+       (o vermelho do Excluir só aparece ao passar o mouse) */
+input[type="search"].form-control {
+    border-radius: 999px;
+    padding-left: 2.6rem;
+    background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235f5f64' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 1rem center;
+}
+.btn-list .btn-sm { border-radius: 999px; padding: .3rem .85rem; font-weight: 600; border-color: transparent; }
+.btn-list .btn-outline-primary { background: rgba(37, 99, 235, .1); color: #1a44b8; }
+.btn-list .btn-outline-primary:hover { background: var(--pr-azul); color: #fff; }
+.btn-list .btn-outline-danger,
+.btn-list .btn-outline-success,
+.btn-list .btn-outline-secondary { background: rgba(0, 0, 0, .05); color: var(--pr-texto-2); }
+.btn-list .btn-outline-danger:hover { background: #fdecea; color: #b42318; }
+.btn-list .btn-outline-success:hover { background: #e7f6ec; color: #1a6b37; }
+
+/* 12. Tela de login: fundo com luz azul e cartão de vidro */
+.login-card {
+    border-radius: 24px;
+    background: rgba(255, 255, 255, .8);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    animation: pr-surgir .6s var(--pr-suave) backwards;
+}
+.brand-mark { background: linear-gradient(145deg, #4f8bff, var(--pr-azul)) !important; border-radius: 14px !important; }
+
+/* 13. Celular: alvos de toque com 44 px; e ninguém vê animação se pediu menos movimento */
 @media (max-width: 991.98px) {
-    .page-wrapper {
-        min-width: 0;
-    }
+    .page-wrapper { min-width: 0; }
+    .navbar-vertical .nav-link { margin-inline: 0; }
+    .page-title { font-size: 1.7rem; }
+    .btn,
+    .form-control,
+    .form-select,
+    .navbar-toggler { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    @view-transition { navigation: none; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
 }

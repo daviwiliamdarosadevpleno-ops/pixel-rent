@@ -4,8 +4,9 @@ Este documento separa duas coisas:
 
 - **Seção 2 — o que foi executado:** backups e restaurações feitos pela equipe durante a validação do projeto, com as evidências
   guardadas em `docs/Evidencias/Banco_de_Dados_II/`.
-- **Seção 4 — o que é recomendado:** uma política para uso real. **Ela não está implantada.** O Pixel Rent não tem rotina automática de
-  backup, agendamento, retenção definida nem cópia externa.
+- **Seção 4 — política de backup:** o script de backup automático (`scripts/backup/backup_pixelrent.cmd`), com retenção de 7 dias,
+  conferência e registro do resultado, e as recomendações que ainda **não** estão implantadas (cópia externa, cifragem, teste periódico
+  de restauração e arquivamento de WAL).
 
 ## 1. O que precisa ser copiado
 
@@ -133,17 +134,46 @@ ele para com erro; nesse caso, a verificação fica restrita às consultas acima
 
 Da mesma forma, `mvn verify` só executa os testes de integração de leitura em `pixelrent_restore`, que é o nome fixado nos testes.
 
-## 4. Política recomendada (não implantada)
+## 4. Política de backup
 
-Sugestão para quando o sistema for usado numa locadora real. **Nada desta seção existe hoje no projeto.**
+### 4.1 Backup automático (implantado)
+
+O script [`scripts/backup/backup_pixelrent.cmd`](../scripts/backup/backup_pixelrent.cmd) faz, a cada execução:
+
+| Passo | Comando | Para quê |
+|---|---|---|
+| 1. Banco | `pg_dump -F c` | Backup completo em formato custom, já compactado, com data e hora no nome (`pixelrent_AAAA-MM-DD_HHMM.backup`) |
+| 2. Papéis | `pg_dumpall --roles-only --no-role-passwords` | Grupos, usuários e associações, **sem** os hashes de senha |
+| 3. Conferência | `pg_restore -l` | Confirma que o arquivo gerado tem um índice legível |
+| 4. Retenção | `forfiles /d -7` | Apaga os backups com mais de 7 dias |
+| 5. Registro | `backup.log` | Uma linha `OK` ou `FALHA` por execução, com a data |
+
+Os arquivos ficam em `%USERPROFILE%\Backups\PixelRent`, fora do repositório. O backup só **lê** o banco.
+
+**Senha.** O script não contém senha. Ele usa a opção `-w` (nunca perguntar) e lê a senha do arquivo
+`%APPDATA%\postgresql\pgpass.conf`, do próprio PostgreSQL, que fica só no computador e não vai para o Git. Cada linha do arquivo
+segue o formato `host:porta:banco:usuario:senha`; para este script, basta uma linha começando por `localhost:5432:*:postgres:`
+seguida da senha.
+
+**Agendamento.** Feito uma vez em cada computador onde o banco roda, no `cmd`, dentro da pasta do projeto:
+
+```cmd
+schtasks /Create /TN "PixelRent Backup" /SC DAILY /ST 23:00 /TR "\"%CD%\scripts\backup\backup_pixelrent.cmd\""
+```
+
+Para conferir o agendamento: `schtasks /Query /TN "PixelRent Backup"`. Para remover: `schtasks /Delete /TN "PixelRent Backup"`.
+
+A restauração de um backup gerado pelo script segue a seção 3.2.
+
+### 4.2 Recomendações ainda não implantadas
+
+Para uso numa locadora real, a política deve ser completada com os itens abaixo. **Eles não existem hoje no projeto.**
 
 | Item | Recomendação | Motivo |
 |---|---|---|
-| Frequência | Backup completo diário, fora do horário de atendimento, e um backup extra antes de qualquer alteração de estrutura | Locações e devoluções mudam todos os dias |
-| Retenção | Manter, por exemplo, os 7 diários mais recentes e 4 semanais | Permite voltar a um ponto anterior a um erro descoberto dias depois |
-| Papéis | Novo `--globals-only` sempre que um usuário ou grupo for criado ou alterado | O dump do banco não inclui papéis |
+| Backup extra | Um backup manual antes de qualquer alteração de estrutura | O backup diário pode ter até um dia de diferença |
+| Retenção semanal | Guardar, além dos 7 diários, 4 backups semanais | Permite voltar a um ponto anterior a um erro descoberto dias depois |
 | Local | Ao menos uma cópia fora do computador do servidor (outro disco ou armazenamento externo) | Uma falha de disco não pode levar o banco e o backup juntos |
-| Proteção | Cifrar ou restringir o acesso aos arquivos, principalmente ao de globais | Contêm dados de clientes e hashes de senha |
+| Proteção | Cifrar ou restringir o acesso aos arquivos de backup | Contêm dados de clientes |
 | Teste | Restaurar periodicamente num banco separado e repetir a conferência da seção 3.3 | Backup que nunca foi restaurado não está comprovado |
-| Automação | Agendar o `pg_dump` pelo Agendador de Tarefas (Windows) ou `cron` (Linux), com registro do resultado | Evita depender de execução manual |
 | Recuperação a um ponto no tempo | Avaliar arquivamento de WAL (`archive_mode`) se a perda de um dia de movimento for inaceitável | O `pg_dump` só recupera até o momento do último backup |

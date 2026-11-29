@@ -1,0 +1,118 @@
+# Roda todos os testes do Pixel Rent a cada envio (push) ao GitHub.
+#
+# O GitHub liga uma máquina temporária com Java 21, Maven e PostgreSQL 18, cria os bancos
+# pixelrent_restore e pixelrent_web_test com os scripts de sql/ (os mesmos passos da seção 6
+# do README) e executa "mvn verify" com os testes de escrita habilitados.
+# As senhas dos usuários do banco são sorteadas a cada execução e não ficam em nenhum arquivo.
+name: Testes
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          # Senha do superusuário do contêiner temporário; a aplicação não usa este usuário.
+          POSTGRES_PASSWORD: ci-${{ github.run_id }}
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v5
+
+      - name: Instalar o Java 21
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Criar os bancos com os scripts do projeto
+        env:
+          CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          # O script da estrutura começa com \restrict, que só o psql 18 entende.
+          # Por isso o psql usado é o de dentro do contêiner do PostgreSQL 18.
+          psqlx() { docker exec -i "$CONTAINER" psql -U postgres -v ON_ERROR_STOP=1 -q "$@"; }
+
+          SENHA_ADMIN=$(openssl rand -hex 16)
+          SENHA_ATENDENTE=$(openssl rand -hex 16)
+          echo "::add-mask::$SENHA_ADMIN"
+          echo "::add-mask::$SENHA_ATENDENTE"
+
+          # Passos 1 e 2 do README: grupos, usuários e senhas
+          psqlx < sql/instalacao/00_roles_usuarios.sql
+          psqlx -c "ALTER ROLE usr_admin_teste PASSWORD '$SENHA_ADMIN'" \
+                -c "ALTER ROLE usr_atendente_teste PASSWORD '$SENHA_ATENDENTE'"
+
+          # Passos 3 a 5 do README, para cada banco usado nos testes
+          for banco in pixelrent_restore pixelrent_web_test; do
+            psqlx -c "CREATE DATABASE $banco"
+            psqlx -d "$banco" < sql/estrutura/pixelrent_estrutura_completa.sql
+            psqlx -d "$banco" < sql/instalacao/03_grants_views.sql
+            psqlx -d "$banco" < sql/instalacao/04_dados_iniciais.sql
+          done
+
+          # Configuração da aplicação por variáveis de ambiente (PIXELRENT_*), em vez do
+          # arquivo config/pixelrent.properties, que não vai para o GitHub.
+          {
+            echo "PIXELRENT_DB_HOST=localhost"
+            echo "PIXELRENT_DB_PORT=5432"
+            echo "PIXELRENT_DB_NAME=pixelrent_restore"
+            echo "PIXELRENT_DB_ADMIN_USER=usr_admin_teste"
+            echo "PIXELRENT_DB_ADMIN_PASSWORD=$SENHA_ADMIN"
+            echo "PIXELRENT_DB_ATENDENTE_USER=usr_atendente_teste"
+            echo "PIXELRENT_DB_ATENDENTE_PASSWORD=$SENHA_ATENDENTE"
+          } >> "$GITHUB_ENV"
+
+      - name: Compilar e rodar todos os testes (unitários, leitura e escrita)
+        run: >
+          mvn -B clean verify
+          -Dpixelrent.testes.escrita=true
+          -Dpixelrent.testes.escrita.banco=pixelrent_web_test
+
+      - name: Gerar o JavaDoc
+        run: mvn -B -q javadoc:javadoc
+
+      # A proposta sql/migracao/03 NÃO foi aplicada aos bancos da equipe.
+      # Aqui ela é testada só no banco descartável desta máquina temporária.
+      - name: Validar a proposta de permissões (sql/migracao/03)
+        env:
+          CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          psqlx() { docker exec -i "$CONTAINER" psql -v ON_ERROR_STOP=1 -q "$@"; }
+          psqlx -U postgres -d pixelrent_web_test < sql/migracao/03_proposta_permissoes_admin.sql
+
+          # O administrador não pode mais usar TRUNCATE (que não passaria pela auditoria)
+          if psqlx -U usr_admin_teste -d pixelrent_web_test -c "TRUNCATE public.locacao CASCADE"; then
+            echo "ERRO: o TRUNCATE deveria ter sido recusado"; exit 1
+          fi
+          echo "OK: TRUNCATE recusado para o administrador"
+
+          # Os testes de escrita continuam passando com as permissões novas
+          mvn -B -q failsafe:integration-test failsafe:verify \
+            -Dit.test='*EscritaIT' \
+            -Dpixelrent.testes.escrita=true \
+            -Dpixelrent.testes.escrita.banco=pixelrent_web_test
+
+      - name: Guardar os relatórios dos testes
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: relatorios-dos-testes
+          path: |
+            target/surefire-reports/
+            target/failsafe-reports/
