@@ -218,15 +218,15 @@ maiúsculas e `.` trocado por `_` (por exemplo, `PIXELRENT_DB_NAME`). Para usar 
 
 No Windows, execute o comando abaixo no Prompt de Comando (cmd), a partir da raiz do repositório.
 
-O banco é instalado sem funcionários. Para criar o primeiro administrador, execute o utilitário num terminal interativo, com o driver PostgreSQL no classpath; ele pede os dados e a senha sem mostrá-la na tela e grava a senha com bcrypt:
+O banco é instalado sem funcionários. Para criar o primeiro administrador, execute o utilitário num terminal interativo, com o driver PostgreSQL no classpath; ele pede os dados e a senha sem mostrá-la na tela e grava a senha com bcrypt. O Java 21 executa o arquivo `.java` diretamente, sem compilar antes (o `.class` não vai para o repositório):
 
 ```cmd
 REM O caminho do .jar é o do repositório local do Maven (gerado pelo primeiro build).
-java -cp "scripts\instalacao;%USERPROFILE%\.m2\repository\org\postgresql\postgresql\42.7.14\postgresql-42.7.14.jar" ^
-     CriarAdministradorInicial localhost 5432 pixelrent postgres
+java -cp "%USERPROFILE%\.m2\repository\org\postgresql\postgresql\42.7.14\postgresql-42.7.14.jar" ^
+     scripts\instalacao\CriarAdministradorInicial.java localhost 5432 pixelrent postgres
 ```
 
-No Linux/macOS, use `:` como separador do classpath e `~/.m2/...` como caminho. Os demais funcionários são cadastrados pela própria aplicação, na tela de funcionários.
+No Linux/macOS, use `/` nos caminhos e `~/.m2/...` no lugar de `%USERPROFILE%\.m2\...`. Os demais funcionários são cadastrados pela própria aplicação, na tela de funcionários.
 
 ## 7. Execução e testes
 
