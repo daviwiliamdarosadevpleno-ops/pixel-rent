@@ -26,7 +26,7 @@
 
     <!-- Dependências -->
     <postgresql.version>42.7.14</postgresql.version>
-    <junit.version>5.14.4</junit.version>
+    <!-- A versão do JUnit vem do spring-boot-starter-parent: o Spring Test do Spring Boot 4 exige a mesma versão. -->
 
     <!-- Plugins do Maven -->
     <maven-compiler-plugin.version>3.15.0</maven-compiler-plugin.version>
@@ -34,18 +34,6 @@
     <maven-failsafe-plugin.version>3.6.0</maven-failsafe-plugin.version>
     <maven-jar-plugin.version>3.5.0</maven-jar-plugin.version>
   </properties>
-
-  <dependencyManagement>
-    <dependencies>
-      <dependency>
-        <groupId>org.junit</groupId>
-        <artifactId>junit-bom</artifactId>
-        <version>${junit.version}</version>
-        <type>pom</type>
-        <scope>import</scope>
-      </dependency>
-    </dependencies>
-  </dependencyManagement>
 
   <dependencies>
     <!-- Aplicação web com Spring MVC e servidor Tomcat -->
@@ -73,10 +61,22 @@
       <scope>runtime</scope>
     </dependency>
 
-    <!-- JUnit 5 (inclui API, engine e testes parametrizados). -->
+    <!-- JUnit Jupiter (inclui API, engine e testes parametrizados). -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
+      <scope>test</scope>
+    </dependency>
+
+    <!-- Testes da camada web (MockMvc) e do Spring Security: usados pelo RotasPorPerfilIT. -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-webmvc-test</artifactId>
+      <scope>test</scope>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.security</groupId>
+      <artifactId>spring-security-test</artifactId>
       <scope>test</scope>
     </dependency>
   </dependencies>
