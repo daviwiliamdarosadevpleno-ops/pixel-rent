@@ -10,9 +10,26 @@
 
 ---
 
+## Resumo
+
+Este artigo descreve o desenvolvimento do Pixel Rent, um sistema web para gerenciar uma locadora de jogos com mídias físicas e
+digitais, elaborado como trabalho final integrado das disciplinas de Programação II, Engenharia de Software I e Banco de Dados II do
+curso de Ciência da Computação da Unoesc. O problema tratado é o controle de locações, devoluções, multas e manutenção de mídias, com
+acesso diferenciado para atendentes e administradores. O objetivo foi construir uma aplicação que integrasse os conteúdos das três
+disciplinas. A metodologia combinou a modelagem de um banco de dados relacional em PostgreSQL, com as regras críticas implementadas em
+procedures, triggers e views, a modelagem do sistema em UML e a implementação em Java com Spring Boot, JDBC e Spring Security, validada
+por testes automatizados. Como resultado, o sistema atende aos requisitos levantados, com controle de acesso em três camadas, auditoria
+das locações, relatórios gerenciais, 135 testes automatizados executados também no GitHub Actions e uma política de backup com execução
+diária. Conclui-se que a integração das disciplinas exigiu alinhar o código, os diagramas e o banco de dados, e que o uso de uma
+ferramenta de planejamento desde o início teria melhorado a organização da equipe.
+
+**Palavras-chave:** Locadora de jogos. Spring Boot. PostgreSQL. UML. Controle de acesso.
+
+---
+
 ## Sumário
 
-1. [Apresentação](#1-apresentação)
+1. [Introdução](#1-introdução)
 2. [Modelo de negócio](#2-modelo-de-negócio)
 3. [Requisitos](#3-requisitos)
 4. [Tecnologias](#4-tecnologias)
@@ -24,11 +41,14 @@
 10. [Programação II](#10-programação-ii)
 11. [Telas do sistema](#11-telas-do-sistema)
 12. [Evidências](#12-evidências)
-13. [Conclusões](#13-conclusões)
+13. [Conclusão](#13-conclusão)
+14. [Abstract](#abstract)
+15. [Referências](#referências)
+16. [Anexo A — Declaração de uso de inteligência artificial](#anexo-a--declaração-de-uso-de-inteligência-artificial)
 
 ---
 
-## 1. Apresentação
+## 1. Introdução
 
 O Pixel Rent é uma aplicação web para gerenciar uma locadora de jogos com mídias **físicas** (discos e cartuchos) e **digitais**
 (licenças com validade). Ele cadastra clientes, jogos, plataformas e mídias, registra locações com uma ou mais mídias, controla as
@@ -36,6 +56,19 @@ devoluções com cálculo de multa por atraso, encaminha mídias defeituosas par
 
 A aplicação foi escrita em Java com Spring Boot e acessa o PostgreSQL por JDBC. As regras críticas da locação ficam no banco, em
 procedures e triggers, e a aplicação as chama em vez de reimplementá-las.
+
+**Objetivo.** Desenvolver um sistema de locação de jogos que integre os conteúdos das três disciplinas: a implementação orientada a
+objetos com persistência em banco de dados (Programação II), a modelagem e o planejamento do sistema (Engenharia de Software I) e um
+banco de dados relacional normalizado, com regras de integridade, políticas de acesso e backup (Banco de Dados II).
+
+**Justificativa.** Uma locadora com mídias físicas e digitais reúne regras que não podem falhar: a mesma mídia não pode ser alugada duas
+vezes ao mesmo tempo, a multa precisa ser calculada corretamente e cada perfil de funcionário só pode fazer o que lhe cabe. Esse
+cenário permite aplicar, num mesmo projeto, a modelagem de dados, as regras no banco, a orientação a objetos e a documentação UML, e
+avaliar como as três partes se encaixam.
+
+Este artigo segue o modelo de artigo da Unoesc e as normas da ABNT, conforme Rover e Mello (2024) e Trevisol (2009). As seções 2 a 5
+apresentam o modelo de negócio, os requisitos, as tecnologias e a organização do repositório; as seções 6 e 7, a instalação e os
+testes; as seções 8 a 10, o que foi desenvolvido em cada disciplina; a seção 11, as telas; e a seção 13, a conclusão.
 
 ## 2. Modelo de negócio
 
@@ -91,10 +124,12 @@ Somente o que está implementado na versão web.
 |RNF03|Integridade dos dados|PK, FK, UNIQUE, CHECK, índice único parcial, procedures e triggers|
 |RNF04|Credenciais fora do código|`config/pixelrent.properties` (ignorado pelo Git) ou variáveis `PIXELRENT_*`|
 |RNF05|Mensagens claras ao usuário|Exceções da aplicação traduzidas para mensagens; erros de banco (como o 23505 de locação simultânea) viram avisos na tela|
-|RNF06|Código documentado e testado|JavaDoc em 336 de 356 itens públicos (ver seção 10); testes unitários (JUnit 5) e de integração com o banco|
-|RNF07|Recuperação do banco|Backup e restauração validados (ver [docs/backup-restore.md](docs/backup-restore.md))|
+|RNF06|Código documentado e testado|JavaDoc em 356 de 356 itens públicos (ver seção 10); 135 testes automatizados (unitários, de integração com o banco e das rotas web), executados também no GitHub Actions a cada envio de código|
+|RNF07|Recuperação do banco|Backup e restauração validados e backup automático diário com retenção de 7 dias (ver [docs/backup-restore.md](docs/backup-restore.md))|
 
 ## 4. Tecnologias
+
+As tecnologias foram usadas conforme as suas documentações oficiais (Spring, [2026]; PostgreSQL Global Development Group, [2026]).
 
 |Tecnologia|Versão|Uso|
 |-|-|-|
@@ -105,20 +140,27 @@ Somente o que está implementado na versão web.
 |PostgreSQL|18 (validado em 18.6 e 18.7)|Banco de dados|
 |pgcrypto|extensão do PostgreSQL|Hash bcrypt das senhas|
 |Driver JDBC PostgreSQL|42.7.14|Acesso ao banco (JDBC puro, sem ORM)|
-|JUnit|5.14.4|Testes|
+|JUnit Jupiter|(gerenciada pelo Spring Boot)|Testes unitários e de integração|
+|Spring Test, MockMvc e Spring Security Test|(gerenciadas pelo Spring Boot)|Testes das rotas web por perfil|
 |Maven|3.x (a equipe usou 3.10.2)|Build, testes e JavaDoc|
 |PlantUML|1.2025.10|Diagramas UML e relacional|
+|GitHub Actions|—|Execução automática dos testes a cada envio de código (integração contínua)|
 
 ## 5. Estrutura do repositório
 
 ```text
-pixel-rent-github/
+pixel-rent/
 ├── README.md
 ├── pom.xml
+├── .github/workflows/
+│   └── testes.yml                       # testes automáticos no GitHub Actions
 ├── config/
 │   └── pixelrent.properties.example     # modelo de configuração (sem senhas)
-├── scripts/instalacao/
-│   └── CriarAdministradorInicial.java   # cria o primeiro administrador
+├── scripts/
+│   ├── instalacao/
+│   │   └── CriarAdministradorInicial.java   # cria o primeiro administrador
+│   └── backup/
+│       └── backup_pixelrent.cmd         # backup automático diário (Windows)
 ├── sql/
 │   ├── instalacao/
 │   │   ├── 00_roles_usuarios.sql        # grupos e usuários
@@ -131,13 +173,15 @@ pixel-rent-github/
 │   ├── testes/
 │   │   ├── teste_funcional_pixelrent_revisado_restore_e_principal.sql
 │   │   └── auditoria_integridade_pixel_rent.sql
-│   └── migracao/                         # ajustes aplicados ao banco original (não usar em instalação nova)
+│   └── migracao/                         # ajustes aplicados ao banco original e a proposta 03 (não usar em instalação nova)
 ├── docs/
 │   ├── dicionario-de-dados.md
 │   ├── politicas-de-acesso.md
 │   ├── backup-restore.md
 │   ├── ETAPA_2_AUTENTICACAO.md
 │   ├── diagramas/                        # .puml (fonte), .png e .svg
+│   ├── planejamento/                     # quadro retrospectivo, Kanban e linha do tempo
+│   ├── telas/                            # capturas das telas
 │   └── Evidencias/                       # capturas e registros por disciplina
 └── src/
     ├── main/java/br/unoesc/pixelrent/
@@ -153,7 +197,7 @@ pixel-rent-github/
     │   └── util/
     ├── main/resources/
     │   ├── templates/   # páginas Thymeleaf
-    │   └── static/      # CSS, JS e Tabler
+    │   └── static/      # CSS, JS e Tabler (o visual próprio está em css/pixelrent.css e js/pixelrent.js)
     └── test/java/br/unoesc/pixelrent/   # testes unitários (*Test) e de integração (*IT)
 ```
 
@@ -203,8 +247,9 @@ psql -h localhost -p 5432 -U postgres -d pixelrent -f sql/instalacao/04_dados_in
 # conforme os testes que for executar.
 ```
 
-Os scripts de `sql/migracao/` foram aplicados ao banco original da equipe e **não** fazem parte de uma instalação nova: a estrutura
-completa já inclui essas correções.
+Os scripts `02_...` e `ajustes_...` de `sql/migracao/` foram aplicados ao banco original da equipe e **não** fazem parte de uma
+instalação nova: a estrutura completa já inclui essas correções. O `03_proposta_permissoes_admin.sql` é uma proposta que **não** foi
+aplicada aos bancos da equipe (seção 8.6).
 
 ### 6.3 Configuração da aplicação
 
@@ -234,6 +279,9 @@ No Linux/macOS, use `/` nos caminhos e `~/.m2/...` no lugar de `%USERPROFILE%\.m
 # Compilar e rodar os testes unitários e os de integração de leitura (precisa de pixelrent_restore)
 mvn clean verify
 
+# Todos os testes, inclusive os de escrita (precisa também de pixelrent_web_test)
+mvn clean verify -Dpixelrent.testes.escrita=true -Dpixelrent.testes.escrita.banco=pixelrent_web_test
+
 # Iniciar a aplicação
 mvn spring-boot:run
 ```
@@ -251,9 +299,22 @@ Abra `http://localhost:8080/` e entre com um funcionário cadastrado.
 * Os testes de escrita só rodam com a opção acima. O nome do banco precisa conter `test` e nunca pode ser `pixelrent` nem
 `pixelrent_restore`; nesses casos o teste falha de propósito. A configuração precisa ter as credenciais do perfil administrador.
 
-**Resultados registrados** (`docs/Evidencias/Programação II/`):
+**Testes das rotas web.** O `RotasPorPerfilIT` sobe a aplicação inteira e simula requisições com o MockMvc, sem navegador, usando só o
+banco `pixelrent_restore` e sem gravar dados. Ele confere que o visitante é levado ao login, que o atendente recebe 403 em sete telas do
+administrador, que o administrador abre as telas dele, que o login com senha errada volta para `/login?error` e que um formulário sem o
+token CSRF é recusado.
 
-* **121 testes aprovados** (92 unitários e 29 de integração, 0 falhas, BUILD SUCCESS em 25/11/2026 às 23:14) com o comando **que
+**Integração contínua.** A cada envio de código ao GitHub, o workflow [`.github/workflows/testes.yml`](.github/workflows/testes.yml)
+liga uma máquina temporária com Java 21 e PostgreSQL 18, cria os bancos `pixelrent_restore` e `pixelrent_web_test` com os mesmos scripts
+da seção 6.2, sorteia senhas novas para os usuários do banco e executa todos os testes, inclusive os de escrita, e a geração do JavaDoc
+(GitHub, [2026]). Assim, ele confirma a cada envio que o código passa nos testes e que a instalação descrita neste README funciona numa
+máquina limpa. O resultado fica na aba **Actions** do repositório.
+
+**Resultados registrados** (`docs/Evidencias/Programação II/` e aba Actions):
+
+* **135 testes aprovados** (92 unitários e 43 de integração, BUILD SUCCESS em 28 e 29/11/2026) com o comando que habilita os testes de
+escrita, depois da inclusão do `RotasPorPerfilIT`; o mesmo conjunto passa no GitHub Actions.
+* Antes disso, **121 testes aprovados** (92 unitários e 29 de integração, 0 falhas, BUILD SUCCESS em 25/11/2026 às 23:14) com o comando **que
 habilita os testes de escrita** e usa `pixelrent_web_test` (`Evidencia_Build_Maven_Repositorio_Oficial.pdf`).
 * Com o comando padrão, na execução de 25/11/2026 às 19:11, os 29 testes de integração foram listados e 7 deles (os de escrita) ficaram
 ignorados (`Evidencia_Build_Maven_Testes_Unitarios_e_Integracao_Leitura.pdf`).
@@ -275,7 +336,24 @@ dicionário de dados.
 
 ### 8.2 Dicionário de dados
 
-Tabelas, colunas, tipos, restrições, índices, views e decisões de modelagem: [**docs/dicionario-de-dados.md**](docs/dicionario-de-dados.md).
+O dicionário completo, com as colunas, os tipos, as restrições e os índices de cada tabela, está em
+[**docs/dicionario-de-dados.md**](docs/dicionario-de-dados.md). Em resumo: 12 tabelas, 12 chaves primárias, 11 chaves estrangeiras,
+11 restrições UNIQUE, 14 CHECK, 12 índices (11 comuns e 1 único parcial), 6 views, 3 funções, 2 procedures e 2 triggers.
+
+|Tabela|Conteúdo|
+|-|-|
+|`genero`, `plataforma`|Cadastros de apoio do catálogo|
+|`jogo`, `jogo_plataforma`|Jogos e as plataformas em que cada um é oferecido (N:N)|
+|`midia`, `midia_fisica`, `midia_digital`|Unidades alugáveis, com a especialização física (código de barras, conservação) ou digital (licença, validade)|
+|`cliente`, `funcionario`|Pessoas; o funcionário tem login, hash bcrypt da senha e perfil|
+|`locacao`, `item_locacao`|Cabeçalho da locação e cada mídia locada, com diária praticada, devolução e multa|
+|`auditoria_locacao`|Registro histórico das operações em `locacao`, gravado só pela trigger|
+
+**Normalização.** A análise vale para as 11 tabelas do modelo operacional, isto é, todas menos `auditoria_locacao`. Nelas, os atributos
+são atômicos e cada atributo não chave depende da chave da sua tabela, exceto em redundâncias intencionais e justificadas: a diária
+copiada para `item_locacao`, que preserva o preço praticado, o `valor_total` consolidado pelas procedures e a coluna `tipo` repetida nas
+especializações para a chave estrangeira composta. A tabela de auditoria fica fora dessa análise de propósito: ela guarda a linha
+inteira de `locacao` em JSONB, para registrar o estado exato no momento de cada operação.
 
 ### 8.3 Scripts de criação
 
@@ -340,6 +418,14 @@ exercita essas regras em 9 etapas e termina com `ROLLBACK`.
 
 Grupos, usuários, matriz de privilégios e permissões da aplicação: [**docs/politicas-de-acesso.md**](docs/politicas-de-acesso.md).
 
+**Proposta de ajuste (não aplicada).** O `grp_admin` recebeu `GRANT ALL` nas tabelas, o que inclui o `TRUNCATE`. Como o `TRUNCATE` não
+dispara triggers de linha, uma locação apagada assim não seria registrada na auditoria. O script
+[`sql/migracao/03_proposta_permissoes_admin.sql`](sql/migracao/03_proposta_permissoes_admin.sql) revoga do administrador o `TRUNCATE`,
+o `REFERENCES` e o `TRIGGER`, que a aplicação não usa, mantém o `DELETE`, que passa pela auditoria, e cria um grupo opcional
+`grp_auditor`, só com leitura da auditoria. A proposta **não** foi aplicada a `pixelrent` nem a `pixelrent_restore`, porque mudar as
+permissões do banco em uso depende de decisão da equipe. Ela é validada no GitHub Actions, num banco descartável: o workflow aplica o
+script, confirma que o `TRUNCATE` passa a ser recusado e roda de novo os testes de escrita.
+
 ### 8.7 Backup e restauração
 
 Procedimentos executados pela equipe, passo a passo e política de backup (script automático em `scripts/backup/` e recomendações ainda não implantadas):
@@ -384,11 +470,103 @@ diagramas grandes foram divididos em partes (`_p1`, `_p2`…) para manter a leit
 
 ![Diagrama de classes, parte 2](docs/diagramas/02_diagrama_de_classes_p2.png)
 
-### 9.6 Planejamento e versionamento
+### 9.6 Planejamento, divisão de atividades e versionamento
 
-`[PENDENTE: descrever como a equipe realmente organizou o trabalho — divisão inicial das tarefas, mudanças e reorganização durante o projeto. Não usar quadro Kanban, sprints ou reuniões que não tenham ocorrido.]`
+**Organização do trabalho.** A equipe não adotou uma metodologia formal de gestão durante o desenvolvimento. Não foram usados quadro
+Kanban, GitHub Issues nem GitHub Projects, embora o README inicial, de 20/10/2026, previsse o GitHub Projects. O acompanhamento das
+atividades foi informal, pelo grupo de WhatsApp da equipe: os integrantes compartilhavam o que tinham feito, perguntavam sobre o
+andamento das tarefas e trocavam atualizações sobre o projeto.
 
-O código é versionado no GitHub (`[PENDENTE: URL]`); a evidência de build de 25/11/2026 registra a branch `feature/migracao-web`.
+Para documentar a organização real, as atividades foram reconstruídas **depois** da entrega técnica, em 27/11/2026, a partir do
+histórico do Git, das datas dos arquivos, das evidências e do relato dos integrantes. O resultado está em
+[docs/planejamento/quadro-retrospectivo.md](docs/planejamento/quadro-retrospectivo.md). Esse quadro Kanban é um registro retrospectivo
+do estado do projeto em 27/11/2026, e não uma metodologia usada ao longo do desenvolvimento.
+
+![Quadro Kanban retrospectivo](docs/planejamento/kanban-retrospectivo.png)
+
+*Diagrama 1 – Quadro Kanban retrospectivo, reconstruído em 27/11/2026. Fonte: os autores (2026).*
+
+A partir de 28/11/2026, as tarefas finais (revisão, testes automáticos, backup, documentação, Pull Request e ensaio da apresentação)
+passaram a ser planejadas e acompanhadas num quadro do **GitHub Projects**, com as colunas A fazer, Em andamento e Concluído, disponível
+em [github.com/lipefsk?tab=projects](https://github.com/lipefsk?tab=projects).
+
+**Divisão de atividades por área.** Não há registro de uma divisão formal de tarefas no início do projeto. Segundo a equipe, as
+atividades se organizaram por área, de forma colaborativa. A descrição abaixo foi revisada e confirmada pelos quatro integrantes:
+
+| Integrante | Contribuição (relato da equipe) |
+|---|---|
+| Davi Wiliam Da Rosa | Criação do repositório, elaboração dos diagramas UML iniciais e colaboração na documentação do projeto |
+| Tainá Regina da Rocha Fraga | Colaboração na programação e no desenvolvimento do sistema |
+| João Carlos Andreolla | Colaboração nas atividades de Banco de Dados |
+| Luís Felipe Schuck Klunk | Modelagem original do banco; execução, em 26/11, das consultas dos relatórios, do teste funcional, do backup, da restauração e das conferências; integração, consolidação e versionamento; elaboração e organização da documentação; preparação dos pacotes de atualização de 21 e 22/11, com auxílio de IA, e sua revisão e aplicação no projeto; revisão final de 28 e 29/11 (ver abaixo) |
+
+**Colaboração entre os integrantes.** Segundo a equipe, o trabalho foi coletivo: a programação contou com Tainá e Luís, o banco de
+dados com João e Luís, e a documentação com Davi e Luís. Luís também reuniu e integrou o trabalho no repositório. As áreas não foram
+divididas em tarefas individuais registradas. Só algumas atividades têm executor confirmado pela equipe: a elaboração dos diagramas UML
+iniciais (Davi) e, no banco de dados, a modelagem original e as atividades técnicas de 26/11 (Luís). As demais contribuições aparecem
+por área, e não como autoria exclusiva de cada tarefa.
+
+**Reorganização durante o desenvolvimento.** As datas dos registros mostram esta sequência:
+
+1. **Banco de dados primeiro:** o dump do banco original, modelado por Luís segundo a equipe, foi compartilhado em 17/11 e recebeu
+   ajustes em 18/11.
+2. **Aplicação Java:** começou em 20/11, com a estrutura do projeto e a conexão JDBC.
+3. **Mudança para web:** em 21/11, a autenticação foi feita numa interface Swing e, no mesmo dia, a aplicação passou a usar Spring Boot.
+4. **Módulos web:** entre 22 e 23/11 foram concluídos os módulos web, os relatórios, a auditoria e os scripts de instalação.
+5. **Validação e documentação:** de 24 a 27/11 foram feitos a instalação em outro computador, a revisão do código, o build com 121 testes,
+   o backup e a restauração do banco, as telas e o JavaDoc.
+6. **Revisão final:** em 28 e 29/11, a revisão descrita abaixo.
+
+Os diagramas UML de outubro foram refeitos a partir do código final; as versões anteriores estão em
+[`docs/historico/diagramas_anteriores/`](docs/historico/diagramas_anteriores/).
+
+![Linha do tempo do projeto](docs/planejamento/linha-do-tempo.png)
+
+*Diagrama 2 – Linha do tempo das atividades até 27/11/2026. Fonte: os autores (2026).*
+
+**Uso do Git e do GitHub.** O código está no [GitHub](https://github.com/daviwiliamdarosadevpleno-ops/pixel-rent). Os commits de 20/10
+são de Davi, que criou o repositório e enviou os primeiros diagramas. A implementação web foi desenvolvida na branch
+`feature/migracao-web`, com commits de Luís de 16 a 23/11 (o último é `47ecb0b`). As alterações feitas depois de 23/11 (código
+revisado, testes, scripts, diagramas, documentação, telas e evidências) foram versionadas em sete commits, o último em 27/11 às 21:32
+(`f70ff36`), e a `main` passou a conter a versão web, num histórico linear, sem commits de merge. Segundo a equipe, o versionamento
+foi centralizado em Luís.
+
+A revisão final foi feita na branch `revisao/final`, em um commit por etapa, para ser integrada à `main` por Pull Request revisado pela equipe.
+Uma primeira versão dessa revisão, enviada em 28/11, foi desfeita com a autorização da equipe (a `main` voltou ao commit `f70ff36`), e
+a revisão foi refeita etapa por etapa:
+
+| Etapa | O que mudou |
+|---|---|
+| 1 | Formatação do README e links para as pastas do repositório |
+| 2 e 3 | Comando do primeiro administrador sem depender do `.class` e idioma fixo em português (valores em R$) |
+| 4 | JavaDoc nos 20 métodos `@Bean` (356 de 356) e aviso de exclusão de mídia |
+| 5 | Teste das rotas por perfil (`RotasPorPerfilIT`), de 121 para 135 testes |
+| 6 | Testes automáticos no GitHub Actions |
+| 7 | Backup automático diário com retenção de 7 dias |
+| 8 | Proposta de permissões do `grp_admin`, validada no GitHub Actions e não aplicada aos bancos da equipe |
+| 9 | Visual mais leve, só com CSS, sem mudar a estrutura das telas |
+| 10 | Este artigo: Resumo, Introdução, Conclusão, Abstract, Referências e Anexo A |
+
+Cada etapa foi aplicada por Luís depois de conferir as mudanças (`git diff`) e de rodar os testes.
+
+**Limitação do histórico de commits.** O histórico do Git não é um registro completo da participação individual: um commit mostra quem
+enviou as alterações ao repositório, não quem as produziu. Segundo a equipe, contribuições de outros integrantes em programação e banco
+de dados chegaram ao repositório pelos commits de Luís, sem registro de coautoria; o Git não comprova nem contradiz esse relato. Além
+disso, parte do código foi registrada em lote (5 commits em 16 minutos em 23/11).
+
+**Uso de ferramentas de IA.** A equipe usou ferramentas de IA como apoio, e a autoria e a responsabilidade pelo que entrou no projeto
+são da equipe:
+
+- **Documentação e artigo:** Claude e ChatGPT, para escrita e redação, revisão gramatical e de estilo, e apoio na interpretação e
+  análise de materiais técnicos do projeto (diagramas UML, estrutura do banco de dados, consultas SQL, testes e organização das
+  evidências).
+- **Desenvolvimento até 27/11:** apoio do Claude na revisão e correção do código de Programação II, na reconstrução dos diagramas UML e
+  na redação dos documentos técnicos do banco de dados, com as correções validadas pela equipe com build e 121 testes automatizados. Os
+  pacotes de atualização de 21 e 22/11 foram preparados por Luís com auxílio de IA, e revisados e aplicados por ele no projeto. O quadro
+  retrospectivo também foi elaborado com apoio de IA, a partir dos registros do projeto e do relato da equipe.
+- **Revisão final (28 e 29/11):** as etapas 1 a 10 foram preparadas com apoio do Claude; Luís revisou, testou e aplicou cada uma.
+
+Esse uso está declarado no [Anexo A](#anexo-a--declaração-de-uso-de-inteligência-artificial).
 
 ## 10. Programação II
 
@@ -405,11 +583,19 @@ implementando `AuthenticationProvider` do Spring Security.
 * **Recursos adicionais:** interface web com perfis de acesso, auditoria consultável, relatórios, tela de manutenção, tratamento amigável de
 conflitos de concorrência e testes automatizados.
 
-* **JavaDoc:** a conferência manual dos arquivos-fonte identificou comentários JavaDoc em **336 de 356** itens públicos. Permanecem sem documentação **20** itens, todos métodos de fábrica `@Bean` das classes de configuração. Além disso, há **57** getters e setters triviais sem documentação, que não entram nessa contagem. A cobertura, portanto, não é integral. A geração do HTML foi executada com sucesso, conforme registrado na seção 7.
+* **Testes automatizados:** 135 testes (92 unitários e 43 de integração, incluindo as rotas web por perfil), executados também no
+GitHub Actions a cada envio de código (seção 7).
+
+* **JavaDoc:** seguindo as convenções da ferramenta (Oracle, [2026]), há comentários JavaDoc em **356 de 356** itens públicos. Os
+**20** métodos de fábrica `@Bean` da `ConfiguracaoDependenciasWeb`, que antes não tinham documentação, foram documentados na revisão
+final. Não entram nessa contagem **57** getters e setters triviais, que não têm comentário. A geração do HTML foi executada com
+sucesso, conforme registrado na seção 7.
 
 ## 11. Telas do sistema
 
 As capturas a seguir apresentam as principais funcionalidades implementadas na interface web do Pixel Rent. Os arquivos originais estão disponíveis em [`docs/telas/`](docs/telas/).
+As Figuras 1 a 17 foram capturadas antes do ajuste visual da revisão final; a Figura 18 mostra o visual atual, que muda só a aparência,
+sem alterar o conteúdo nem a posição dos elementos.
 
 ### 11.1 Painéis e perfis de acesso
 
@@ -489,6 +675,12 @@ As capturas a seguir apresentam as principais funcionalidades implementadas na i
 
 *Figura 17 – Tratamento de conflito de locação duplicada (SQLSTATE 23505).*
 
+### 11.6 Visual atual
+
+![Painel principal do administrador com o visual atual](docs/telas/18_painel_administrador_visual_atual.png)
+
+*Figura 18 – Painel principal do administrador com o visual atual: menu claro, item da tela aberta em destaque e cartões arredondados.*
+
 ## 12. Evidências
 
 |Pasta|Conteúdo|
@@ -496,8 +688,103 @@ As capturas a seguir apresentam as principais funcionalidades implementadas na i
 |[`docs/Evidencias/Programação II/`](docs/Evidencias/Programa%C3%A7%C3%A3o%20II/)|Builds Maven, geração JavaDoc, tratamento do erro 23505 e telas do sistema|
 |[`docs/Evidencias/Banco_de_Dados_II/`](docs/Evidencias/Banco_de_Dados_II/)|Consultas dos relatórios, triggers, procedures, permissões, teste funcional, backup e restauração|
 |[`docs/Evidencias/Validacao_notebook/`](docs/Evidencias/Validacao_notebook/)|Instalação e testes em outra máquina|
+|[`docs/planejamento/`](docs/planejamento/)|Quadro retrospectivo, Kanban, linha do tempo e perguntas para a apresentação|
+|[Aba Actions](https://github.com/daviwiliamdarosadevpleno-ops/pixel-rent/actions)|Execuções automáticas dos 135 testes e da validação da proposta de permissões|
 
-## 13. Conclusões
+## 13. Conclusão
 
-`[PENDENTE: conclusões escritas pela equipe — o que foi alcançado, dificuldades reais e o que ficaria para uma próxima versão.]`
+O trabalho resultou no Pixel Rent, um sistema web de locação de jogos que integra os conteúdos das três disciplinas: a aplicação em
+Java com Spring Boot e orientação a objetos (Programação II), a modelagem e a documentação em UML (Engenharia de Software I) e um banco
+PostgreSQL que concentra as regras críticas em procedures, triggers, views e políticas de acesso (Banco de Dados II). Ao final, o
+sistema tem 135 testes automatizados aprovados, que também rodam no GitHub Actions a cada envio de código, além de backup diário com
+retenção e documentação técnica do banco.
 
+**Aprendizados.** A equipe aprendeu a lidar melhor com prazos, a manter a atenção e o foco no trabalho e a colaborar: sempre que alguém
+precisava de ajuda, os outros integrantes se dispunham a ajudar. Mesmo sem um quadro Kanban ou o GitHub Projects desde o início, o grupo
+de WhatsApp manteve todos informados sobre o que estava a fazer, pendente e concluído. Por mais complexo que tenha sido o trabalho, a
+colaboração de todos tornou o processo mais tranquilo. No aspecto técnico, o projeto mostrou na prática a vantagem de proteger as
+regras de negócio em mais de uma camada (aplicação e banco) e de validar o sistema com testes automatizados, em vez de depender só de
+conferências manuais.
+
+**Dificuldades.** A maior dificuldade foi alinhar os conteúdos das três disciplinas, de modo que o código, os diagramas e o banco de
+dados se encaixassem sem divergências. Essa dificuldade ficou mais visível com a mudança da interface Swing para a web, no meio do
+desenvolvimento: os diagramas UML feitos no início precisaram ser refeitos a partir do código final. Outra dificuldade foi manter o
+histórico do Git fiel ao trabalho: como o versionamento ficou concentrado em um integrante e parte do código foi registrada em lote, o
+histórico de commits não mostra a participação de cada um.
+
+**O que faríamos diferente.** A equipe usaria um quadro Kanban ou o GitHub Projects desde o início. A comunicação informal funcionou,
+mas uma ferramenta de planejamento daria uma organização melhor. Por isso, o GitHub Projects passou a ser usado na reta final, para
+acompanhar as pendências. Também faria commits menores e mais frequentes, feitos por cada integrante, com uma branch por funcionalidade
+e Pull Requests revisados pelo grupo. Assim, o histórico mostraria quem fez cada parte. Por fim, ligaria os testes automáticos no GitHub
+desde o começo, e não só no fim, para descobrir erros assim que aparecessem.
+
+**Próximos passos.** Para uma próxima versão, ficam: aplicar no banco em uso a proposta de permissões validada (retirar o `TRUNCATE`
+do administrador), guardar uma cópia do backup fora do computador do servidor e testar a restauração periodicamente.
+
+## Abstract
+
+**Pixel Rent: an integrated web system for game rental management**
+
+This paper describes the development of Pixel Rent, a web system for managing a game rental store with physical and digital media,
+built as the integrated final project of the Programming II, Software Engineering I and Database II courses of the Computer Science
+program at Unoesc. The problem addressed is the control of rentals, returns, late fees and media maintenance, with different access
+levels for clerks and administrators. The goal was to build an application that integrated the contents of the three courses. The
+methodology combined the design of a relational database in PostgreSQL, with the critical rules implemented in stored procedures,
+triggers and views, the modeling of the system in UML and the implementation in Java with Spring Boot, JDBC and Spring Security,
+validated by automated tests. As a result, the system meets the specified requirements, with access control in three layers, auditing
+of rentals, management reports, 135 automated tests that also run on GitHub Actions and a daily backup policy. The team concluded that
+integrating the courses required aligning code, diagrams and database, and that using a planning tool from the beginning would have
+improved the team's organization.
+
+**Keywords:** Game rental. Spring Boot. PostgreSQL. UML. Access control.
+
+## Referências
+
+GITHUB. **GitHub Actions documentation**. [S. l.]: GitHub, [2026]. Disponível em: https://docs.github.com/en/actions. Acesso em: 29 nov.
+2026.
+
+ORACLE. **How to write doc comments for the Javadoc tool**. [S. l.]: Oracle, [2026]. Disponível em:
+https://www.oracle.com/technical-resources/articles/java/javadoc-tool.html. Acesso em: 29 nov. 2026.
+
+POSTGRESQL GLOBAL DEVELOPMENT GROUP. **PostgreSQL 18 documentation**. [S. l.]: PostgreSQL Global Development Group, [2026]. Disponível
+em: https://www.postgresql.org/docs/18/. Acesso em: 29 nov. 2026.
+
+ROVER, Ardinete; MELLO, Regina Oneda. **Normas da ABNT**: orientações para a produção científica. 2. ed. Joaçaba: Editora Unoesc, 2024.
+
+SPRING. **Spring Boot reference documentation**. [S. l.]: Broadcom, [2026]. Disponível em: https://docs.spring.io/spring-boot/.
+Acesso em: 29 nov. 2026.
+
+TREVISOL, Joviles Vitório. **Diretrizes para a elaboração de artigos científicos**. Joaçaba: Ed. Unoesc, 2009.
+
+## Anexo A — Declaração de uso de inteligência artificial
+
+### 1. IAs utilizadas para a construção do artigo
+
+|Marcação|IA|
+|-|-|
+|☐|Gemini|
+|☑|Claude|
+|☑|ChatGPT|
+|☐|DeepSeek|
+|☐|Grok|
+|☐|Outras|
+
+### 2. Usos de IA no artigo
+
+|Marcação|Uso|Categoria|Descrição|
+|-|-|-|-|
+|☐|Concepção|Geração de ideias|Utilizei IA para sugerir ou gerar o tema central|
+|☐|Concepção|Refinamento do tema|Utilizei IA para aprimorar, delimitar ou aprofundar a ideia inicial da pesquisa|
+|☑|Revisão da literatura|Levantamento bibliográfico|Utilizei IA para identificar referências, autores ou obras relevantes para a área (as documentações oficiais citadas nas Referências)|
+|☐|Revisão da literatura|Síntese de literatura|Utilizei IA para resumir ou sintetizar artigos, livros ou textos científicos|
+|☐|Revisão da literatura|Fichamento/análise de textos|Utilizei IA para analisar, comentar ou extrair informações de obras lidas|
+|☑|Escrita e revisão|Escrita e redação|Utilizei IA para redigir partes do texto, incluindo introdução, análise ou conclusão|
+|☑|Escrita e revisão|Revisão gramatical ou de estilo|Utilizei IA para corrigir gramática, ortografia, pontuação ou estilo de escrita|
+|☑|Escrita e revisão|Tradução|Utilizei IA para traduzir textos, resumos ou trechos de outra língua para o português (o Abstract foi traduzido do Resumo com apoio de IA)|
+|☑|Escrita e revisão|Formatação e normas|Utilizei IA para adequar o texto às normas acadêmicas (ex.: ABNT) ou à formatação exigida (formatação das Referências)|
+|☑|Outros|Outro uso não listado|Ver a descrição abaixo|
+
+**Outro uso não listado.** Apoio na interpretação e análise de materiais técnicos do projeto para a elaboração da documentação,
+incluindo diagramas UML, estrutura do banco de dados, consultas SQL, testes e organização das evidências. Na revisão final, de 28 e
+29/11/2026, as etapas 1 a 10 (seção 9.6) foram preparadas com apoio do Claude; Luís Felipe Schuck Klunk revisou, testou e aplicou cada
+uma no projeto. Em todos os casos, a IA foi ferramenta de apoio; a autoria e a responsabilidade pelo conteúdo são da equipe.
