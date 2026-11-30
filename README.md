@@ -411,6 +411,37 @@ Fonte: os autores (2026).
 
 A instalação desses *scripts* segue a ordem descrita na seção 6.2.
 
+Como exemplo das restrições e dos índices, o trecho a seguir, extraído do *script* de estrutura, mostra a tabela `item_locacao`: as
+`CHECK` impedem multa negativa e diária zerada, a `UNIQUE` impede a mesma mídia duas vezes na mesma locação, as chaves estrangeiras
+ligam o item à locação e à mídia, e o índice único parcial impede que uma mídia tenha dois itens em aberto ao mesmo tempo.
+
+```sql
+CREATE TABLE public.item_locacao (
+    id_item_locacao integer NOT NULL,
+    id_locacao integer NOT NULL,
+    id_midia integer NOT NULL,
+    valor_diaria numeric(8,2) NOT NULL,
+    data_devolucao date,
+    multa numeric(8,2) DEFAULT 0 NOT NULL,
+    CONSTRAINT item_locacao_multa_check CHECK ((multa >= (0)::numeric)),
+    CONSTRAINT item_locacao_valor_diaria_check CHECK ((valor_diaria > (0)::numeric))
+);
+
+ALTER TABLE ONLY public.item_locacao
+    ADD CONSTRAINT item_locacao_pkey PRIMARY KEY (id_item_locacao);
+ALTER TABLE ONLY public.item_locacao
+    ADD CONSTRAINT uq_il_locacao_midia UNIQUE (id_locacao, id_midia);
+ALTER TABLE ONLY public.item_locacao
+    ADD CONSTRAINT fk_il_locacao FOREIGN KEY (id_locacao) REFERENCES public.locacao(id_locacao);
+ALTER TABLE ONLY public.item_locacao
+    ADD CONSTRAINT fk_il_midia FOREIGN KEY (id_midia) REFERENCES public.midia(id_midia);
+
+CREATE UNIQUE INDEX uq_midia_locacao_aberta ON public.item_locacao
+    USING btree (id_midia) WHERE (data_devolucao IS NULL);
+```
+
+As demais tabelas, com as suas restrições e índices, estão no *script* completo e no dicionário de dados (seção 8.2).
+
 ### 8.4 VIEWS E RELATÓRIOS
 
 As *views* usadas pelos relatórios estão no Quadro 8.
@@ -470,12 +501,69 @@ Quadro 9: Procedures, triggers e função de autenticação
 
 Fonte: os autores (2026).
 
+As duas *triggers* são criadas assim no *script* de estrutura; ambas são de linha (`FOR EACH ROW`) e disparam depois da operação:
+
+```sql
+CREATE TRIGGER trg_auditar_locacao AFTER INSERT OR DELETE OR UPDATE ON public.locacao
+    FOR EACH ROW EXECUTE FUNCTION public.fn_auditar_locacao();
+
+CREATE TRIGGER trg_item_locacao_status_midia AFTER INSERT OR UPDATE OF data_devolucao ON public.item_locacao
+    FOR EACH ROW EXECUTE FUNCTION public.fn_atualizar_status_midia();
+```
+
+O início da *procedure* de locação mostra a assinatura e as primeiras validações. Ela roda como o dono (`SECURITY DEFINER`), com o
+`search_path` fixado, o que permite ao atendente registrar locações sem ter acesso direto às tabelas (seção 8.6):
+
+```sql
+CREATE PROCEDURE public.sp_realizar_locacao(IN p_id_cliente integer, IN p_id_funcionario integer,
+                                            IN p_midias integer[], IN p_dias integer, INOUT p_id_locacao integer)
+    LANGUAGE plpgsql SECURITY DEFINER
+    SET search_path TO 'pg_catalog', 'public', 'pg_temp'
+    AS $$
+DECLARE
+    v_ativo boolean;
+    v_qtd   integer;
+    v_soma  numeric(10,2);
+BEGIN
+    IF p_dias IS NULL OR p_dias <= 0 THEN
+        RAISE EXCEPTION 'Quantidade de dias invalida: %', p_dias;
+    END IF;
+
+    IF p_midias IS NULL OR cardinality(p_midias) = 0 THEN
+        RAISE EXCEPTION 'Informe ao menos uma midia';
+    END IF;
+    -- (continua: cliente ativo, mídias disponíveis, criação da locação e dos itens)
+```
+
 O roteiro [`sql/testes/teste_funcional_pixelrent_revisado_restore_e_principal.sql`](sql/testes/teste_funcional_pixelrent_revisado_restore_e_principal.sql)
 exercita essas regras em 9 etapas e termina com `ROLLBACK`.
 
 ### 8.6 POLÍTICAS DE ACESSO
 
-Grupos, usuários, matriz de privilégios e permissões da aplicação: [**docs/politicas-de-acesso.md**](docs/politicas-de-acesso.md).
+Seguindo o princípio do menor privilégio, os privilégios são concedidos a dois **grupos** sem *login*, `grp_admin` e `grp_atendente`,
+e os usuários que conectam (`usr_admin_teste` e `usr_atendente_teste`, no ambiente da equipe) apenas herdam os privilégios do seu grupo.
+Nenhum desses papéis é superusuário, e o *script* `00_roles_usuarios.sql` não define senhas. A aplicação abre a conexão com o usuário
+do perfil do funcionário logado; assim, mesmo que uma verificação da aplicação falhe, o banco continua limitando o que a conexão pode
+fazer. O Quadro 10 resume os privilégios nas tabelas.
+
+Quadro 10: Privilégios dos grupos nas tabelas
+
+|Tabelas|`grp_admin`|`grp_atendente`|
+|-|-|-|
+|`genero`, `plataforma`, `midia`, `midia_fisica`, `midia_digital`|Consulta, inclusão, alteração e exclusão|Só consulta|
+|`jogo`, `cliente`|Consulta, inclusão, alteração e exclusão|Consulta, inclusão e alteração (não exclui)|
+|`jogo_plataforma`|Consulta, inclusão, alteração e exclusão|Consulta e inclusão|
+|`funcionario`, `locacao`, `item_locacao`|Consulta, inclusão, alteração e exclusão|Nenhum acesso direto|
+|`auditoria_locacao`|Só consulta|Nenhum acesso|
+
+Fonte: os autores (2026).
+
+O administrador também tem `TRUNCATE`, `REFERENCES` e `TRIGGER` nas tabelas, pelo `GRANT ALL`; o `TRUNCATE` é tratado na proposta de ajuste ao fim desta seção.
+
+O atendente registra locações e devoluções sem acesso às tabelas `locacao` e `item_locacao`: ele só tem `EXECUTE` nas duas
+*procedures*, que validam as regras e gravam os dados, e consulta pelas quatro *views* operacionais. O faturamento e o catálogo
+completo ficam restritos ao administrador. A matriz completa, com *views*, sequências, funções e as permissões da aplicação, está em
+[**docs/politicas-de-acesso.md**](docs/politicas-de-acesso.md).
 
 **Proposta de ajuste (não aplicada).** O `grp_admin` recebeu `GRANT ALL` nas tabelas, o que inclui o `TRUNCATE`. Como o `TRUNCATE` não
 dispara *triggers* de linha, uma locação apagada assim não seria registrada na auditoria. O *script*
@@ -487,15 +575,26 @@ permissões do banco em uso depende de decisão da equipe. Ela é validada no Gi
 
 ### 8.7 BACKUP E RESTAURAÇÃO
 
-Procedimentos executados pela equipe, passo a passo e política de *backup* (*script* automático em `scripts/backup/` e recomendações ainda não implantadas):
+**Política implantada.** O *script* [`scripts/backup/backup_pixelrent.cmd`](scripts/backup/backup_pixelrent.cmd), agendado no Windows
+para rodar todo dia às 23h, faz o *backup* completo do banco com o `pg_dump` em formato *custom*, salva os grupos e usuários sem as
+senhas, confere o arquivo gerado com o `pg_restore -l`, apaga os *backups* com mais de 7 dias e registra o resultado num arquivo de
+*log*. A senha não fica no *script*: o PostgreSQL a lê do arquivo `pgpass.conf`, que existe só no computador.
+
+**Restauração testada.** Em 24/11/2026, um *backup* foi restaurado no notebook de um integrante, com a conferência da estrutura e
+das permissões no banco restaurado. Em 26/11/2026, o *backup* de `pixelrent_restore` foi restaurado no banco
+`pixelrent_restore_final_validacao`, e a conferência mostrou as mesmas quantidades de registros nas 12 tabelas, as *triggers*
+habilitadas, as *procedures* instaladas, as *views* executando e as permissões preservadas.
+
+**Ainda não implantado.** Uma cópia fora do computador do servidor, a cifragem dos arquivos, o teste periódico de restauração e o
+arquivamento de WAL. Os procedimentos completos, com os comandos e as evidências, estão em
 [**docs/backup-restore.md**](docs/backup-restore.md).
 
 ## 9 ENGENHARIA DE SOFTWARE I
 
 Os diagramas foram feitos em PlantUML; cada um tem o arquivo-fonte `.puml` e as imagens `.png` e `.svg` em [`docs/diagramas/`](docs/diagramas/). Os
-diagramas grandes foram divididos em partes (`_p1`, `_p2`…) para manter a leitura. O Quadro 10 relaciona os diagramas e os arquivos de cada um.
+diagramas grandes foram divididos em partes (`_p1`, `_p2`…) para manter a leitura. O Quadro 11 relaciona os diagramas e os arquivos de cada um.
 
-Quadro 10: Diagramas UML e arquivos
+Quadro 11: Diagramas UML e arquivos
 
 |Diagrama|Arquivos|
 |-|-|
@@ -567,7 +666,7 @@ Diagrama 7: Classes do Pixel Rent, parte 2
 
 Fonte: os autores (2026).
 
-Os Diagramas 6 e 7 mostram as classes organizadas nas camadas descritas na seção 5; os diagramas detalhados por módulo estão no Quadro 10.
+Os Diagramas 6 e 7 mostram as classes organizadas nas camadas descritas na seção 5; os diagramas detalhados por módulo estão no Quadro 11.
 
 ### 9.6 PLANEJAMENTO, DIVISÃO DE ATIVIDADES E VERSIONAMENTO
 
@@ -592,17 +691,17 @@ passaram a ser planejadas e acompanhadas num quadro do **GitHub Projects**, com 
 em [github.com/lipefsk?tab=projects](https://github.com/lipefsk?tab=projects).
 
 **Divisão de atividades por área.** Não há registro de uma divisão formal de tarefas no início do projeto. Segundo a equipe, as
-atividades se organizaram por área, de forma colaborativa. A descrição do Quadro 11 foi revisada e confirmada pelos quatro integrantes em
+atividades se organizaram por área, de forma colaborativa. A descrição do Quadro 12 foi revisada e confirmada pelos quatro integrantes em
 27/11/2026 e, com os acréscimos marcados com (29/11), confirmada novamente pelos quatro em 29/11/2026.
 
-Quadro 11: Participação dos integrantes
+Quadro 12: Participação dos integrantes
 
 | Integrante | Contribuição (relato da equipe) |
 |---|---|
 | Davi Wiliam Da Rosa | Criação do repositório, elaboração dos diagramas UML iniciais e colaboração na documentação do projeto; conferência final dos diagramas (29/11) |
 | Tainá Regina da Rocha Fraga | Colaboração na programação e no desenvolvimento do sistema; colaboração na documentação (29/11) |
 | João Carlos Andreolla | Colaboração nas atividades de Banco de Dados; colaboração na programação (29/11); responsável pela produção da apresentação do trabalho (29/11) |
-| Luís Felipe Schuck Klunk | Modelagem original do banco; execução, em 26/11, das consultas dos relatórios, do teste funcional, do *backup*, da restauração e das conferências; integração, consolidação e versionamento; elaboração e organização da documentação; preparação dos pacotes de atualização de 21 e 22/11, com auxílio de IA, e sua revisão e aplicação no projeto; revisão final de 28 e 29/11 (Quadro 12) |
+| Luís Felipe Schuck Klunk | Modelagem original do banco; execução, em 26/11, das consultas dos relatórios, do teste funcional, do *backup*, da restauração e das conferências; integração, consolidação e versionamento; elaboração e organização da documentação; preparação dos pacotes de atualização de 21 e 22/11, com auxílio de IA, e sua revisão e aplicação no projeto; revisão final de 28 e 29/11 (Quadro 13) |
 
 Fonte: os autores (2026).
 
@@ -622,7 +721,7 @@ tarefa.
 4. **Módulos web:** entre 22 e 23/11 foram concluídos os módulos web, os relatórios, a auditoria e os *scripts* de instalação.
 5. **Validação e documentação:** de 24 a 27/11 foram feitos a instalação em outro computador, a revisão do código, o *build* com 121 testes,
    o *backup* e a restauração do banco, as telas e o JavaDoc.
-6. **Revisão final:** em 28 e 29/11, a revisão descrita no Quadro 12.
+6. **Revisão final:** em 28 e 29/11, a revisão descrita no Quadro 13.
 
 Os diagramas UML de outubro foram refeitos a partir do código final; as versões anteriores estão em
 [`docs/historico/diagramas_anteriores/`](docs/historico/diagramas_anteriores/).
@@ -642,9 +741,9 @@ foi centralizado em Luís.
 
 A revisão final foi feita na *branch* `revisao/final`, em um *commit* por etapa, para ser integrada à `main` por Pull Request revisado pela equipe.
 Uma primeira versão dessa revisão, enviada em 28/11, foi desfeita com a autorização da equipe (a `main` voltou ao *commit* `f70ff36`), e
-a revisão foi refeita etapa por etapa, conforme o Quadro 12.
+a revisão foi refeita etapa por etapa, conforme o Quadro 13.
 
-Quadro 12: Etapas da revisão final
+Quadro 13: Etapas da revisão final
 
 | Etapa | O que mudou |
 |---|---|
@@ -683,6 +782,9 @@ Esse uso está declarado no [Anexo A](#anexo-a--declaração-de-uso-de-inteligê
 
 ## 10 PROGRAMAÇÃO II
 
+A aplicação foi escrita em Java 21, organizada nas camadas descritas na seção 5 (controladores, *services*, DAOs e modelos), com os
+conceitos de orientação a objetos aplicados como resumido a seguir.
+
 * **Persistência:** JDBC puro sobre PostgreSQL, com DAOs por entidade, transações explícitas e as operações de locação delegadas às
 *procedures*.
 * **Encapsulamento:** atributos privados, validação nos services e objetos de sessão imutáveis, sem senha nem *hash*.
@@ -692,6 +794,26 @@ partir de `PixelRentException` (`AcessoNegadoException`, `DadosInvalidosExceptio
 
 * **Polimorfismo:** a interface selada `DetalheMidia`, implementada por `MidiaFisica` e `MidiaDigital`; `AutenticacaoWebProvider`
 implementando `AuthenticationProvider` do Spring Security.
+
+  O trecho a seguir mostra a interface selada e uma das implementações. Como só existem os dois tipos, o compilador verifica um
+  `switch` sobre `DetalheMidia`, e cada tipo responde à sua maneira ao método `identificacao()`:
+
+  ```java
+  public sealed interface DetalheMidia permits MidiaFisica, MidiaDigital {
+      String tipo();
+      String identificacao();
+  }
+
+  public record MidiaFisica(String codigoBarras, String estadoConservacao) implements DetalheMidia {
+      public static final String TIPO = "FISICA";
+
+      @Override
+      public String tipo() { return TIPO; }
+
+      @Override
+      public String identificacao() { return codigoBarras; }   // na MidiaDigital, devolve o código da licença
+  }
+  ```
 
 * **Recursos adicionais:** interface web com perfis de acesso, auditoria consultável, relatórios, tela de manutenção, tratamento amigável de
 conflitos de concorrência e testes automatizados.
@@ -840,13 +962,13 @@ Figura 18: Painel principal do administrador com o visual atual: menu claro, ite
 
 Fonte: os autores (2026).
 
-O ajuste visual foi feito só com CSS e JavaScript próprios, sobre o Tabler, na Etapa 9 da revisão final (Quadro 12).
+O ajuste visual foi feito só com CSS e JavaScript próprios, sobre o Tabler, na Etapa 9 da revisão final (Quadro 13).
 
 ## 12 EVIDÊNCIAS
 
-O Quadro 13 relaciona as pastas e os registros de evidências.
+O Quadro 14 relaciona as pastas e os registros de evidências.
 
-Quadro 13: Evidências do projeto
+Quadro 14: Evidências do projeto
 
 |Pasta|Conteúdo|
 |-|-|
