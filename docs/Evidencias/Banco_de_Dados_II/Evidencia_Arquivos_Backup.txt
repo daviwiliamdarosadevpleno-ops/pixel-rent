@@ -1,0 +1,18 @@
+ O volume na unidade C não tem nome.
+ O Número de Série do Volume é 18F1-97A0
+
+ Pasta de C:\Users\Luís Felipe\Backups\PixelRent
+
+30/11/2026  23:00    <DIR>          .
+28/11/2026  00:15    <DIR>          ..
+30/11/2026  23:00               584 backup.log
+28/11/2026  00:15             1.668 papeis_2026-11-28_0015.sql
+29/11/2026  10:53             1.668 papeis_2026-11-29_1053.sql
+29/11/2026  23:00             1.668 papeis_2026-11-29_2300.sql
+30/11/2026  23:00             1.668 papeis_2026-11-30_2300.sql
+28/11/2026  00:15            64.431 pixelrent_2026-11-28_0015.backup
+29/11/2026  10:53            64.431 pixelrent_2026-11-29_1053.backup
+29/11/2026  23:00            64.431 pixelrent_2026-11-29_2300.backup
+30/11/2026  23:00            64.431 pixelrent_2026-11-30_2300.backup
+               9 arquivo(s)        264.980 bytes
+               2 pasta(s)   18.099.380.224 bytes disponíveis
