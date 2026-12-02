@@ -1,18 +1,22 @@
 # Quadro Kanban retrospectivo — Pixel Rent
 
+> **Correção (01/12/2026).** Tainá Regina da Rocha Fraga, que constava como integrante, deixou a equipe e não participou do
+> desenvolvimento. As contribuições antes atribuídas a ela (programação, documentação e conferência da versão final) foram feitas por
+> Davi e João, com Luís, e passaram a constar em nome deles. A confirmação de 27/11 registrada em nome dela foi retirada.
+
 > **Nota de atualização (29/11/2026).** Este documento registra o estado do projeto em 27/11/2026, antes do commit `f70ff36`
 > (27/11, 21:32), que levou a versão web para a `main`, e antes da revisão final de 28 e 29/11 (de 121 para 135 testes, GitHub
 > Actions, backup automático e outras mudanças). O estado atual está na seção 9.6 do README.
 
 **Trabalho Final Integrado de Programação II, Engenharia de Software I e Banco de Dados II — Equipe Erro404**  
 **Período reconstruído:** 01/11/2026 a 27/11/2026 · **Reconstrução elaborada em:** 27/11/2026 · **Branch analisada:** `feature/migracao-web`  
-**Situação:** versão final da reconstrução; participação revisada e confirmada pelos quatro integrantes em 27/11/2026 (seção 10.1); sem pendências obrigatórias
+**Situação:** versão final da reconstrução; participação revisada e confirmada pela equipe em 27/11/2026 e corrigida em 01/12/2026 (seção 10.1); sem pendências obrigatórias
 
 > **Leia antes.** Este documento é uma **reconstrução retrospectiva**, feita em 27/11/2026, das atividades do projeto. A equipe
 > **não usou** quadro Kanban, GitHub Issues nem GitHub Projects durante o desenvolvimento, e não adotou uma metodologia formal de gestão.
 > Segundo a equipe, o acompanhamento foi informal, pelo grupo de WhatsApp (seção 7). O README de 20/10/2026 previa o uso do GitHub
 > Projects, mas o recurso não foi usado. O quadro foi montado a partir do histórico do Git, das datas dos arquivos, do
-> conteúdo das evidências e do relato da equipe, confirmado pelos quatro integrantes. Ele organiza o que aconteceu e **não representa reuniões, sprints nem cerimônias**.
+> conteúdo das evidências e do relato da equipe, confirmado pela equipe. Ele organiza o que aconteceu e **não representa reuniões, sprints nem cerimônias**.
 > Evidências documentais e relatos da equipe aparecem sempre separados; quando nenhum dos dois identifica a autoria, o campo indica
 > "sem registro de autoria". Este documento foi elaborado com apoio de um assistente de IA (Claude), a partir desses registros e do
 > relato; o uso de IA **durante o desenvolvimento** do projeto é tratado à parte, na seção 8.
@@ -24,7 +28,7 @@
 | **[C]** Comprovado | Data registrada no Git ou dentro do próprio conteúdo do arquivo | Commit `fb72da9`; "Finished at" de um build Maven; cabeçalho de um dump |
 | **[I]** Indício | Data de modificação do arquivo ou metadados de documento (autor no Word, por exemplo) | `README-INSTALACAO.md` modificado em 22/11 10:34 |
 | **[R]** Reconstrução | Inferência por dependência entre atividades, sem data própria | O banco original existia antes de ser exportado em 17/11 |
-| **[E]** Relato da equipe | Informação dada por um integrante e confirmada pelos quatro integrantes em 27/11/2026; continua sem registro em arquivo ou commit | "João colaborou nas atividades de Banco de Dados" |
+| **[E]** Relato da equipe | Informação dada por um integrante e confirmada pela equipe em 27/11/2026 (corrigida em 01/12/2026); continua sem registro em arquivo ou commit | "João colaborou nas atividades de Banco de Dados" |
 | **[?]** Sem registro | Informação que não consta nos arquivos nem no relato da equipe | Colunas "A fazer" e "Em andamento" nos retratos da seção 4 |
 
 Datas de modificação **[I]** mostram quando o arquivo foi alterado pela última vez na máquina de onde veio a cópia analisada. Elas
@@ -162,9 +166,9 @@ Disciplinas: **ESI** (Engenharia de Software I), **BDII** (Banco de Dados II), *
 |---|---|---|
 | **E-ESI** | Repositório e diagramas UML iniciais | Davi Wiliam Da Rosa |
 | **E-BD** | Banco de Dados | João Carlos Andreolla; Luís Felipe Schuck Klunk |
-| **E-PII** | Programação e desenvolvimento do sistema | Tainá Regina da Rocha Fraga; Luís Felipe Schuck Klunk |
+| **E-PII** | Programação e desenvolvimento do sistema | Davi Wiliam Da Rosa; João Carlos Andreolla; Luís Felipe Schuck Klunk |
 | **E-INT** | Integração, consolidação e versionamento | Luís Felipe Schuck Klunk |
-| **E-DOC** | Documentação | Davi Wiliam Da Rosa; Luís Felipe Schuck Klunk |
+| **E-DOC** | Documentação | Davi Wiliam Da Rosa; João Carlos Andreolla; Luís Felipe Schuck Klunk |
 | **—** | Sem relato para a atividade | — |
 
 Quando a equipe confirmou quem executou um cartão específico, a mesma coluna traz também **execução relatada [E]**. Isso
@@ -203,7 +207,7 @@ PII-06 e, por isso, não aparece como execução do cartão inteiro.
 | DOC-02 | Dicionário de dados, políticas de acesso e backup/restauração | DOC / BDII | 26/11 [I] | 26/11 [I] | Sem registro de autoria; apoio de IA (seção 8.2) | E-DOC | Três documentos em `docs/` | `docs/*.md` |
 | DOC-03 | Telas do sistema | PII / DOC | 25/11 [I] | 26/11 [I] | Metadados: 2 de 3 `.docx` com autor "Luís Felipe"; demais sem registro | E-PII · E-DOC | 14 capturas nomeadas e índice | `docs/Telas/`; `.docx` de evidências |
 | PII-10 | Geração do JavaDoc | PII | 27/11 [C] | 27/11 [C] | Sem registro de autoria | E-PII | BUILD SUCCESS e captura dos arquivos gerados | `Evidencia_Geracao_JavaDoc.txt`, `Evidencia_Arquivos_JavaDoc_Gerados.jpeg` |
-| DOC-08 | Revisão da participação pelos quatro integrantes | DOC | — | 27/11 [E] | Sem registro documental | — | Os quatro integrantes revisaram as seções sobre participação e concordaram com o relato, sem correções | Seção 10.1 |
+| DOC-08 | Revisão da participação pela equipe | DOC | — | 27/11 [E] | Sem registro documental | — | Os integrantes revisaram as seções sobre participação e concordaram com o relato, sem correções | Seção 10.1 |
 | DOC-09 | Esclarecer a origem dos pacotes de atualização de 21 e 22/11 | DOC | — | 27/11 [E] | Sem registro documental | — | Origem informada pela equipe: pacotes preparados por Luís com auxílio de IA, revisados e aplicados por ele | Seção 8.4 |
 | DOC-04 | README da entrega | DOC | — | 27/11 [I] | Sem registro de autoria | E-DOC | Apresentação, requisitos, instalação, testes, telas e índice da documentação | `README.md` |
 
@@ -258,14 +262,14 @@ equipe tinha planejado em cada data; a coluna **Backlog** lista só o que o READ
 
 ## 5. Participação da equipe
 
-O Pixel Rent foi desenvolvido em equipe. Esta seção apresenta a participação dos quatro integrantes em três camadas, sem atribuir cada
+O Pixel Rent foi desenvolvido em equipe. Esta seção apresenta a participação dos integrantes em três camadas, sem atribuir cada
 cartão a uma pessoa:
 
 - **5.1 Descrição geral:** as contribuições de cada integrante, conforme o relato da equipe **[E]**.
 - **5.2 Atividades com autoria individual confirmada:** as poucas atividades em que a equipe confirmou quem executou.
 - **5.3 Evidências documentais:** o que os commits e os metadados dos arquivos mostram **[C/I]**.
 
-O relato foi dado por um integrante e **revisado e confirmado pelos quatro integrantes** em 27/11/2026. Mesmo confirmado, continua
+O relato foi dado por um integrante e **revisado e confirmado pela equipe** em 27/11/2026 (corrigido em 01/12/2026). Mesmo confirmado, continua
 sendo relato: não é comprovado pelos arquivos. Não há registro de uma divisão formal de tarefas no início do projeto, nem em 01/11 nem
 em outra data; a descrição abaixo mostra a colaboração **como ocorreu, segundo a equipe**, e não um plano definido previamente.
 
@@ -273,9 +277,8 @@ em outra data; a descrição abaixo mostra a colaboração **como ocorreu, segun
 
 | Integrante | Contribuição |
 |---|---|
-| **Davi Wiliam Da Rosa** | Criação do repositório, elaboração dos diagramas UML iniciais e colaboração na documentação do projeto |
-| **Tainá Regina da Rocha Fraga** | Colaboração na programação e no desenvolvimento do sistema |
-| **João Carlos Andreolla** | Colaboração nas atividades de Banco de Dados |
+| **Davi Wiliam Da Rosa** | Criação do repositório, elaboração dos diagramas UML iniciais e colaboração na documentação do projeto; colaboração na programação (01/12) |
+| **João Carlos Andreolla** | Colaboração nas atividades de Banco de Dados; colaboração na programação e na documentação (01/12) |
 | **Luís Felipe Schuck Klunk** | Modelagem original do banco; atividades técnicas de Banco de Dados com execução confirmada (5.2); integração, consolidação e versionamento; elaboração e organização da documentação; preparação dos pacotes de atualização de 21 e 22/11, com auxílio de IA, e sua revisão e aplicação no projeto |
 
 **Colaboração por área [E].** As áreas foram trabalhadas de forma coletiva. Uma área com mais de um integrante significa que todos
@@ -285,9 +288,9 @@ colaboraram nela, não que cada um executou todos os cartões dela.
 |---|---|---|
 | **ESI — repositório e diagramas** | Davi | ES-01 e ES-02 (ES-03 e ES-04 sem relato de participação) |
 | **BDII — banco de dados** | João; Luís | BD-01 a BD-10 |
-| **PII — programação** | Tainá; Luís | PII-01 a PII-10 |
+| **PII — programação** | Davi; João; Luís | PII-01 a PII-10 |
 | **Integração, consolidação e versionamento** | Luís | Commits de 16 a 23/11 e consolidação dos entregáveis |
-| **Documentação** | Davi; Luís | DOC-01 a DOC-04 |
+| **Documentação** | Davi; João; Luís | DOC-01 a DOC-04 |
 
 ### 5.2 Atividades com autoria individual confirmada [E]
 
@@ -310,11 +313,10 @@ consultas por ele tem espaço reservado na seção 10.4 e só deve ser registrad
 | Integrante | O que os registros mostram |
 |---|---|
 | **Davi Wiliam Da Rosa** | 8 commits em 20/10: criação do repositório, README inicial e envio de 5 diagramas UML (`2446324` a `60145f3`). Dono do repositório no GitHub |
-| **Tainá Regina da Rocha Fraga** | Nenhum commit nem documento com autoria identificável. Incluída na lista de integrantes do README em 16/11 |
 | **João Carlos Andreolla** | Nenhum commit nem documento com autoria identificável |
 | **Luís Felipe Schuck Klunk** | 16 commits de 16 a 23/11 (2 como "Luís Klunk" e 14 como "lipefsk", mesmo e-mail); autor nos metadados das evidências de 24 a 26/11 e de 2 dos 3 `.docx` de telas; caminhos e logs da máquina "Luís Felipe" |
 
-Segundo a equipe, a ausência de registros de Tainá e João no Git decorre da centralização do versionamento (seção 6); por si só, ela
+Segundo a equipe, a ausência de registros de João no Git, e de Davi depois de 20/10, decorre da centralização do versionamento (seção 6); por si só, ela
 **não** indica ausência de participação. Pelo mesmo motivo, os commits de Luís mostram o versionamento, e não a autoria exclusiva do
 conteúdo versionado.
 
@@ -334,8 +336,8 @@ conteúdo versionado.
 ### 6.2 O que a equipe relata [E]
 
 Segundo a equipe, o versionamento da implementação web foi **centralizado em Luís Felipe**, enquanto as atividades de programação e
-banco de dados tiveram a colaboração de outros integrantes: Tainá em programação e João em banco de dados. Segundo esse relato,
-confirmado pelos quatro integrantes, o trabalho de outros integrantes chegou ao repositório pelos commits de Luís.
+banco de dados tiveram a colaboração de outros integrantes: Davi e João em programação e João em banco de dados. Segundo esse relato,
+confirmado pela equipe, o trabalho de outros integrantes chegou ao repositório pelos commits de Luís.
 
 ### 6.3 Limites dessa explicação
 
@@ -343,7 +345,7 @@ Essa explicação **não é comprovada pelo Git**: o histórico não registra co
 commits de outros integrantes no período. Também não é contrariada por ele, porque um commit registra quem enviou as alterações, não
 quem as produziu. Por isso, este documento:
 
-- não atribui a João nem a Tainá cartões, datas ou proporções específicas;
+- não atribui a João nem a Davi cartões, datas ou proporções específicas além dos da seção 5.2;
 - não trata Luís como autor exclusivo do conteúdo que versionou;
 - registra a autoria dos commits como **evidência de versionamento** e a colaboração por área como **relato da equipe**.
 
@@ -386,7 +388,7 @@ O trabalho registrado se concentra em **12 dias (16 a 27/11)**, a maior parte en
 
 **Concentração do registro.** Os commits a partir de 16/11 e os metadados das evidências de 24 a 26/11 são de Luís Felipe Schuck
 Klunk. Conforme o relato da equipe **[E]**, essa concentração é do **versionamento e da consolidação**, não da execução de todas as
-atividades: Tainá colaborou em Programação e João em Banco de Dados. A seção 6 explica essa diferença.
+atividades: Davi e João colaboraram em Programação, e João em Banco de Dados. A seção 6 explica essa diferença.
 
 **Como o trabalho foi reorganizado.** Sem quadro nem sprints, com acompanhamento informal pelo WhatsApp e sem divisão formal
 registrada, os registros mostram o trabalho em **etapas sequenciais**: banco → estrutura Java → autenticação → web → módulos →
@@ -451,7 +453,7 @@ Cada atividade abaixo está registrada separadamente. A coluna "Registro" indica
 
 O quadro retrospectivo, a linha do tempo, a figura do Kanban, a proposta da seção 9.6 e as perguntas para a apresentação foram
 elaborados em 27/11/2026 com apoio de um assistente de IA (Claude), a partir do histórico do Git, dos arquivos, das evidências e do
-relato da equipe. A participação descrita foi revisada e confirmada pelos quatro integrantes (seção 10.1).
+relato da equipe. A participação descrita foi revisada e confirmada pela equipe (seção 10.1).
 
 ### 8.4 Arquivos de atualização (`LEIA-ME*` e `INSTRUCOES_APLICAR_ETAPA2.txt`)
 
@@ -518,17 +520,16 @@ sugerem que o código foi registrado em lote, depois de pronto. Por isso, o hist
 individual.
 
 **2. Como ocorreu a divisão das atividades entre os integrantes?**  
-Não há registro de uma divisão formal no início. Segundo a equipe, o trabalho se organizou por área: Tainá e Luís em programação,
-João e Luís em banco de dados, Davi no repositório e nos diagramas iniciais, e Davi e Luís na documentação. As datas dos registros
+Não há registro de uma divisão formal no início. Segundo a equipe, o trabalho se organizou por área: Davi, João e Luís em programação,
+João e Luís em banco de dados, Davi no repositório e nos diagramas iniciais, e Davi, João e Luís na documentação. As datas dos registros
 mostram uma sequência: banco de dados primeiro (dump compartilhado em 17/11), depois a aplicação Java (a partir de 20/11), e validação e documentação (24 a 27/11).
 O acompanhamento das atividades foi informal, pelo grupo de WhatsApp da equipe.
 
 **3. Qual foi a contribuição de cada integrante?**  
 | Integrante | Relatado pela equipe [E] | Comprovado por registros [C/I] |
 |---|---|---|
-| **Davi** | Criação do repositório, elaboração dos diagramas UML iniciais e colaboração na documentação | Commits de 20/10: repositório, README inicial e envio dos 5 diagramas |
-| **Tainá** | Colaboração na programação e no desenvolvimento do sistema | Nenhum registro identificável; segundo a equipe, pelo versionamento centralizado |
-| **João** | Colaboração nas atividades de Banco de Dados | Nenhum registro identificável; segundo a equipe, pelo versionamento centralizado |
+| **Davi** | Criação do repositório, elaboração dos diagramas UML iniciais, colaboração na documentação e na programação | Commits de 20/10: repositório, README inicial e envio dos 5 diagramas |
+| **João** | Colaboração nas atividades de Banco de Dados, na programação e na documentação | Nenhum registro identificável; segundo a equipe, pelo versionamento centralizado |
 | **Luís** | Modelagem original do banco; execução das consultas, do teste funcional, do backup, da restauração e das conferências de 26/11; integração, consolidação e versionamento; elaboração e organização da documentação; preparação dos pacotes de atualização de 21 e 22/11, com auxílio de IA, e sua revisão e aplicação no projeto | Todos os commits de 16 a 23/11; autor nos metadados das evidências de 24 a 26/11 |
 
 O projeto foi um trabalho coletivo: programação, banco de dados e documentação tiveram mais de um integrante colaborando. Além das
@@ -567,7 +568,7 @@ Sim, e a equipe separa três usos:
 
 ### 10.1 Revisão da participação pelos integrantes
 
-O relato usado nas seções 3, 5, 6 e 9 foi dado por um integrante. Em 27/11/2026, os quatro integrantes revisaram as descrições das
+O relato usado nas seções 3, 5, 6 e 9 foi dado por um integrante. Em 27/11/2026, os integrantes Davi, João e Luís revisaram as descrições das
 próprias participações e concordaram com elas, sem correções. A confirmação foi informada pela equipe **[E]**; não há documento
 assinado nem outro registro dela no repositório.
 
@@ -576,14 +577,14 @@ assinado nem outro registro dela no repositório.
 | Davi Wiliam Da Rosa | [x] | 27/11/2026 | Nenhuma |
 | João Carlos Andreolla | [x] | 27/11/2026 | Nenhuma |
 | Luís Felipe Schuck Klunk | [x] | 27/11/2026 | Nenhuma |
-| Tainá Regina da Rocha Fraga | [x] | 27/11/2026 | Nenhuma |
+| Tainá Regina da Rocha Fraga | — | — | Não participou do trabalho; registro anterior retirado em 01/12/2026 |
 
 A confirmação valida o relato como **declaração da equipe**. Ela não o transforma em evidência documental: as colunas
 "Registro documental [C/I]" e "Área com participação relatada [E]" continuam separadas.
 
 ### 10.2 Informações relatadas e confirmadas pela equipe [E]
 
-- Descrição geral da participação dos quatro integrantes (seção 5.1).
+- Descrição geral da participação dos integrantes (seção 5.1).
 - Atividades com autoria individual confirmada (seção 5.2): elaboração dos diagramas UML iniciais (Davi); modelagem do banco original e
   execução, em 26/11, das consultas, do teste funcional, do backup, da restauração e das conferências (Luís).
 - Acompanhamento informal pelo grupo de WhatsApp durante o desenvolvimento; GitHub Issues, GitHub Projects e quadro Kanban não foram
