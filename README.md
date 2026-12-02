@@ -10,7 +10,6 @@
 Davi Wiliam Da Rosa — daviwiliamdarosadevpleno@gmail.com  
 João Carlos Andreolla — joaocarlos.andreolla@gmail.com  
 Luís Felipe Schuck Klunk — luisfelipeschuckklunk@gmail.com  
-Tainá Regina da Rocha Fraga — tainafraga25@gmail.com  
 **Repositório:** [Pixel Rent — GitHub](https://github.com/daviwiliamdarosadevpleno-ops/pixel-rent)
 
 ---
@@ -691,22 +690,23 @@ passaram a ser planejadas e acompanhadas num quadro do **GitHub Projects**, com 
 em [github.com/lipefsk?tab=projects](https://github.com/lipefsk?tab=projects).
 
 **Divisão de atividades por área.** Não há registro de uma divisão formal de tarefas no início do projeto. Segundo a equipe, as
-atividades se organizaram por área, de forma colaborativa. A descrição do Quadro 12 foi revisada e confirmada pelos quatro integrantes em
-27/11/2026 e, com os acréscimos marcados com (29/11), confirmada novamente pelos quatro em 29/11/2026.
+atividades se organizaram por área, de forma colaborativa. A descrição do Quadro 12 foi revisada e confirmada pela equipe em 27/11/2026
+e, com os acréscimos marcados com (29/11), confirmada novamente em 29/11/2026. Em 01/12/2026, a equipe corrigiu o quadro: Tainá Regina da
+Rocha Fraga, que constava como integrante, deixou a equipe e não participou do desenvolvimento. As contribuições antes atribuídas a ela
+foram feitas por Davi e João, com Luís, e passaram a constar em nome deles (marcadas com 01/12).
 
 Quadro 12: Participação dos integrantes
 
 | Integrante | Contribuição (relato da equipe) |
 |---|---|
-| Davi Wiliam Da Rosa | Criação do repositório, elaboração dos diagramas UML iniciais e colaboração na documentação do projeto; conferência final dos diagramas (29/11) |
-| Tainá Regina da Rocha Fraga | Colaboração na programação e no desenvolvimento do sistema; colaboração na documentação (29/11) |
-| João Carlos Andreolla | Colaboração nas atividades de Banco de Dados; colaboração na programação (29/11); responsável pela produção da apresentação do trabalho (29/11) |
+| Davi Wiliam Da Rosa | Criação do repositório, elaboração dos diagramas UML iniciais e colaboração na documentação do projeto; conferência final dos diagramas (29/11); colaboração na programação e conferência da versão final (01/12) |
+| João Carlos Andreolla | Colaboração nas atividades de Banco de Dados; colaboração na programação (29/11); responsável pela produção da apresentação do trabalho (29/11); colaboração na documentação e conferência da versão final (01/12) |
 | Luís Felipe Schuck Klunk | Modelagem original do banco; execução, em 26/11, das consultas dos relatórios, do teste funcional, do *backup*, da restauração e das conferências; integração, consolidação e versionamento; elaboração e organização da documentação; preparação dos pacotes de atualização de 21 e 22/11, com auxílio de IA, e sua revisão e aplicação no projeto; revisão final de 28 e 29/11 (Quadro 13) |
 
 Fonte: os autores (2026).
 
-**Colaboração entre os integrantes.** Segundo a equipe, o trabalho foi coletivo: a programação contou com Tainá, João e Luís, o banco
-de dados com João e Luís, e a documentação com Davi, Tainá e Luís. Luís também reuniu e integrou o trabalho no repositório. As áreas não
+**Colaboração entre os integrantes.** Segundo a equipe, o trabalho foi coletivo: a programação contou com Davi, João e Luís, o banco
+de dados com João e Luís, e a documentação com Davi, João e Luís. Luís também reuniu e integrou o trabalho no repositório. As áreas não
 foram divididas em tarefas individuais registradas. Só algumas atividades têm responsável indicado pela equipe: a elaboração dos
 diagramas UML iniciais e a conferência final dos diagramas (Davi), a produção da apresentação (João) e, no banco de dados, a modelagem
 original e as atividades técnicas de 26/11 (Luís). As demais contribuições aparecem por área, e não como autoria exclusiva de cada
